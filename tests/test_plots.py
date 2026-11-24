@@ -246,3 +246,90 @@ def test_realignment_scatter_needs_enough_points(_figures_dir):
     }
   )
   assert plots.realignment_scatter(changes) is None
+
+
+def test_annotate_points_reserves_slots_for_extremes():
+  """A tight label cap still labels the top outlier alongside headlines."""
+  rows = [
+    {
+      'school': school,
+      'football_expenses': 2e7 + i * 5e6,
+      'point_margin_per_game': float(i - 5),
+    }
+    for i, school in enumerate(config.HEADLINE_PROGRAMS)
+  ]
+  rows.append(
+    {
+      'school': 'Outlier U',
+      'football_expenses': 3e7,
+      'point_margin_per_game': 45.0,
+    }
+  )
+  data = pd.DataFrame(rows)
+  figure, axes = plt.subplots(figsize=(10, 7))
+  axes.scatter(data['football_expenses'] / 1e6, data['point_margin_per_game'])
+  axes.set_xscale('log')
+  labelled = plots._annotate_points(
+    axes,
+    data,
+    'football_expenses',
+    'point_margin_per_game',
+    scale_x=1e6,
+    max_labels=10,
+    max_optional=0,
+  )
+  plt.close(figure)
+  assert 'Outlier U' in labelled
+
+
+def test_season_trajectory_uses_games_played_when_present(_figures_dir):
+  """Trajectory chart aligns on games_per_team and falls back to week."""
+  weekly = pd.DataFrame(
+    {
+      'season': [2025, 2025, 2025, 2026, 2026],
+      'week': [1, 2, 3, 1, 2],
+      'r_margin': [0.5, 0.6, 0.45, 0.45, 0.42],
+      'richer_win_conf': [0.6, 0.62, 0.61, 0.55, 0.58],
+      'conf_games': [5, 30, 60, 5, 30],
+      'games_per_team': [1.0, 1.5, 2.0, 1.0, 2.0],
+    }
+  )
+  assert plots._trajectory_axis(weekly)[0] == 'games_per_team'
+  assert plots._trajectory_axis(weekly.drop(columns='games_per_team'))[0] == (
+    'week'
+  )
+  path = plots.season_trajectory_chart(weekly, 2026)
+  assert path is not None and (_figures_dir / 'season_trajectory.png').exists()
+
+
+def test_late_edge_title_follows_the_fisher_test():
+  """Flat seasons say flat; a real rise or drop switches the title."""
+  base = pd.DataFrame(
+    [
+      {'season': 2025, 'stage': 'Weeks 1-4', 'richer_win': 0.55, 'games': 100},
+      {'season': 2025, 'stage': 'Weeks 5-8', 'richer_win': 0.55, 'games': 100},
+      {'season': 2025, 'stage': 'Weeks 9-12', 'richer_win': 0.56, 'games': 100},
+      {'season': 2025, 'stage': 'Weeks 13+', 'richer_win': 0.56, 'games': 100},
+    ]
+  )
+  assert 'No November surge' in plots._late_edge_title(base, 2026)
+  rising = base.copy()
+  rising.loc[
+    rising['stage'].isin(['Weeks 9-12', 'Weeks 13+']), 'richer_win'
+  ] = 0.75
+  assert 'grows' in plots._late_edge_title(rising, 2026)
+
+
+def test_pythagorean_chart_renders_unbeaten_and_winless_teams(_figures_dir):
+  """Points at 0% and 100% render cleanly inside padded bounds."""
+  teams = pd.DataFrame(
+    {
+      'school': ['Unbeaten U', 'Winless U', 'Mid U'],
+      'conference': ['Big 12', 'MAC', 'ACC'],
+      'pythagorean_pct': [0.85, 0.15, 0.50],
+      'win_pct': [1.0, 0.0, 0.50],
+      'luck_wins': [1.5, -1.5, 0.0],
+    }
+  )
+  path = plots.pythagorean_chart(teams, 2026)
+  assert path is not None and (_figures_dir / 'pythagorean_2026.png').exists()

@@ -117,6 +117,8 @@ data/processed/
   attendance.csv              average home crowd per team-season
   contenders.csv              teams with at most one loss, with budget rank
   late_season_edge.csv        richer-team conference win rate by stage of season
+  bowl_eligibility.csv        6+ win share and race counts by budget quintile
+  scorecard.csv               headline tests replayed across released weeks
   panel.csv                   all seasons stacked
 reports/
   money_vs_wins_2026.md       the written report
@@ -151,9 +153,10 @@ reports/
   academic year 2024-25 — money spent *before* the 2026 season.
 - **Private schools report differently.** Several book revenue exactly
   equal to expenses, which flattens their apparent margin.
-- **In-season noise.** Half a season of games is still noisy, which is
-  why the report also runs the same analysis on completed seasons (2023,
-  2024 and 2025) and replays each season at the same week.
+- **In-season noise.** Partial-season numbers are noisier than finals,
+  which is why the report also runs the same analysis on completed
+  seasons (2023, 2024 and 2025) and replays each season at the same
+  point (matched on games played per team).
 
 ## Development
 
@@ -171,9 +174,10 @@ runs it on every commit.
 ### Versioning
 
 Releases use `X.Y.Z` tags where `X = 0` for the 2026–27 season, `Y` is
-the official season week (`0` for preseason, `2`–`10` for Weeks 2–10), and
-`Z` is used for small fixes (`0` otherwise). See
-[CHANGELOG.md](CHANGELOG.md) for the release history.
+the official season week (`0` for preseason, `2`–`12` for Weeks 2–12;
+weeks without a release are skipped), and `Z` is used for small fixes
+(`0` otherwise). See [CHANGELOG.md](CHANGELOG.md) for the release
+history.
 
 ### Data policy in git
 
@@ -192,13 +196,13 @@ src/cfbmoney/
   names.py        school-name crosswalk (ESPN <-> federal filings)
   build.py        raw payloads -> tidy frames (concurrent fetching)
   finance.py      loads and joins the money files
-  analyze.py      correlations, OLS, residuals, multi-season panel
-  insights.py     conference vs non-conference split, within-league spend
+  analyze.py      correlations, pooled Fisher-z tests, OLS, residuals, panel
+  insights.py     conference vs non-conference split, within-league spend, tiers
   drivers.py      momentum, repeat over-performance, box-score markers
-  trends.py       same-week replays: trajectory, upsets, forecast, contenders, stages
-  gameday.py      Pythagorean luck, close games, home field, attendance
+  trends.py       same-point replays: clock alignment, scorecard, upsets, forecast, contenders, eligibility, stages
+  gameday.py      Pythagorean luck & persistence, close games, home field, attendance
   realignment.py  conference moves, before/after, Pac-12 breakup
-  travel.py       time-zone shifts, within-team travel penalty
+  travel.py       time-zone shifts, within-team penalty, road-gap t-test
   plots.py        matplotlib figures
   report.py       markdown report renderer
   cli.py          command line interface
@@ -246,30 +250,31 @@ src/cfbmoney/
 
 ### What has been explored
 
-Numbers below are from the current report (2026 through week 10; completed
-seasons 2023-2025). They move week to week; the report is the source of truth.
+Numbers below are from the current report (2026 through week 12 of 13;
+completed seasons 2023-2025, matched on games played). They move week to
+week; the report is the source of truth.
 
 | Question | Result |
 | --- | --- |
-| Does football spending correlate with winning? | Yes. `r = +0.45` with point margin through week 10 of 2026, in line with 2023-25 at the same week; `+0.40` to `+0.46` over completed seasons. The fade forecast has projected a final `r` near `+0.41` every week since week 5 |
+| Does football spending correlate with winning? | Yes. `r = +0.42` with point margin through week 12 of 2026, in line with 2023-25 at the same point (`+0.43` to `+0.50`); `+0.42` to `+0.48` over completed seasons. The fade forecast has held within `0.03` since week 4 and projects near `+0.40` |
 | Does revenue tell a different story? | No. `log(revenue)` and `log(spending)` correlate `r = +0.96`, so every money metric says the same thing |
 | What does the relationship look like? | Convex. The poorest fifth wins 44%, the middle three tiers 48-57%, the richest fifth 67%; the top tier is 7 points per game clear of the next |
-| Does money buy bowl eligibility? | Mostly at the top: 19% of the poorest fifth have six wins by week 10 against 61% of the richest. In 2026 the fourth and richest fifths are tied at 56% |
+| Does money buy bowl eligibility? | Strongly at the top: after 11 games in 2023-25, 42% of the poorest fifth are eligible against 80% of the richest. In 2026, 82 of 135 teams are in (81.5% of the richest fifth) and 15 sit one win short with a game left (historical conversion: 41.7%, n = 60); no fifth clears a Bonferroni-adjusted Fisher test |
 | Where is the money edge won? | Across leagues. The bigger budget wins ~75% of non-conference FBS games but ~61% of conference games |
-| Does the budget edge grow in November? | No. The richer side's conference win rate is flat across the season (within 2 points early vs late); the "depth wins the back half" story is not in the data |
-| Is 2026 different inside leagues? | Yes. The richer side has won 54% of 368 conference games against 61% at the same week of 2023-25 (binomial p = 0.01), while upsets in 2x-budget mismatches are about half as common as usual (8% vs 15%) |
-| Is the playoff field bought? | Less than usual. 4 of 11 teams with at most one loss through week 10 come from the richest fifth of FBS (36% vs 50% in 2023-25); New Mexico ($14.7M) is the cheapest contender. BYU, Kentucky and UTSA, the thinnest margins on the week-9 list, dropped out |
+| Does the budget edge grow in November? | No. In 2023-25 the richer side won 60.7% of conference games from week 9 on against 61.7% before it (Fisher exact `p = 0.71`); in 2026 it moved from 53.1% early to 60.9% late (`p = 0.08`, suggestive) |
+| Is 2026 clearly different from 2023-25? | Not clearly. Two of three headline tests are suggestive, none clear: conference games to the richer side 56.8% vs 61.2% (`p = 0.097`, weakening since week 10) and upsets in 2x-budget mismatches 8.6% vs 16.0% (`p = 0.05`, steady) |
+| Is the playoff field bought? | Within noise of usual. 4 of 8 one-loss teams through week 12 come from the richest fifth (50.0% vs 59.4% in 2023-25, Fisher exact `p = 0.70`); Liberty ($23.0M) is the cheapest contender. New Mexico, Indiana and Boise State dropped out since week 10 |
 | Does money still matter *within* a conference? | Yes, spend relative to the league median tracks margin about as well as absolute dollars (`r = +0.41` vs `+0.43`) |
-| Does money win close games? | No. The bigger budget wins 78% of blowouts but 55% of one-score games (51% in 2026 to date) |
-| Is beating the budget luck? | Partly not: the budget residual repeats year to year at `r = +0.43`. Pythagorean luck itself is unrelated to budget (`r = -0.14`) |
-| Does money buy a home-field edge? | No. Teams are ~10 points better at home; the edge is uncorrelated with budget (`r = -0.08`) |
-| Is attendance just the budget? | Nearly: log crowd vs log spending `r = +0.88`. Last season's crowd predicts margin as well as the budget (`+0.44` vs `+0.45`); jointly the budget keeps the edge |
-| Are crowds growing? | Slightly shrinking: mean same-week FBS crowd 41.1k (2023) to 39.5k (2026); median school `-0.9%` vs 2025 |
-| Does head coach pay drive results by itself? | Much less than program scale (`r = +0.19`, n = 52 verified contracts); nothing once the budget is held fixed |
+| Does money win close games? | No. The bigger budget wins 76% of blowouts but 55% of one-score games (54% in 2026 to date) |
+| Is beating the budget luck — and does luck last? | Budget residuals repeat year to year (`r = +0.43`). Pythagorean luck does not favour richer teams (`r = -0.14`, `p < 0.01`) and does not carry over from first half to second half (`r = +0.04`, `p = 0.45`, n = 403) |
+| Does money buy a home-field edge? | No. Teams are ~10 points better at home; the edge is unrelated to budget (pooled `r = -0.03`, `p = 0.55`, sign flipping year to year) |
+| Is attendance just the budget? | Nearly: log crowd vs log spending `r = +0.89`. Last season's crowd predicts margin as well as the budget (`+0.44` vs `+0.45`); jointly the budget keeps the edge |
+| Are crowds growing? | Slightly shrinking: same-point crowds are down `-1.3%` on 2025 at the median school |
+| Does head coach pay drive results by itself? | Much less than program scale (`r = +0.20`, `p = 0.15`, n = 52 verified contracts); nothing once the budget is held fixed |
 | Which spending line matters? | None individually. Coaching, recruiting and operations all correlate `>= 0.77` with the total and none adds signal on top |
-| Does getting richer help quickly? | Not yet visible: 2023-25 budget changes are unrelated to margin changes (`r = -0.05`) |
+| Does getting richer help quickly? | Not yet visible: 2023-25 budget changes are unrelated to margin changes (`r = -0.05`, `p = 0.59`) |
 | Who gained from the Pac-12 breakup? | Leavers `+8.3%` median football revenue; Oregon State and Washington State `-31.6%` |
-| Does eastward travel hurt? | Suggestively. Long-haul movers' road gap worsened by ~6.3 points (9 of 13 negative, p = 0.06); it crossed p = 0.05 in week 9 and back out in week 10 |
+| Does eastward travel hurt? | No clear road tax. Across 11 long-haul movers the away margin moved `-4.5` points against the home margin (7 of 11 negative, `p = 0.19`, within noise) |
 
 ### Considerations and known limitations
 

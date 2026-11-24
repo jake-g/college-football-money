@@ -226,3 +226,167 @@ def test_tier_eligibility_uses_same_week_records():
   assert by_tier.loc[5, 'completed'] == pytest.approx(1.0)
   assert by_tier.loc[5, 'current'] == pytest.approx(1.0)
   assert pd.isna(by_tier.loc[1, 'completed'])
+
+
+def test_week_cut_handles_int_mapping_and_none():
+  """Week cuts accept a single week, a per-season map, or no cut."""
+  assert trends.week_cut(None, 2026) is None
+  assert trends.week_cut(10, 2026) == 10
+  assert trends.week_cut({2025: 13, 2026: 12}, 2025) == 13
+  assert trends.week_cut({2026: 12}, 2024) == 0
+
+
+def test_regular_season_weeks_and_matched_weeks_align_on_games_played():
+  """A season with an extra bye week is matched one week later."""
+  # 2026 plays in weeks 1-2 (regular length 2).  2025 takes a bye in week 2
+  # and plays weeks 1 and 3 (regular length 3), plus a championship in week 4
+  # with only 2 of 6 teams (< 40% share).
+  six_conf = {f'Team {i}': 'A' for i in range(6)}
+
+  def _round(season: int, week: int, pairs: list[tuple[str, str]]):
+    rows = []
+    for home, away in pairs:
+      rows += _game(season, week, home, away, 28, 14, six_conf)
+    return rows
+
+  full = [('Team 0', 'Team 1'), ('Team 2', 'Team 3'), ('Team 4', 'Team 5')]
+  g2025 = pd.DataFrame(
+    _round(2025, 1, full)
+    + _round(2025, 3, full)
+    + _round(2025, 4, [('Team 0', 'Team 2')])
+  )
+  g2026 = pd.DataFrame(
+    _round(2026, 1, full)
+    + _round(2026, 2, full)
+    + _round(2026, 3, [('Team 0', 'Team 2')])
+  )
+  assert trends.regular_season_weeks(g2025) == 3
+  assert trends.regular_season_weeks(g2026) == 2
+
+  clock_2025 = trends.season_clock(g2025)
+  assert clock_2025.loc[1] == pytest.approx(1.0)
+  assert clock_2025.loc[3] == pytest.approx(2.0)
+
+  games = {2025: g2025, 2026: g2026}
+  assert trends.matched_weeks(games, 2026, 2) == {2025: 3, 2026: 2}
+  # Past the regular season, championship week lines up with championship week.
+  assert trends.matched_weeks(games, 2026, 3) == {2025: 4, 2026: 3}
+
+
+def test_projected_final_r_and_conf_rate_test():
+  """Fade projection applies past ratios; conf rate test uses Fisher exact."""
+  comparison = pd.DataFrame(
+    {
+      'season': [2024, 2025, 2026],
+      'r_at_week': [0.50, 0.50, 0.40],
+      'r_final': [0.45, 0.45, float('nan')],
+      'richer_win_conf_at_week': [0.64, 0.64, 0.45],
+      'conf_games_at_week': [200, 200, 200],
+    }
+  )
+  assert trends.projected_final_r(comparison, 2026) == pytest.approx(0.36)
+  test = trends.conf_rate_test(comparison, 2026)
+  assert test['rate'] == pytest.approx(0.45)
+  assert test['past_rate'] == pytest.approx(0.64)
+  assert test['p'] < 0.01
+
+  tiny = comparison.assign(conf_games_at_week=[5, 5, 5])
+  assert trends.conf_rate_test(tiny, 2026) == {}
+
+
+def test_contender_share_test_and_dropouts_since_week():
+  """Contender share uses Fisher exact; dropouts honor since_week."""
+  summary = pd.DataFrame(
+    {
+      'season': [2024, 2025, 2026],
+      'contenders': [20, 20, 12],
+      'from_top_fifth': [14, 14, 1],
+    }
+  )
+  test = trends.contender_share_test(summary, 2026)
+  assert test['rate'] == pytest.approx(1 / 12)
+  assert test['past_rate'] == pytest.approx(28 / 40)
+  assert test['p'] < 0.01
+
+  games = {2026: _games(2026, upset=True)}
+  extra1 = pd.DataFrame(_game(2026, 3, 'Rich A', 'Poor B', 10, 20, CONF))
+  extra2 = pd.DataFrame(_game(2026, 4, 'Rich A', 'Poor A', 7, 21, CONF))
+  games[2026] = pd.concat([games[2026], extra1, extra2], ignore_index=True)
+  dropped = trends.contender_dropouts(
+    _panel(), games, 2026, week=4, since_week=2, min_games=2
+  )
+  assert list(dropped['school']) == ['Rich A']
+  assert 'margin_before' in dropped.columns
+  assert dropped.iloc[0]['record'] == '2-2'
+
+
+def test_late_edge_test_pools_early_and_late_games():
+  """Late stages are pooled and compared with early stages via Fisher exact."""
+  rows = [
+    {'season': 2025, 'stage': 'Weeks 1-4', 'richer_win': 0.50, 'games': 100},
+    {'season': 2025, 'stage': 'Weeks 5-8', 'richer_win': 0.50, 'games': 100},
+    {'season': 2025, 'stage': 'Weeks 9-12', 'richer_win': 0.70, 'games': 100},
+    {'season': 2025, 'stage': 'Weeks 13+', 'richer_win': 0.70, 'games': 100},
+  ]
+  rising = trends.late_edge_test(pd.DataFrame(rows))
+  assert rising['gap'] == pytest.approx(0.20)
+  assert rising['p'] < 0.01
+
+  flat = pd.DataFrame(rows).assign(richer_win=0.60)
+  assert trends.late_edge_test(flat)['p'] > 0.5
+
+  tiny = pd.DataFrame(rows).assign(games=5)
+  assert trends.late_edge_test(tiny) == {}
+
+
+def test_eligibility_race_counts_short_teams_and_conversion():
+  """Teams one win short with a game left are counted and tracked to final."""
+  g2025 = pd.concat(
+    [
+      _games(2025, upset=True),
+      pd.DataFrame(_game(2025, 3, 'Poor A', 'Poor B', 28, 10, CONF)),
+      pd.DataFrame(_game(2025, 3, 'Rich A', 'Rich B', 28, 10, CONF)),
+    ],
+    ignore_index=True,
+  )
+  # At week 2 of 2025 (wins=2): Rich A (2-0) eligible; Rich B (1-1) and
+  # Poor A (1-1) are 1 win short with week 3 left.  In week 3 Poor A wins
+  # (reaches 2) and Rich B loses (stays at 1) -> 50% conversion.
+  sched = pd.DataFrame(_game(2026, 3, 'Poor A', 'Poor B', 0, 0, CONF)).assign(
+    completed=False, points_for=float('nan'), points_against=float('nan')
+  )
+  g2026 = pd.concat([_games(2026, upset=True), sched], ignore_index=True)
+  games = {2025: g2025, 2026: g2026}
+  race = trends.eligibility_race(_panel(), games, 2026, week=2, wins=2)
+  assert race['eligible_now'] == 1.0
+  assert race['short_now'] == 1.0  # Only Poor A has an unplayed week-3 game.
+  assert race['past_short'] == 2.0
+  assert race['past_rate'] == pytest.approx(0.5)
+
+  table = trends.tier_eligibility(_panel(), games, 2026, week=2, wins=2)
+  assert {'completed_final', 'eligible_now', 'short_now', 'p'} <= set(
+    table.columns
+  )
+
+
+def test_scorecard_replays_multiple_weeks():
+  """Scorecard emits one row per claim per requested week."""
+  weekly = pd.DataFrame(
+    {
+      'season': [2025, 2025, 2026, 2026],
+      'week': [1, 2, 1, 2],
+      'teams': [40, 40, 40, 40],
+      'r_margin': [0.55, 0.45, 0.50, 0.44],
+      'conf_share': [0.2, 0.5, 0.2, 0.5],
+      'richer_win_conf': [0.60, 0.62, 0.55, 0.58],
+      'conf_games': [30, 60, 30, 60],
+      'games_per_team': [1.0, 2.0, 1.0, 2.0],
+      'regular_season': [True, True, True, True],
+    }
+  )
+  games = {2025: _games(2025, upset=True), 2026: _games(2026, upset=False)}
+  card = trends.scorecard(_panel(), games, weekly, 2026, [1, 2])
+  assert set(card['week']) == {1, 2}
+  assert {'money_r', 'projected_r', 'conf_rate', 'upset_rate'} <= set(
+    card['claim']
+  )

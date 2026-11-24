@@ -41,6 +41,15 @@ CLOSE_MARGIN = 8
 #: Anything beyond this is a blowout.
 BLOWOUT_MARGIN = 16
 
+#: Fewest regular-season games for a team's season to be split in two.
+MIN_SPLIT_GAMES = 8
+
+#: Fewest team-seasons before first-half and second-half luck are compared.
+MIN_PERSISTENCE_ROWS = 30
+
+#: Share of team-seasons in each tail of the luck-persistence summary.
+LUCK_TAIL = 0.1
+
 
 def _pearson(x: pd.Series, y: pd.Series) -> tuple[float, float]:
   """Returns Pearson r and its p-value, or NaNs with too few rows."""
@@ -119,6 +128,79 @@ def pythagorean_luck(
   return pd.DataFrame(rows), current
 
 
+def _half_luck(rows: pd.DataFrame, exponent: float) -> float:
+  """Win percentage minus the Pythagorean expectation over ``rows``."""
+  scored = float(rows['points_for'].sum()) ** exponent
+  allowed = float(rows['points_against'].sum()) ** exponent
+  if scored + allowed == 0:
+    return float('nan')
+  return float((rows['margin'] > 0).mean() - scored / (scored + allowed))
+
+
+def luck_persistence(
+  games_by_season: Mapping[int, pd.DataFrame],
+  season: int,
+  exponent: float = PYTHAGOREAN_EXPONENT,
+  min_games: int = MIN_SPLIT_GAMES,
+) -> dict[str, float]:
+  """Tests whether luck in the first half of a season carries over.
+
+  Each completed team-season's regular-season games are split in half
+  in the order played, and luck (win percentage above the Pythagorean
+  expectation) is measured in each half.  If a record that outruns its
+  scoring reflected a repeatable skill, first-half luck would predict
+  second-half luck.  It does not, which is what licenses saying such
+  records drift back toward the scoring.
+
+  Args:
+    games_by_season (Mapping[int, pd.DataFrame]): Long team-game frames.
+    season (int): The in-progress season, excluded.
+    exponent (float): Pythagorean exponent.
+    min_games (int): Minimum regular-season games for a team to count.
+
+  Returns:
+    dict[str, float]: ``r`` and ``p`` (first-half against second-half
+    luck), ``n`` team-seasons, ``lucky_first`` and ``lucky_second`` (mean
+    luck of the luckiest :data:`LUCK_TAIL` of first halves, then of the
+    same teams' second halves), ``unlucky_first`` and ``unlucky_second``
+    and the seasons covered.  Empty with too few team-seasons.
+  """
+  rows = []
+  for year, games in sorted(games_by_season.items()):
+    if year >= season or games.empty:
+      continue
+    played = trends.played_games(games)
+    played = played[played['week'] <= trends.regular_season_weeks(games)]
+    for _, team in played.sort_values('week').groupby('school'):
+      if len(team) < min_games:
+        continue
+      half = len(team) // 2
+      rows.append(
+        {
+          'season': int(year),
+          'first': _half_luck(team.iloc[:half], exponent),
+          'second': _half_luck(team.iloc[half:], exponent),
+        }
+      )
+  data = pd.DataFrame(rows).dropna() if rows else pd.DataFrame()
+  if len(data) < MIN_PERSISTENCE_ROWS:
+    return {}
+  r_value, p_value = _pearson(data['first'], data['second'])
+  lucky = data[data['first'] >= data['first'].quantile(1 - LUCK_TAIL)]
+  unlucky = data[data['first'] <= data['first'].quantile(LUCK_TAIL)]
+  return {
+    'r': r_value,
+    'p': p_value,
+    'n': float(len(data)),
+    'lucky_first': float(lucky['first'].mean()),
+    'lucky_second': float(lucky['second'].mean()),
+    'unlucky_first': float(unlucky['first'].mean()),
+    'unlucky_second': float(unlucky['second'].mean()),
+    'first_season': float(data['season'].min()),
+    'last_season': float(data['season'].max()),
+  }
+
+
 def _budget_games(
   panel: pd.DataFrame, games: pd.DataFrame, season: int, week: int | None
 ) -> pd.DataFrame:
@@ -162,7 +244,7 @@ def _richer_win_rate(rows: pd.DataFrame) -> float:
 def close_games(
   panel: pd.DataFrame,
   games_by_season: Mapping[int, pd.DataFrame],
-  week: int | None = None,
+  week: trends.WeekCut | None = None,
   close_margin: int = CLOSE_MARGIN,
   blowout_margin: int = BLOWOUT_MARGIN,
 ) -> pd.DataFrame:
@@ -171,8 +253,8 @@ def close_games(
   Args:
     panel (pd.DataFrame): Multi-season frame with spending per season.
     games_by_season (Mapping[int, pd.DataFrame]): Long team-game frames.
-    week (int | None): Only games through this week count, so seasons
-      are compared at the same point; ``None`` uses every game.
+    week (trends.WeekCut | None): Only games through this week count, so
+      seasons are compared at the same point; ``None`` uses every game.
     close_margin (int): Largest margin that counts as a one-score game.
     blowout_margin (int): Smallest margin that counts as a blowout.
 
@@ -183,7 +265,7 @@ def close_games(
   """
   rows = []
   for season, games in sorted(games_by_season.items()):
-    data = _budget_games(panel, games, season, week)
+    data = _budget_games(panel, games, season, trends.week_cut(week, season))
     if data.empty:
       continue
     size = data['margin'].abs()
@@ -208,7 +290,7 @@ def close_games(
 def home_field(
   panel: pd.DataFrame,
   games_by_season: Mapping[int, pd.DataFrame],
-  week: int | None = None,
+  week: trends.WeekCut | None = None,
 ) -> pd.DataFrame:
   """Measures home advantage and whether money buys any of it.
 
@@ -220,7 +302,7 @@ def home_field(
   Args:
     panel (pd.DataFrame): Multi-season frame with spending per season.
     games_by_season (Mapping[int, pd.DataFrame]): Long team-game frames.
-    week (int | None): Only games through this week count.
+    week (trends.WeekCut | None): Only games through this week count.
 
   Returns:
     pd.DataFrame: One row per season with ``home_games``,
@@ -232,7 +314,7 @@ def home_field(
   for season, games in sorted(games_by_season.items()):
     if not {'neutral_site', 'home_away'} <= set(games.columns):
       continue
-    data = _budget_games(panel, games, season, week)
+    data = _budget_games(panel, games, season, trends.week_cut(week, season))
     if data.empty:
       continue
     data = data[~data['neutral_site'].fillna(False).astype(bool)]
@@ -264,14 +346,14 @@ def home_field(
 
 def home_attendance(
   games_by_season: Mapping[int, pd.DataFrame],
-  week: int | None = None,
+  week: trends.WeekCut | None = None,
 ) -> pd.DataFrame:
   """Averages each team's home crowd per season.
 
   Args:
     games_by_season (Mapping[int, pd.DataFrame]): Long team-game frames
       with ``attendance``, ``home_away`` and ``neutral_site``.
-    week (int | None): Only games through this week count.
+    week (trends.WeekCut | None): Only games through this week count.
 
   Returns:
     pd.DataFrame: ``season``, ``school``, ``home_games`` and
@@ -283,8 +365,9 @@ def home_attendance(
     if 'attendance' not in games.columns or games.empty:
       continue
     played = trends.played_games(games)
-    if week is not None:
-      played = played[played['week'] <= week]
+    cut = trends.week_cut(week, season)
+    if cut is not None:
+      played = played[played['week'] <= cut]
     home = played[
       (played['home_away'] == 'home')
       & ~played['neutral_site'].fillna(False).astype(bool)

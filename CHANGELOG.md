@@ -2,8 +2,60 @@
 
 All notable changes to this project are documented here. Versions use
 `X.Y.Z` where `X = 0` for the 2026–27 season, `Y` is the official CFB
-season week (`0` for preseason, `2`–`10` for Weeks 2–10), and `Z` is used
+season week (`0` for preseason, `2`–`12` for Weeks 2–12), and `Z` is used
 for small point fixes (`0` otherwise). Weeks with no release are skipped.
+
+## [0.12.0] - 2026-11-23
+
+### Added
+- **Games-played alignment** (`trends.regular_season_weeks`,
+  `trends.season_clock`, `trends.matched_weeks`, `trends.week_cut`): seasons
+  are now matched on games played per team rather than raw week number. Because
+  2024 and 2025 had an extra bye week, Week 12 of 2026 (~11.0 games/team) is
+  compared with Week 12 of 2023 and Week 13 of 2024–25; `week_by_week.csv`
+  gains `games_per_team` and `regular_season`, and `season_trajectory.png`
+  plots against games played per team.
+- **Release-over-release scorecard** (`trends.scorecard`,
+  `cli.previous_release_week`, `data/processed/scorecard.csv`): opens the
+  Summary by replaying the headline metrics at the previous released report
+  (Week 10) and now under one method, with computed verdicts (`held`,
+  `weakening`, `steady`, `within noise`).
+- **Bowl-eligibility race** (`trends.eligibility_race`, expanded
+  `trends.tier_eligibility`, `data/processed/bowl_eligibility.csv`): tracks
+  eligible teams (82 of 135), teams one win short with a game left (15),
+  historical conversion rate (41.7%, n = 60), and per-tier Fisher exact tests
+  with Bonferroni correction.
+- **Half-season luck persistence** (`gameday.luck_persistence`): tests
+  first-half against second-half Pythagorean luck across completed seasons
+  (r = +0.04, p = 0.45, n = 403), grounding the regression-to-scoring claim.
+- **Unified test suite & evidence grades** (`config.P_CLEAR = 0.01`,
+  `config.P_SUGGESTIVE = 0.10`, `analyze.pooled_correlation`,
+  `trends.conf_rate_test`, `trends.contender_share_test`,
+  `trends.late_edge_test`, `travel.long_haul_movers`, `travel.road_gap_test`,
+  `insights.tier_shape`): replaces bare `0.05` cut-offs and fixed percentage
+  bands with Fisher exact, Fisher-z pooled, and one-sample t-tests.
+
+### Changed
+- **Report conciseness pass**: tightened prose by ~21% (3,806 to 3,022
+  non-table words) while adding the new sections; removed redundant numbers
+  from summary bullets, hid the tautological contender-survival column when
+  one regular-season week remains, and made every section verdict and chart
+  title data-driven.
+- **Charts**: fixed clipped 0%/100% points and corner captions on
+  `pythagorean_2026.png`, added label halos and white value-label boxes on
+  `travel_timezone_penalty.png` and scatters, reserved label slots for axis
+  extremes on `revenue_vs_spending_point_margin_per_game_2026.png`, added
+  corner margin on `attendance_vs_spending_2026.png`, and highlighted the
+  in-progress season on `close_games.png`.
+- Week 12 datasets (822 completed games, 135 of 138 teams matched), figures,
+  report, and README regenerated.
+
+### Fixed
+- Eliminated grammar and stale-branch bugs exposed by Week 12 data (including
+  the ungrammatical "as rich than usual" contender branch, stale "New test"
+  label, and hardcoded `(suggestive)` road-tax copy).
+- `report._flow_section` now prints the actual season filename
+  (`correlations_2026.csv`) instead of `<season>`.
 
 ## [0.10.0] - 2026-11-09
 
@@ -183,6 +235,7 @@ Initial release (Week 2 of the 2026 season).
 - CLI, automated figure pruning and markdown report generator.
 - README, metric glossary and research notes.
 
+[0.12.0]: https://github.com/jake-g/college-football-money/compare/v0.10.0...v0.12.0
 [0.10.0]: https://github.com/jake-g/college-football-money/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/jake-g/college-football-money/compare/v0.7.0...v0.9.0
 [0.7.0]: https://github.com/jake-g/college-football-money/compare/v0.6.0...v0.7.0

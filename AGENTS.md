@@ -24,8 +24,9 @@ figures, regenerated every week of the 2026 season.
 - **Every verdict is computed, never hardcoded.** Words like "suggestive",
   "significant", "unusual", "in line with" must come from a test or a
   threshold in code so they stay true as the data moves.
-- **Same-week comparisons.** Any 2026 number compared with past seasons must
-  be compared at the same week, not with their finals.
+- **Same-point comparisons.** Any 2026 number compared with past seasons must
+  be compared at the same point (games played via `trends.matched_weeks`), not
+  with their finals or raw week numbers when bye-week calendars differ.
 - **Say what changed.** Each weekly update should state which earlier
   hypotheses held, which moved, and what is new, briefly.
 - Good GitHub markdown: `> [!NOTE]`-style alerts sparingly, aligned table
@@ -153,8 +154,10 @@ Run every Sunday or Monday after the weekend's games.
 
 - ESPN returns 403 for custom User-Agent strings; keep the default.
 - EADA lags two years; 2026 money is report year 2025. Do not "fix" this.
-- `week_by_week`/same-week helpers include postseason weeks for completed
-  seasons; regular-season cut-offs use `trends.REGULAR_SEASON_WEEKS`.
+- `week_by_week`/same-point helpers include postseason weeks for completed
+  seasons; regular-season cut-offs come from `trends.regular_season_weeks(games)`
+  (derived from scheduled games, because 2023/2026 run 13 weeks while 2024/2025
+  ran 14).
 - Conference games are derived from both teams' conferences (ESPN omits
   the flag); FCS games are excluded from money comparisons.
 - p-values: use `_fmt_p` in tables (`<0.01`) and `_p_text` in prose

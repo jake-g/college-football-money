@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from cfbmoney import analyze
 from cfbmoney import build
@@ -181,3 +182,22 @@ def test_correlation_table_is_sorted_by_strength():
   table = analyze.correlation_table(_money_frame())
   strengths = table['pearson_r'].abs().tolist()
   assert strengths == sorted(strengths, reverse=True)
+
+
+def test_pooled_correlation_combines_seasons_and_guards_edges():
+  """Fisher-z pooling recovers identical r, cancels opposite signs, and guards small n."""
+  steady = pd.DataFrame({'r': [0.4, 0.4, 0.4], 'n': [100, 100, 100]})
+  pooled = analyze.pooled_correlation(steady, 'r', 'n')
+  assert pooled['r'] == pytest.approx(0.4)
+  assert pooled['p'] < 0.001
+  assert pooled['n'] == 300.0
+  assert pooled['seasons'] == 3.0
+
+  cancelling = pd.DataFrame({'r': [0.2, -0.2], 'n': [100, 100]})
+  mixed = analyze.pooled_correlation(cancelling, 'r', 'n')
+  assert mixed['r'] == pytest.approx(0.0)
+  assert mixed['p'] == pytest.approx(1.0)
+
+  too_small = pd.DataFrame({'r': [0.5], 'n': [3]})
+  assert analyze.pooled_correlation(too_small, 'r', 'n') == {}
+  assert analyze.pooled_correlation(pd.DataFrame(), 'r', 'n') == {}

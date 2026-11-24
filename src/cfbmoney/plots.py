@@ -24,11 +24,16 @@ import matplotlib
 
 matplotlib.use('Agg')
 
+import matplotlib.patheffects as path_effects  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402  (must follow use('Agg'))
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from . import config  # noqa: E402
+from . import gameday  # noqa: E402
+from . import insights  # noqa: E402
+from . import travel  # noqa: E402
+from . import trends  # noqa: E402
 
 logger = logging.getLogger(__name__)
 
@@ -51,6 +56,36 @@ DEFAULT_FIGSIZE = (11.0, 7.5)
 # Shading for the quadrant callouts.
 _BAD_QUADRANT = '#c62828'
 _GOOD_QUADRANT = '#2e7d32'
+
+#: Colour reserved for the in-progress season.
+_IN_PROGRESS = '#c62828'
+
+#: White outline behind point labels so grid and axis lines do not strike
+#: through the text.
+_LABEL_HALO = [path_effects.withStroke(linewidth=2.2, foreground='white')]
+
+#: Opaque backing for value labels that sit on top of a reference line.
+_LABEL_BOX = {
+  'boxstyle': 'round,pad=0.15',
+  'facecolor': 'white',
+  'edgecolor': 'none',
+}
+
+#: Label slots kept for the most extreme point in each direction when the
+#: label cap is tighter than the headline list.
+_EXTREME_SLOTS = 4
+
+#: Margin around a 0-100% axis so dots at either end are drawn whole.
+_PCT_AXIS_PAD = 0.03
+
+#: Axis margin on a scatter whose labelled programs bunch in one corner.
+_CROWDED_MARGIN = 0.1
+
+#: Fewest conference games before a season's win rate is drawn.
+_MIN_TRAJECTORY_GAMES = 20
+
+#: Points on the grid the completed-season band is interpolated onto.
+_BAND_POINTS = 80
 
 _AXIS_LABELS = {
   'football_revenue': 'Football revenue',
@@ -285,9 +320,10 @@ def _annotate_points(
   y_column: str,
   annotate: list[str] | None = None,
   scale_x: float = 1.0,
-  max_labels: int = 18,
+  max_labels: int = 20,
   fontsize: int = 8,
   max_optional: int = 10,
+  leaders: bool = True,
 ) -> list[str]:
   """Labels reference schools and notable outliers on a scatter plot.
 
@@ -309,10 +345,14 @@ def _annotate_points(
     scale_x (float): Divisor applied to x values, matching the plotted
       units (money charts plot millions).
     max_labels (int): Upper bound on required labels so panels stay
-      readable.
+      readable.  :data:`_EXTREME_SLOTS` of them are kept for the most
+      extreme point in each direction.
     fontsize (int): Label font size.
     max_optional (int): Upper bound on opportunistic second-tier labels;
       ``0`` disables them (used on dense small multiples).
+    leaders (bool): Whether an optional headline-tier label may sit away
+      from its dot on a leader line.  Switched off where many dots share
+      a coordinate and the leader lines would cross.
 
   Returns:
     list[str]: Schools that were actually labelled.
@@ -324,22 +364,36 @@ def _annotate_points(
     return []
 
   if annotate is None:
-    # Reference programs first so they survive the max_labels cut.
-    wanted = [
+    reference = [
       school
       for school in config.HEADLINE_PROGRAMS
       if school in set(usable['school'])
     ]
-    extremes = []
-    extremes += usable.nlargest(2, y_column)['school'].tolist()
-    extremes += usable.nsmallest(2, y_column)['school'].tolist()
-    extremes += usable.nlargest(2, x_column)['school'].tolist()
     # Whoever is deepest into the money-pit quadrant is the story.
     expensive = usable[usable[x_column] >= usable[x_column].median()]
-    extremes += expensive.nsmallest(3, y_column)['school'].tolist()
-    for school in extremes:
-      if school not in wanted:
-        wanted.append(school)
+    ranked = [
+      usable.nlargest(2, y_column)['school'].tolist(),
+      usable.nsmallest(2, y_column)['school'].tolist(),
+      usable.nlargest(2, x_column)['school'].tolist(),
+      expensive.nsmallest(3, y_column)['school'].tolist(),
+    ]
+    # The most extreme point each way first and the runners-up after, so
+    # a tight cap still keeps one label per direction.
+    extremes = list(
+      dict.fromkeys(
+        names[depth]
+        for depth in range(max(len(names) for names in ranked))
+        for names in ranked
+        if depth < len(names)
+      )
+    )
+    # Reference programs take every slot but the few kept for those
+    # leading extremes.  Without the reserve, a cap shorter than the
+    # headline list would leave every outlier unlabelled.
+    reserved = min(len(extremes), _EXTREME_SLOTS)
+    wanted = list(
+      dict.fromkeys([*reference[: max(max_labels - reserved, 0)], *extremes])
+    )
   else:
     wanted = list(dict.fromkeys(annotate))
 
@@ -413,6 +467,7 @@ def _annotate_points(
       fontsize=size,
       color=color,
       arrowprops=arrow,
+      path_effects=_LABEL_HALO,
       zorder=4,
     )
     placed.append(row.school)
@@ -432,7 +487,7 @@ def _annotate_points(
         max(fontsize - 1, 6),
         '#555555',
         required=False,
-        leader=row.school in headline,
+        leader=leaders and row.school in headline,
       )
   return placed
 
@@ -602,7 +657,7 @@ def revenue_vs_spending_panel(
       column,
       performance_column,
       scale_x=1e6,
-      max_labels=10,
+      max_labels=14,
       fontsize=7,
       max_optional=5,
     )
@@ -1098,7 +1153,7 @@ def travel_penalty_chart(
   if by_shift.empty:
     logger.warning('Travel chart skipped: no data')
     return None
-  data = by_shift[by_shift['games'] >= 10].copy()
+  data = by_shift[by_shift['games'] >= travel.MIN_BUCKET_GAMES].copy()
   if data.empty:
     logger.warning('Travel chart skipped: every bucket is too small')
     return None
@@ -1122,6 +1177,8 @@ def travel_penalty_chart(
       (row.shift, row.mean_margin + offset),
       ha='center',
       fontsize=8,
+      bbox=_LABEL_BOX,
+      zorder=4,
     )
   axes.axhline(0, color='black', linewidth=1)
   same_zone = data.loc[data['shift'] == 0, 'mean_margin']
@@ -1425,10 +1482,78 @@ def box_score_markers_chart(
   return str(path)
 
 
+def _trajectory_axis(weekly: pd.DataFrame) -> tuple[str, str]:
+  """Picks the x column of the trajectory chart and its axis label.
+
+  Seasons are lined up on games played whenever the season clock is on
+  the frame: a second bye week leaves some seasons a game behind at the
+  same week number.
+  """
+  clock = weekly.get('games_per_team')
+  if clock is not None and clock.notna().all():
+    return 'games_per_team', 'Games played per team'
+  return 'week', 'Week'
+
+
+def _season_band(
+  completed: pd.DataFrame, x_column: str, y_column: str
+) -> tuple[np.ndarray, np.ndarray, np.ndarray] | None:
+  """Min-max envelope of completed seasons over the range they share.
+
+  On a games-played axis every season is sampled at different x
+  positions, so each is interpolated onto a common grid first.
+
+  Args:
+    completed (pd.DataFrame): Weekly rows of the completed seasons.
+    x_column (str): Column on the x axis.
+    y_column (str): Column to envelope.
+
+  Returns:
+    tuple[np.ndarray, np.ndarray, np.ndarray] | None: The grid and the
+    lower and upper bounds, or ``None`` with nothing to span.
+  """
+  curves = [
+    group.sort_values(x_column)[[x_column, y_column]].dropna()
+    for _, group in completed.groupby('season')
+  ]
+  curves = [curve for curve in curves if len(curve) > 1]
+  if not curves:
+    return None
+  low = max(float(curve[x_column].min()) for curve in curves)
+  high = min(float(curve[x_column].max()) for curve in curves)
+  if high <= low:
+    return None
+  grid = np.linspace(low, high, _BAND_POINTS)
+  values = np.vstack(
+    [np.interp(grid, curve[x_column], curve[y_column]) for curve in curves]
+  )
+  return grid, values.min(axis=0), values.max(axis=0)
+
+
+def _trajectory_title(weekly: pd.DataFrame, aligned: bool) -> str:
+  """Titles the trajectory chart from what the seasons actually did."""
+  lead = (
+    'Seasons lined up on games played'
+    if aligned
+    else 'Same week, different seasons'
+  )
+  fades = all(
+    group['r_margin'].iloc[-1] < group['r_margin'].max()
+    for _, group in weekly.sort_values('week').groupby('season')
+  )
+  if fades:
+    return f'{lead}: money peaks early and fades'
+  return f'{lead}: the money signal to date'
+
+
 def season_trajectory_chart(
   weekly: pd.DataFrame, season: int, filename: str | None = None
 ) -> str | None:
-  """Plots the money signal week by week for every season.
+  """Plots the money signal through every season, at the same point.
+
+  The x axis is games played per team when
+  :func:`cfbmoney.trends.week_by_week` supplies the season clock, and
+  the week number otherwise.
 
   Args:
     weekly (pd.DataFrame): Output of :func:`cfbmoney.trends.week_by_week`.
@@ -1440,6 +1565,7 @@ def season_trajectory_chart(
   """
   if weekly is None or weekly.empty:
     return None
+  x_column, x_label = _trajectory_axis(weekly)
   figure, (left, right) = plt.subplots(1, 2, figsize=(13.0, 5.2))
   past_styles = [
     ('#78909c', '--'),
@@ -1448,69 +1574,53 @@ def season_trajectory_chart(
     ('#2e7d32', ':'),
   ]
   seasons = sorted(weekly['season'].unique())
-  completed = weekly[weekly['season'] != season]
-  if not completed.empty:
-    band = completed.groupby('week')['r_margin'].agg(['min', 'max'])
-    left.fill_between(
-      band.index,
-      band['min'],
-      band['max'],
-      color='#90a4ae',
-      alpha=0.15,
-      zorder=1,
-    )
-    conf_completed = completed[completed['conf_games'] >= 20]
-    if not conf_completed.empty:
-      cband = conf_completed.groupby('week')['richer_win_conf'].agg(
-        ['min', 'max']
-      )
-      right.fill_between(
-        cband.index,
-        cband['min'],
-        cband['max'],
+  enough = weekly[weekly['conf_games'] >= _MIN_TRAJECTORY_GAMES]
+  for axes, frame, column in (
+    (left, weekly, 'r_margin'),
+    (right, enough, 'richer_win_conf'),
+  ):
+    band = _season_band(frame[frame['season'] != season], x_column, column)
+    if band is not None:
+      grid, low, high = band
+      axes.fill_between(
+        grid,
+        low,
+        high,
         color='#90a4ae',
-        alpha=0.15,
+        alpha=0.18,
         zorder=1,
+        label='completed-season range',
       )
-  for index, year in enumerate(seasons):
-    group = weekly[weekly['season'] == year]
-    current = year == season
-    pcolor, pstyle = past_styles[index % len(past_styles)]
-    style = {
-      'color': '#c62828' if current else pcolor,
-      'linestyle': '-' if current else pstyle,
-      'linewidth': 3.0 if current else 1.7,
-      'marker': 'o' if current else None,
-      'label': f'{year}{" (in progress)" if current else ""}',
-      'zorder': 3 if current else 2,
-    }
-    left.plot(group['week'], group['r_margin'], **style)
-    conf = group[group['conf_games'] >= 20]
-    right.plot(conf['week'], conf['richer_win_conf'], **style)
+    for index, year in enumerate(seasons):
+      group = frame[frame['season'] == year].sort_values(x_column)
+      current = year == season
+      pcolor, pstyle = past_styles[index % len(past_styles)]
+      axes.plot(
+        group[x_column],
+        group[column],
+        color=_IN_PROGRESS if current else pcolor,
+        linestyle='-' if current else pstyle,
+        linewidth=3.0 if current else 1.7,
+        marker='o' if current else None,
+        label=f'{year}{" (in progress)" if current else ""}',
+        zorder=3 if current else 2,
+      )
+    axes.set_xlabel(x_label)
+    axes.grid(alpha=0.2)
+    axes.legend(fontsize=8)
   left.set_title('Spending vs point margin to date (r)')
-  left.set_xlabel('Week')
   left.set_ylabel('Pearson r, log spending vs margin per game')
   right.set_title('Richer team win rate, conference games to date')
-  right.set_xlabel('Week')
   right.set_ylabel('Share of conference games won by the bigger budget')
   right.axhline(0.5, color='grey', linewidth=0.8, linestyle='--')
   right.yaxis.set_major_formatter(
     matplotlib.ticker.PercentFormatter(xmax=1.0, decimals=0)
   )
-  for axes in (left, right):
-    axes.grid(alpha=0.2)
-    axes.legend(fontsize=8)
   figure.suptitle(
-    'Same week, different seasons: money peaks in September and fades',
-    fontsize=13,
+    _trajectory_title(weekly, x_column == 'games_per_team'), fontsize=13
   )
   figure.tight_layout()
-
-  path = config.FIGURES_DIR / (filename or 'season_trajectory.png')
-  figure.savefig(path, dpi=150)
-  plt.close(figure)
-  logger.info('Wrote %s', path)
-  return str(path)
+  return _save(figure, filename or 'season_trajectory.png')
 
 
 def _save(figure: plt.Figure, name: str) -> str:
@@ -1601,8 +1711,14 @@ def budget_tiers_chart(
   right.set_ylabel('Mean point margin per game')
   right.axhline(0, color='black', linewidth=0.8)
   right.set_title('Point margin by budget tier')
+  done = tiers[tiers['period'] == 'completed'].sort_values('tier')
+  convex = (
+    len(done) >= insights.MIN_SHAPE_TIERS and insights.tier_shape(done)[0]
+  )
   figure.suptitle(
-    'Dose-response: the richest fifth pulls away from everyone else',
+    'Dose-response: the richest fifth pulls away from everyone else'
+    if convex
+    else 'Dose-response: each step up the budget ladder buys about the same',
     fontsize=13,
   )
   figure.tight_layout()
@@ -1629,9 +1745,17 @@ def close_games_chart(
   width = 0.27
   figure, axes = plt.subplots(figsize=(10.0, 5.2))
   series = (
-    ('richer_win_blowout', 'Blowouts (17+ points)', '#1565c0'),
+    (
+      'richer_win_blowout',
+      f'Blowouts ({gameday.BLOWOUT_MARGIN + 1}+ points)',
+      '#1565c0',
+    ),
     ('richer_win_all', 'All FBS games', '#78909c'),
-    ('richer_win_close', 'One-score games (8 or fewer)', '#ef6c00'),
+    (
+      'richer_win_close',
+      f'One-score games ({gameday.CLOSE_MARGIN} or fewer)',
+      '#ef6c00',
+    ),
   )
   for offset, (column, label, color) in enumerate(series):
     bars = axes.bar(
@@ -1656,14 +1780,19 @@ def close_games_chart(
     for s in data['season']
   ]
   axes.set_xticks(positions, labels)
+  _mark_in_progress(axes, data['season'], positions, season)
   axes.axhline(0.5, color='grey', linewidth=0.8, linestyle='--')
   axes.set_ylim(0, 1)
   axes.yaxis.set_major_formatter(
     matplotlib.ticker.PercentFormatter(xmax=1.0, decimals=0)
   )
   axes.set_ylabel('Share of games won by the bigger budget')
+  # The claim is only printed while every season on the chart backs it.
+  decided = (data['richer_win_blowout'] > data['richer_win_close']).all()
   axes.set_title(
     'Money decides blowouts; one-score games are closer to a coin flip'
+    if decided
+    else "The bigger budget's win rate by final margin"
   )
   axes.grid(axis='y', alpha=0.2)
   axes.legend(fontsize=8, loc='upper right')
@@ -1686,7 +1815,7 @@ def late_season_edge_chart(
   """
   if edge is None or edge.empty:
     return None
-  stages = [s for s, _, _ in _stage_order() if s in set(edge['stage'])]
+  stages = [s for s, _, _ in trends.SEASON_STAGES if s in set(edge['stage'])]
   seasons = sorted(edge['season'].unique())
   if not stages or not seasons:
     return None
@@ -1699,7 +1828,7 @@ def late_season_edge_chart(
     values = [group['richer_win'].get(s, np.nan) for s in stages]
     counts = [group['games'].get(s, 0) for s in stages]
     current = int(year) == season
-    color = '#c62828' if current else greys[offset % len(greys)]
+    color = _IN_PROGRESS if current else greys[offset % len(greys)]
     bars = axes.bar(
       positions + (offset - (len(seasons) - 1) / 2) * width,
       values,
@@ -1731,26 +1860,47 @@ def late_season_edge_chart(
   return _save(figure, filename or 'late_season_edge.png')
 
 
-def _stage_order() -> tuple:
-  """Season stages in display order (imported lazily to avoid a cycle)."""
-  from . import trends  # noqa: PLC0415
-
-  return trends.SEASON_STAGES
-
-
 def _late_edge_title(edge: pd.DataFrame, season: int) -> str:
-  """Picks a title from whether completed seasons show a November rise."""
-  done = edge[edge['season'] < season]
-  early = done[done['stage'].isin(['Weeks 1-4', 'Weeks 5-8'])]
-  late = done[done['stage'].isin(['Weeks 9-12', 'Weeks 13+'])]
-  if early.empty or late.empty:
+  """Picks a title from the completed seasons' early-against-late test."""
+  test = trends.late_edge_test(edge[edge['season'] < season])
+  if not test:
     return 'Does the budget edge grow as the season goes on?'
-  gap = late['richer_win'].mean() - early['richer_win'].mean()
-  if gap > 0.03:
+  if test['p'] >= config.P_SUGGESTIVE:
+    return 'No November surge: the budget edge is flat across the season'
+  if test['gap'] > 0:
     return 'The budget edge grows late in the season'
-  if gap < -0.03:
-    return 'The budget edge shrinks late in the season'
-  return 'No November surge: the budget edge is flat across the season'
+  return 'The budget edge shrinks late in the season'
+
+
+def _mark_in_progress(
+  axes: plt.Axes,
+  seasons: Sequence[int],
+  positions: Sequence[float],
+  season: int,
+) -> None:
+  """Sets the in-progress season apart on a chart grouped by season.
+
+  Where the bar colours already encode something else, the season's
+  group gets a red-tinted backdrop and a red tick label instead.
+
+  Args:
+    axes (plt.Axes): Axes whose x ticks are one per season.
+    seasons (Sequence[int]): Season of each tick, in tick order.
+    positions (Sequence[float]): X position of each tick.
+    season (int): The in-progress season.
+  """
+  limits = axes.get_xlim()
+  for year, position, tick in zip(
+    seasons, positions, axes.get_xticklabels(), strict=True
+  ):
+    if int(year) != season:
+      continue
+    axes.axvspan(
+      position - 0.5, position + 0.5, color=_IN_PROGRESS, alpha=0.07, zorder=0
+    )
+    tick.set_color(_IN_PROGRESS)
+    tick.set_fontweight('bold')
+  axes.set_xlim(limits)
 
 
 def pythagorean_chart(
@@ -1793,25 +1943,26 @@ def pythagorean_chart(
   axes.fill_between(
     [0, 1], [0, 0], [0, 1], color=_BAD_QUADRANT, alpha=0.05, zorder=0
   )
+  # Captions sit inside the 0-100% square, clear of its edge gridlines.
   axes.text(
-    0.03,
-    0.96,
+    _PCT_AXIS_PAD,
+    1 - _PCT_AXIS_PAD / 2,
     'Lucky: record better than scoring',
     fontsize=9,
     color=_GOOD_QUADRANT,
-    transform=axes.transAxes,
+    va='top',
   )
   axes.text(
-    0.97,
-    0.03,
+    1 - _PCT_AXIS_PAD / 2,
+    _PCT_AXIS_PAD / 2,
     'Unlucky: record worse than scoring',
     fontsize=9,
     color=_BAD_QUADRANT,
     ha='right',
-    transform=axes.transAxes,
+    va='bottom',
   )
-  axes.set_xlim(0, 1)
-  axes.set_ylim(0, 1)
+  axes.set_xlim(-_PCT_AXIS_PAD, 1 + _PCT_AXIS_PAD)
+  axes.set_ylim(-_PCT_AXIS_PAD, 1 + _PCT_AXIS_PAD)
   extremes = pd.concat(
     [data.nlargest(5, 'luck_wins'), data.nsmallest(5, 'luck_wins')]
   ).drop_duplicates('school')
@@ -1823,6 +1974,7 @@ def pythagorean_chart(
     annotate=extremes['school'].tolist(),
     max_labels=len(extremes),
     fontsize=8,
+    leaders=False,
   )
   formatter = matplotlib.ticker.PercentFormatter(xmax=1.0, decimals=0)
   axes.xaxis.set_major_formatter(formatter)
@@ -1835,7 +1987,7 @@ def pythagorean_chart(
     fontsize=7,
     ncol=2,
     loc='upper left',
-    bbox_to_anchor=(0.0, 0.94),
+    bbox_to_anchor=(0.0, 0.92),
     framealpha=0.9,
   )
   figure.tight_layout()
@@ -1897,6 +2049,9 @@ def attendance_chart(
     label=f'fit over observed range (r = {correlation:.2f})',
     zorder=3,
   )
+  # The headline programs bunch in the top-right corner; a wider margin
+  # gives their labels somewhere to go.
+  axes.margins(_CROWDED_MARGIN)
   scaled = data.assign(attendance_k=data['attendance'] / 1e3)
   _annotate_points(
     axes, scaled, 'football_expenses', 'attendance_k', scale_x=1e6
@@ -1908,7 +2063,7 @@ def attendance_chart(
     axis.set_major_formatter(plain)
     axis.set_minor_formatter(plain)
   axes.set_title(
-    f'Crowd size tracks the budget almost one for one - {season} season'
+    f'Twice the budget draws {2**slope:.1f}x the crowd - {season} season'
   )
   axes.grid(alpha=0.2, which='both', zorder=0)
   axes.legend(fontsize=8, ncol=2, loc='lower right', framealpha=0.9)

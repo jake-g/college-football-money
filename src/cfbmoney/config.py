@@ -144,6 +144,18 @@ REQUEST_DELAY_SECONDS = float(os.environ.get('CFBMONEY_DELAY', '0.3'))
 # stats change during game weeks, so this is deliberately short.
 CACHE_TTL_HOURS = float(os.environ.get('CFBMONEY_CACHE_TTL_HOURS', '6'))
 
+# --- Evidence ----------------------------------------------------------
+
+# The report re-runs the same handful of tests every week, so a single
+# p just under 0.05 is weak evidence and a verdict hinged on 0.05 flips
+# on noise.  Wording follows two cut-offs instead, and the p-value is
+# always printed beside the word:
+#   p < P_CLEAR                  "clear"
+#   P_CLEAR <= p < P_SUGGESTIVE  "suggestive"
+#   p >= P_SUGGESTIVE            "within noise"
+P_CLEAR = 0.01
+P_SUGGESTIVE = 0.10
+
 
 def ensure_directories() -> None:
   """Creates every directory the pipeline writes to."""

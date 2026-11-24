@@ -179,3 +179,62 @@ def test_budget_tiers_rank_within_season():
 def test_budget_tiers_empty_without_columns():
   """Missing columns yield an empty frame instead of a KeyError."""
   assert insights.budget_tiers(pd.DataFrame({'season': [2026]}), 2026).empty
+
+
+def test_gameday_helpers_accept_per_season_week_cuts():
+  """Per-season mappings let each season stop at its matched week."""
+  games = {2025: _games(2025), 2026: _games(2026)}
+  cuts = {2025: 3, 2026: 2}
+  close = gameday.close_games(_panel(), games, week=cuts).set_index('season')
+  assert close.loc[2025, 'games'] == 5
+  assert close.loc[2026, 'games'] == 4
+
+  home = gameday.home_field(_panel(), games, week=cuts).set_index('season')
+  assert home.loc[2025, 'home_games'] == 5
+  assert home.loc[2026, 'home_games'] == 4
+
+  att = gameday.home_attendance(games, week=cuts)
+  assert (
+    att[(att['season'] == 2025) & (att['school'] == 'Rich B')][
+      'home_games'
+    ].iloc[0]
+    == 1
+  )
+  assert att[(att['season'] == 2026) & (att['school'] == 'Rich B')].empty
+
+
+def test_luck_persistence_detects_carryover_and_guards_small_samples():
+  """Correlated half-season luck yields high r; small samples return empty."""
+  assert gameday.luck_persistence({2025: _games(2025)}, season=2026) == {}
+
+  # Build 36 synthetic 8-game teams: half win 3 close games and lose 1 big in
+  # BOTH halves (positive luck in both); half lose 3 close and win 1 big in
+  # BOTH halves (negative luck in both).
+  rows = []
+  for idx in range(36):
+    lucky = idx % 2 == 0
+    scores = (
+      [(21, 20), (21, 20), (21, 20), (0, 40)]
+      if lucky
+      else [(20, 21), (20, 21), (20, 21), (40, 0)]
+    )
+    for week, (pf, pa) in enumerate(scores * 2, start=1):
+      rows.append(
+        {
+          'season': 2025,
+          'week': week,
+          'completed': True,
+          'conference_game': True,
+          'school': f'Team {idx}',
+          'conference': 'A',
+          'opponent': f'Opp {idx}',
+          'points_for': pf,
+          'points_against': pa,
+        }
+      )
+  result = gameday.luck_persistence({2025: pd.DataFrame(rows)}, season=2026)
+  assert result['n'] == 36.0
+  assert result['r'] > 0.9
+  assert result['p'] < 0.01
+  assert result['lucky_first'] > 0.2
+  assert result['unlucky_first'] < -0.2

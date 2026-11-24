@@ -17,11 +17,13 @@ from __future__ import annotations
 import argparse
 import logging
 import pathlib
+import re
 import sys
 from collections.abc import Iterable
 
 import pandas as pd
 
+from . import __version__
 from . import analyze
 from . import build
 from . import config
@@ -38,6 +40,9 @@ from . import trends as trends_module
 from .sources import eada
 
 logger = logging.getLogger('cfbmoney')
+
+# A release heading in CHANGELOG.md, e.g. ``## [0.10.0] - 2026-11-09``.
+_RELEASE_HEADING = re.compile(r'^## \[(\d+)\.(\d+)\.\d+\]', re.MULTILINE)
 
 
 def _configure_logging(verbose: bool) -> None:
@@ -255,17 +260,52 @@ def _history_inputs(
   return out
 
 
+def previous_release_week(changelog: str, week: int) -> int:
+  """Returns the week covered by the last report before ``week``.
+
+  Releases are versioned ``<season>.<week>.<fix>`` and each has a
+  ``## [x.y.z]`` heading in the changelog.  Weeks without a release are
+  skipped, so the report a reader last saw is not always ``week - 1``.
+
+  Args:
+    changelog (str): Contents of ``CHANGELOG.md``.
+    week (int): The week of the report being built.
+
+  Returns:
+    int: The latest released week of this season below ``week``, or
+    ``week - 1`` when the changelog names none.
+  """
+  major = __version__.split('.')[0]
+  released = [
+    int(minor)
+    for season_part, minor in _RELEASE_HEADING.findall(changelog)
+    if season_part == major
+  ]
+  earlier = [value for value in released if value < week]
+  return max(earlier) if earlier else max(week - 1, 0)
+
+
+def _since_week(week: int) -> int:
+  """Reads the previous report's week from the project changelog."""
+  path = config.PROJECT_ROOT / 'CHANGELOG.md'
+  text = path.read_text() if path.exists() else ''
+  return previous_release_week(text, week)
+
+
 def _trend_inputs(
   panel: pd.DataFrame,
   games_by_season: dict[int, pd.DataFrame],
   season: int,
   figures: list[str],
-) -> tuple[dict[str, object], int | None]:
-  """Builds the same-week comparison, upsets and the in-season forecast.
+) -> tuple[dict[str, object], int | None, dict[int, int]]:
+  """Builds the same-point comparison, upsets and the in-season forecast.
 
   Returns:
-    tuple[dict[str, object], int | None]: Report keyword arguments and
-    the latest completed week of ``season`` (``None`` before kickoff).
+    tuple[dict[str, object], int | None, dict[int, int]]: Report keyword
+    arguments, the latest completed week of ``season`` (``None`` before
+    kickoff) and the matched week of every season
+    (:func:`cfbmoney.trends.matched_weeks`), which is what "the same
+    point of the season" means everywhere downstream.
   """
   out: dict[str, object] = {}
   schedule = insights.schedule_split(panel, games_by_season)
@@ -279,18 +319,27 @@ def _trend_inputs(
   weekly = trends_module.week_by_week(panel, games_by_season)
   current_weeks = weekly[weekly['season'] == season]['week']
   if current_weeks.empty:
-    return out, None
+    return out, None, {}
   latest = int(current_weeks.max())
+  cuts = trends_module.matched_weeks(games_by_season, season, latest)
+  since = _since_week(latest)
+  logger.info(
+    'Week %d of %d matched on games played to %s; previous report: week %d',
+    latest,
+    season,
+    {year: week for year, week in sorted(cuts.items()) if year != season},
+    since,
+  )
   weekly.to_csv(config.PROCESSED_DIR / 'week_by_week.csv', index=False)
   upset_summary, upset_details = trends_module.upsets(
-    panel, games_by_season, latest
+    panel, games_by_season, cuts
   )
   upset_details.to_csv(config.PROCESSED_DIR / 'upsets.csv', index=False)
   better, worse, forecast_fit = trends_module.expectation_vs_reality(
-    panel, games_by_season, season, latest
+    panel, games_by_season, season, cuts
   )
   contender_summary, contender_details = trends_module.contenders(
-    panel, games_by_season, season, latest
+    panel, games_by_season, season, cuts
   )
   contender_details.to_csv(config.PROCESSED_DIR / 'contenders.csv', index=False)
   edge = trends_module.late_season_edge(panel, games_by_season)
@@ -299,9 +348,27 @@ def _trend_inputs(
     edge_chart = plots.late_season_edge_chart(edge, season)
     if edge_chart:
       figures.append(edge_chart)
+  comparison = trends_module.same_week_comparison(weekly, season, latest)
+  card = trends_module.scorecard(
+    panel, games_by_season, weekly, season, [since, latest]
+  )
+  card.to_csv(config.PROCESSED_DIR / 'scorecard.csv', index=False)
+  eligibility = trends_module.tier_eligibility(
+    panel, games_by_season, season, cuts
+  )
+  if not eligibility.empty:
+    eligibility.to_csv(
+      config.PROCESSED_DIR / 'bowl_eligibility.csv', index=False
+    )
   out['trends'] = {
     'week': latest,
-    'comparison': trends_module.same_week_comparison(weekly, season, latest),
+    'since_week': since,
+    'cuts': cuts,
+    'regular_weeks': trends_module.regular_season_weeks(
+      games_by_season[season]
+    ),
+    'comparison': comparison,
+    'conf_test': trends_module.conf_rate_test(comparison, season),
     'projection_track': trends_module.projection_track(weekly, season),
     'upset_summary': upset_summary,
     'upset_test': trends_module.upset_rate_test(upset_summary, season),
@@ -310,19 +377,24 @@ def _trend_inputs(
     'worse': worse,
     'forecast_fit': forecast_fit,
     'contender_summary': contender_summary,
+    'contender_test': trends_module.contender_share_test(
+      contender_summary, season
+    ),
     'contenders': contender_details,
     'dropouts': trends_module.contender_dropouts(
-      panel, games_by_season, season, latest
+      panel, games_by_season, season, latest, since
     ),
     'late_edge': edge,
-    'eligibility': trends_module.tier_eligibility(
-      panel, games_by_season, season, latest
+    'eligibility': eligibility,
+    'race': trends_module.eligibility_race(
+      panel, games_by_season, season, cuts
     ),
+    'scorecard': card,
   }
   trajectory = plots.season_trajectory_chart(weekly, season)
   if trajectory:
     figures.append(trajectory)
-  return out, latest
+  return out, latest, cuts
 
 
 def _gameday_inputs(
@@ -332,6 +404,7 @@ def _gameday_inputs(
   season: int,
   week: int | None,
   figures: list[str],
+  cuts: dict[int, int] | None = None,
 ) -> dict[str, object]:
   """Builds the luck, close-game, home-field and attendance results.
 
@@ -340,13 +413,15 @@ def _gameday_inputs(
     panel (pd.DataFrame): Multi-season frame.
     games_by_season (dict[int, pd.DataFrame]): Long team-game frames.
     season (int): The in-progress season.
-    week (int | None): Latest completed week, used so every season is
-      compared at the same point.
+    week (int | None): Latest completed week, quoted in the report.
     figures (list[str]): Figure paths; new charts are appended.
+    cuts (dict[int, int] | None): Matched week of every season, so each
+      is compared at the same point; defaults to ``week`` everywhere.
 
   Returns:
     dict[str, object]: The ``gameday`` mapping for the report.
   """
+  same_point = cuts or week
   luck_summary, luck_teams = gameday.pythagorean_luck(panel, season)
   if not luck_teams.empty:
     luck_teams.to_csv(
@@ -356,7 +431,7 @@ def _gameday_inputs(
     if luck_chart:
       figures.append(luck_chart)
 
-  close = gameday.close_games(panel, games_by_season, week)
+  close = gameday.close_games(panel, games_by_season, same_point)
   if not close.empty:
     close.to_csv(config.PROCESSED_DIR / 'close_games.csv', index=False)
     close_chart = plots.close_games_chart(close, season)
@@ -364,7 +439,7 @@ def _gameday_inputs(
       figures.append(close_chart)
 
   attendance = gameday.home_attendance(games_by_season)
-  same_week = gameday.home_attendance(games_by_season, week)
+  same_week = gameday.home_attendance(games_by_season, same_point)
   league, gainers, losers, change = gameday.attendance_change(same_week, season)
   if not attendance.empty:
     attendance.to_csv(config.PROCESSED_DIR / 'attendance.csv', index=False)
@@ -376,8 +451,9 @@ def _gameday_inputs(
     'week': week,
     'luck_summary': luck_summary,
     'luck_teams': luck_teams,
+    'luck_persistence': gameday.luck_persistence(games_by_season, season),
     'close': close,
-    'home': gameday.home_field(panel, games_by_season, week),
+    'home': gameday.home_field(panel, games_by_season, same_point),
     'attendance_summary': gameday.attendance_summary(panel, attendance),
     'attendance_regression': gameday.attendance_vs_budget(
       panel, attendance, season
@@ -488,12 +564,18 @@ def command_report(args: argparse.Namespace) -> int:
     panel = analyze.build_panel(sorted(seasons))
     games_by_season = _load_games(seasons)
     extras.update(_history_inputs(panel, args.season, figures))
-    trend_inputs, latest_completed = _trend_inputs(
+    trend_inputs, latest_completed, cuts = _trend_inputs(
       panel, games_by_season, args.season, figures
     )
     extras.update(trend_inputs)
     extras['gameday'] = _gameday_inputs(
-      merged, panel, games_by_season, args.season, latest_completed, figures
+      merged,
+      panel,
+      games_by_season,
+      args.season,
+      latest_completed,
+      figures,
+      cuts,
     )
     extras.update(
       _realignment_inputs(panel, games_by_season, args.season, figures)

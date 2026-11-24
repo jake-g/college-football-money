@@ -140,3 +140,46 @@ def test_unknown_states_are_reported_not_guessed():
     pd.DataFrame({'school': ['Elsewhere'], 'state': ['ZZ']})
   )
   assert 'Elsewhere' not in offsets
+
+
+def test_long_haul_movers_applies_strict_threshold():
+  """Only schools whose zone shift grew strictly past the threshold count."""
+  frame = pd.DataFrame(
+    {
+      'school': ['Boundary', 'Long Haul', 'Local'],
+      'tz_shift_change': [
+        travel.LONG_HAUL_ZONE_CHANGE,
+        travel.LONG_HAUL_ZONE_CHANGE + 0.1,
+        0.1,
+      ],
+    }
+  )
+  kept = travel.long_haul_movers(frame)
+  assert list(kept['school']) == ['Long Haul']
+  assert travel.long_haul_movers(None).empty
+
+
+def test_road_gap_test_separates_consistent_tax_from_noise():
+  """Consistent negative road gaps test small p; noisy or tiny samples do not."""
+  consistent = pd.DataFrame(
+    {
+      'away_margin_change': [-7.0, -8.0, -6.5, -7.5, -7.2],
+      'home_margin_change': [-1.0] * 5,
+      'travel_gap_change': [-6.0, -7.0, -5.5, -6.5, -6.2],
+    }
+  )
+  result = travel.road_gap_test(consistent)
+  assert result['n'] == 5.0
+  assert result['negative'] == 5.0
+  assert result['gap'] < -5.0
+  assert result['p'] < 0.01
+
+  noisy = pd.DataFrame(
+    {
+      'away_margin_change': [-15.0, 12.0, -8.0, 9.0],
+      'home_margin_change': [0.0] * 4,
+      'travel_gap_change': [-15.0, 12.0, -8.0, 9.0],
+    }
+  )
+  assert travel.road_gap_test(noisy)['p'] > 0.10
+  assert travel.road_gap_test(consistent.head(2)) == {}

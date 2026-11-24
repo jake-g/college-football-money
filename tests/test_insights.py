@@ -151,3 +151,22 @@ def test_relative_spend_by_season_normalises_within_each_season():
   summary = insights.relative_spend_by_season(panel)
   assert list(summary['season']) == [2024, 2025]
   assert (summary['r_within'] > 0.9).all()
+
+
+def test_tier_shape_separates_convex_and_linear_curves():
+  """A big jump at the top tier is convex; even steps are linear."""
+  convex_df = pd.DataFrame(
+    {'tier': [1, 2, 3, 4, 5], 'margin': [-4, -1, 1, 3, 11]}
+  )
+  is_convex, top_gap, mid_spread = insights.tier_shape(convex_df)
+  assert is_convex is True
+  assert top_gap == pytest.approx(8.0)
+  assert mid_spread == pytest.approx(4.0)
+
+  linear_df = pd.DataFrame(
+    {'tier': [1, 2, 3, 4, 5], 'margin': [-4, -2, 0, 2, 4]}
+  )
+  is_convex, top_gap, mid_spread = insights.tier_shape(linear_df)
+  assert is_convex is False
+  assert top_gap == pytest.approx(2.0)
+  assert mid_spread == pytest.approx(4.0)

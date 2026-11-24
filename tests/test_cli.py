@@ -88,3 +88,18 @@ def test_repository_configuration():
   ).strip()
   assert name == 'jake-g'
   assert email == 'omonoid@gmail.com'
+
+
+def test_previous_release_week_reads_changelog():
+  """Picks the latest released week below the current week, skipping gaps."""
+  text = (
+    '# Changelog\n\n'
+    '## [0.12.0] - 2026-11-23\n\n'
+    '## [0.10.0] - 2026-11-09\n\n'
+    '## [0.9.0] - 2026-11-02\n\n'
+    '## [1.11.0] - 2027-11-15\n'
+  )
+  assert cli.previous_release_week(text, 12) == 10
+  assert cli.previous_release_week(text, 10) == 9
+  assert cli.previous_release_week(text, 9) == 8
+  assert cli.previous_release_week('', 12) == 11

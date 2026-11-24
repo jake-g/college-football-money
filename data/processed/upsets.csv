@@ -1,21 +1,26 @@
 season,week,winner,winner_conf,loser,winner_spend,loser_spend,ratio,score,game_type
+2023,12,New Mexico State,Conference USA,Auburn,12576528.0,60089633.0,4.777919072736132,31-10,nonconf_fbs
 2023,1,Northern Illinois,MAC,Boston College,9254076.0,38139875.0,4.121413634381217,27-24,nonconf_fbs
 2023,5,Bowling Green,MAC,Georgia Tech,10099082.0,37704644.0,3.733472408680314,38-27,nonconf_fbs
 2023,8,Kansas State,Big 12,TCU,16697101.0,54129228.0,3.24183389679442,41-3,conference
 2023,3,Miami (OH),MAC,Cincinnati,10598977.0,30400338.0,2.868233226659516,31-24,nonconf_fbs
 2023,1,Western Kentucky,Conference USA,South Florida,11025519.0,31067491.0,2.8177803693413437,41-24,nonconf_fbs
 2023,1,Texas State,Sun Belt,Baylor,14291224.0,38996269.0,2.7286864302175937,42-31,nonconf_fbs
+2023,12,San José State,Mountain West,San Diego State,8889840.0,23539311.0,2.6478891633595207,24-13,conference
 2023,3,Ohio,MAC,Iowa State,11443834.0,30019709.0,2.62322129104634,10-7,nonconf_fbs
 2023,4,Marshall,Sun Belt,Virginia Tech,15542536.0,38930135.0,2.5047479381743107,24-17,nonconf_fbs
 2023,3,South Alabama,Sun Belt,Oklahoma State,14499007.0,33952496.0,2.341711815160859,33-7,nonconf_fbs
+2023,11,Kansas State,Big 12,Baylor,16697101.0,38996269.0,2.33551135613302,59-25,conference
 2023,5,West Virginia,Big 12,TCU,23220348.0,54129228.0,2.331111833466062,24-21,conference
 2023,3,UNLV,Mountain West,Vanderbilt,19389498.0,43613902.0,2.2493569457032874,40-37,nonconf_fbs
 2023,1,Wyoming,Mountain West,Texas Tech,15712482.0,34401458.0,2.18943499823898,35-33,nonconf_fbs
 2023,10,NC State,ACC,Miami,36498949.0,78100431.0,2.139799450115673,20-6,conference
 2023,3,Fresno State,Mountain West,Arizona State,18792911.0,40162578.0,2.1371131912453585,29-0,nonconf_fbs
+2023,11,San José State,Mountain West,Fresno State,8889840.0,18792911.0,2.113976292036752,42-18,conference
 2023,9,Kansas,Big 12,Oklahoma,31326379.0,65814050.0,2.1009146955669533,38-33,conference
 2023,6,UAB,American,South Florida,14865442.0,31067491.0,2.089913707241265,56-35,conference
 2023,2,Washington State,Pac-12,Wisconsin,20256043.0,42297448.0,2.0881397220572646,31-22,nonconf_fbs
+2023,12,Louisville,ACC,Miami,37682973.0,78100431.0,2.072565532448833,38-31,conference
 2023,6,Georgia Tech,ACC,Miami,37704644.0,78100431.0,2.0713743113447776,23-20,conference
 2023,7,Kansas State,Big 12,Texas Tech,16697101.0,34401458.0,2.060325202560612,38-21,conference
 2024,2,Northern Illinois,MAC,Notre Dame,13199127.0,93255797.0,7.065300379335694,16-14,nonconf_fbs
@@ -30,9 +35,11 @@ season,week,winner,winner_conf,loser,winner_spend,loser_spend,ratio,score,game_t
 2024,5,Sam Houston,Conference USA,Texas State,9740021.0,21622408.0,2.2199549672428835,40-39,nonconf_fbs
 2024,6,UL Monroe,Sun Belt,James Madison,7772886.0,16863958.0,2.169587718126832,21-19,conference
 2024,8,Maryland,Big Ten,USC,35502618.0,74014972.0,2.084775043913663,29-28,conference
+2024,11,Georgia Tech,ACC,Miami,42709508.0,88117956.0,2.0631929545992427,28-23,conference
 2024,1,Boston College,ACC,Florida State,41224780.0,83267924.0,2.0198512642153577,28-13,conference
 2024,1,Sam Houston,Conference USA,Rice,9740021.0,19591289.0,2.0114216386186436,34-14,nonconf_fbs
 2025,3,New Mexico,Mountain West,UCLA,14730964.0,55205071.0,3.7475531811767375,35-10,nonconf_fbs
+2025,11,Missouri State,Conference USA,Liberty,6558020.0,22964576.0,3.501754492971964,21-17,conference
 2025,2,Ohio,MAC,West Virginia,10812487.0,35250569.0,3.2601721509584243,17-10,nonconf_fbs
 2025,8,Louisville,ACC,Miami,30745125.0,88117956.0,2.8660789637381536,24-21,conference
 2025,2,UNLV,Mountain West,UCLA,20854643.0,55205071.0,2.6471357481401143,30-23,nonconf_fbs
@@ -40,7 +47,9 @@ season,week,winner,winner_conf,loser,winner_spend,loser_spend,ratio,score,game_t
 2025,1,Hawai'i,Mountain West,Stanford,13857022.0,35992019.0,2.597384849356521,23-20,nonconf_fbs
 2025,3,Old Dominion,Sun Belt,Virginia Tech,14787371.0,37803976.0,2.5565041953704957,45-26,nonconf_fbs
 2025,5,Virginia,ACC,Florida State,33611796.0,83267924.0,2.4773422997093046,46-38,conference
+2025,11,Sam Houston,Conference USA,Oregon State,9740021.0,23847865.0,2.4484408195834484,21-17,nonconf_fbs
 2025,8,Stanford,ACC,Florida State,35992019.0,83267924.0,2.3135107813762823,20-13,conference
+2025,11,UConn,FBS Independents,Duke,20479873.0,47363558.0,2.3126880718449767,37-34,nonconf_fbs
 2025,7,Kansas State,Big 12,TCU,27087822.0,59568339.0,2.199081897392858,41-28,conference
 2025,9,Houston,Big 12,Arizona State,23271364.0,50352139.0,2.163695217865184,24-16,conference
 2025,7,Troy,Sun Belt,Texas State,10281345.0,21622408.0,2.1030719229828394,48-41,conference
@@ -48,6 +57,8 @@ season,week,winner,winner_conf,loser,winner_spend,loser_spend,ratio,score,game_t
 2025,3,Bowling Green,MAC,Liberty,10984685.0,22964576.0,2.090599411817453,23-13,nonconf_fbs
 2025,3,Tulane,American,Duke,22676121.0,47363558.0,2.088697533409704,34-27,nonconf_fbs
 2025,2,Missouri State,Conference USA,Marshall,6558020.0,13569649.0,2.0691685905196997,21-20,nonconf_fbs
+2025,13,Louisiana Tech,Conference USA,Liberty,11122188.0,22964576.0,2.064753445994619,34-28,conference
+2025,13,NC State,ACC,Florida State,40535367.0,83267924.0,2.054204270557116,21-11,conference
 2025,7,Northwestern,Big Ten,Penn State,37901761.0,77386097.0,2.0417546562018583,22-21,conference
 2025,7,Missouri State,Conference USA,Middle Tennessee,6558020.0,13297458.0,2.0276635325906294,22-20,conference
 2025,3,Delaware,Conference USA,UConn,10126804.0,20479873.0,2.022343179546084,44-41,nonconf_fbs
@@ -58,6 +69,7 @@ season,week,winner,winner_conf,loser,winner_spend,loser_spend,ratio,score,game_t
 2026,8,Virginia Tech,ACC,Clemson,37803976.0,81136726.0,2.1462484792604886,20-16,conference
 2026,7,BYU,Big 12,Notre Dame,44561032.0,93255797.0,2.092765647797385,28-24,nonconf_fbs
 2026,3,Toledo,MAC,Temple,12624282.0,26295531.0,2.0829327957027575,49-48,nonconf_fbs
+2026,12,NC State,ACC,Florida State,40535367.0,83267924.0,2.054204270557116,28-10,conference
 2026,5,Northwestern,Big Ten,Penn State,37901761.0,77386097.0,2.0417546562018583,34-13,conference
 2026,10,East Carolina,American,South Florida,16473046.0,33352743.0,2.0246858413434894,20-17,conference
 2026,8,Northwestern,Big Ten,Rutgers,37901761.0,75922954.0,2.0031510936919266,42-14,conference

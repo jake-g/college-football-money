@@ -23,8 +23,19 @@ import logging
 
 import numpy as np
 import pandas as pd
+from scipy import stats
 
 logger = logging.getLogger(__name__)
+
+#: Mean time zones crossed per away game must grow by more than this for
+#: a conference mover to count as travelling further.
+LONG_HAUL_ZONE_CHANGE = 0.5
+
+#: Fewest long-haul movers before their road gap is tested.
+MIN_ROAD_GAP_SCHOOLS = 3
+
+#: Fewest away games in a time-zone bucket for it to be listed or drawn.
+MIN_BUCKET_GAMES = 10
 
 #: Standard-time UTC offsets by US state.  Football is played during
 #: daylight saving time, but the *difference* between two zones is what
@@ -401,4 +412,58 @@ def within_team_travel_effect(games: pd.DataFrame) -> dict[str, float]:
     'penalty': float(np.mean(differences)),
     'long_trip_margin': float(np.mean(long_means)),
     'other_away_margin': float(np.mean(other_means)),
+  }
+
+
+def long_haul_movers(realignment_travel: pd.DataFrame | None) -> pd.DataFrame:
+  """Returns the movers whose away trips now cross more time zones.
+
+  Args:
+    realignment_travel (pd.DataFrame | None): Output of
+      :func:`realignment_travel_change`.
+
+  Returns:
+    pd.DataFrame: Rows whose mean zones crossed per away game grew by
+    more than :data:`LONG_HAUL_ZONE_CHANGE`; empty without input.
+  """
+  if realignment_travel is None or realignment_travel.empty:
+    return pd.DataFrame()
+  return realignment_travel[
+    realignment_travel['tz_shift_change'] > LONG_HAUL_ZONE_CHANGE
+  ]
+
+
+def road_gap_test(movers: pd.DataFrame) -> dict[str, float]:
+  """Tests whether movers' road gap (away minus home change) is non-zero.
+
+  The home margin is the control: a tougher new league lowers both, a
+  travel burden only the away margin.  Each school counts once, so a
+  one-sample t-test on the per-school gaps is the natural test.
+
+  Args:
+    movers (pd.DataFrame): Realignment travel rows with
+      ``away_margin_change``, ``home_margin_change`` and
+      ``travel_gap_change``.
+
+  Returns:
+    dict[str, float]: ``n`` schools, mean ``gap``, the ``negative``
+    count, a two-sided ``p`` and the mean ``away_change`` and
+    ``home_change``.  Empty with fewer than
+    :data:`MIN_ROAD_GAP_SCHOOLS` schools that have a home control.
+  """
+  needed = {'home_margin_change', 'travel_gap_change', 'away_margin_change'}
+  if movers is None or movers.empty or not needed <= set(movers.columns):
+    return {}
+  pooled = movers.dropna(subset=['home_margin_change', 'travel_gap_change'])
+  if len(pooled) < MIN_ROAD_GAP_SCHOOLS:
+    return {}
+  gaps = pooled['travel_gap_change']
+  result = stats.ttest_1samp(gaps, 0.0)
+  return {
+    'n': float(len(pooled)),
+    'gap': float(gaps.mean()),
+    'negative': float((gaps < 0).sum()),
+    'p': float(result.pvalue),
+    'away_change': float(pooled['away_margin_change'].mean()),
+    'home_change': float(pooled['home_margin_change'].mean()),
   }

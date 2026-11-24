@@ -44,6 +44,9 @@ GAME_TYPE_LABELS = {
   'nonconf_fcs': 'vs FCS',
 }
 
+#: Fewest tiers for the curve to have a top, a runner-up and a middle.
+MIN_SHAPE_TIERS = 3
+
 
 def _pearson(x: np.ndarray, y: np.ndarray) -> tuple[float, float]:
   """Returns Pearson r and p, or NaNs when the sample is too small."""
@@ -416,3 +419,27 @@ def budget_tiers(
   grouped['tier'] = grouped['tier'].astype(int)
   grouped['label'] = grouped['tier'].map(lambda t: labels.get(t, f'Tier {t}'))
   return grouped.sort_values(['period', 'tier']).reset_index(drop=True)
+
+
+def tier_shape(done: pd.DataFrame) -> tuple[bool, float, float]:
+  """Describes the shape of the budget-tier curve.
+
+  The curve is convex when the richest tier is further clear of the
+  next one than the whole spread of the tiers between the two extremes:
+  money buys most at the very top.
+
+  Args:
+    done (pd.DataFrame): Completed-season rows of :func:`budget_tiers`
+      sorted from poorest to richest, at least
+      :data:`MIN_SHAPE_TIERS` of them.
+
+  Returns:
+    tuple[bool, float, float]: Whether the curve is convex, the gap from
+    the richest tier to the next and the spread of the middle tiers, in
+    points of margin per game.
+  """
+  top, second = done.iloc[-1], done.iloc[-2]
+  middle = done.iloc[1:-1]
+  spread_top = float(top.margin - second.margin)
+  spread_middle = float(middle['margin'].max() - middle['margin'].min())
+  return spread_top > spread_middle, spread_top, spread_middle

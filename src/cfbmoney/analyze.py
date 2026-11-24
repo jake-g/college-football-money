@@ -82,6 +82,10 @@ LOG_TRANSFORM = frozenset(
   }
 )
 
+#: A Fisher z-transformed correlation has variance 1 / (n - 3), so a
+#: season needs more than three rows to carry any weight when pooled.
+MIN_POOLED_N = 3
+
 
 def merge_money_and_results(
   team_season: pd.DataFrame,
@@ -539,3 +543,42 @@ def correlation_by_season(panel: pd.DataFrame) -> pd.DataFrame:
       }
     )
   return pd.DataFrame(rows).sort_values('season').reset_index(drop=True)
+
+
+def pooled_correlation(
+  summary: pd.DataFrame, r_column: str, n_column: str
+) -> dict[str, float]:
+  """Pools per-season correlations into one estimate with a p-value.
+
+  Each season's r is Fisher z-transformed and weighted by ``n - 3``, the
+  inverse of its sampling variance: the standard fixed-effect way to
+  combine correlations.  It answers "is there a relationship across
+  completed seasons?" with a test rather than a cut-off on the mean r.
+
+  Args:
+    summary (pd.DataFrame): One row per season.
+    r_column (str): Column holding each season's correlation.
+    n_column (str): Column holding each season's sample size.
+
+  Returns:
+    dict[str, float]: Pooled ``r``, two-sided ``p``, total ``n`` and the
+    number of ``seasons``; empty without a usable season.
+  """
+  if summary is None or summary.empty:
+    return {}
+  if not {r_column, n_column} <= set(summary.columns):
+    return {}
+  rows = summary.dropna(subset=[r_column, n_column])
+  rows = rows[(rows[n_column] > MIN_POOLED_N) & (rows[r_column].abs() < 1)]
+  if rows.empty:
+    return {}
+  weights = rows[n_column].astype(float) - MIN_POOLED_N
+  z_values = np.arctanh(rows[r_column].astype(float))
+  pooled = float((weights * z_values).sum() / weights.sum())
+  score = pooled * float(np.sqrt(weights.sum()))
+  return {
+    'r': float(np.tanh(pooled)),
+    'p': float(2 * stats.norm.sf(abs(score))),
+    'n': float(rows[n_column].sum()),
+    'seasons': float(len(rows)),
+  }
