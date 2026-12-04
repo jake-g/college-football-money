@@ -2,8 +2,72 @@
 
 All notable changes to this project are documented here. Versions use
 `X.Y.Z` where `X = 0` for the 2026–27 season, `Y` is the official CFB
-season week (`0` for preseason, `2`–`12` for Weeks 2–12), and `Z` is used
+season week (`0` for preseason, `2`–`13` for Weeks 2–13), and `Z` is used
 for small point fixes (`0` otherwise). Weeks with no release are skipped.
+
+## [0.13.0] - 2026-12-03
+
+### Added
+- **Postseason and playoff module** (`src/cfbmoney/postseason.py`) plus live
+  ESPN CFP rankings (`espn.get_cfp_rankings`, `build.build_cfp_rankings_frame`,
+  `data/processed/cfp_rankings_2023..2026.csv`) and historical bowl/playoff
+  game pulls (`espn.get_postseason_scoreboard`, `build.build_postseason_frame`,
+  `data/processed/postseason_2023..2025.csv`).
+- **CFP budget wall and championship weekend**
+  (`postseason.cfp_budget_profile`, `postseason.cfp_budget_wall`,
+  `postseason.championship_weekend`, `data/processed/championship_games_2026.csv`):
+  compares 2023–26 penultimate CFP Top 12 budgets (2026 is the cheapest at
+  `$56.1M` median, yet 0 G6 teams made the Top 25 while 6 with `<=2` losses
+  went unranked), tests the league-level budget wall (`t = +11.8`, `p < 0.01`
+  overall; `p = 0.82` inside Power 4 + Notre Dame), and previews all 10
+  championship games against the `66.7%` (18/27) historical richer-finalist
+  win rate.
+- **Bowls versus playoffs** (`postseason.postseason_money_edge`,
+  `postseason.bowl_extremes`, `plots.postseason_money_edge_chart`): shows
+  non-playoff bowls are a coin flip for money (`52.4%` across 103 games in
+  2023–25, binomial `p = 0.69`) versus `64.0%` (16/25) in CFP games, plus the
+  2026 bowl surplus (88 eligible FBS teams, +1 pending, for 84 spots) and
+  richest-out / cheapest-in extremes.
+- **2026 coaching carousel and buyouts** (`data/finance/coaching_changes_2026.csv`,
+  `postseason.coaching_carousel_analysis`, `plots.coaching_carousel_chart`,
+  `data/processed/coaching_carousel_2026.csv`): tracks 17 Fall 2026 moves (7
+  Power 4 firings totaling `~$123.8M` in buyouts, 7 G6 departures, 3 G6
+  coaches poached to Power 4); dismissed coaches ran a median `-8.0 pts/g`
+  behind forecast (`p < 0.01`) with 13 of 14 finishing below their budget line.
+- **Rivalry Week ranked upsets** (`postseason.rivalry_week_upsets`): surfaces
+  Week 13 CFP-ranked upsets alongside both budgets (3 of 4 won by the richer
+  program; zero 2x budget mismatches).
+- **Transfer portal update**: documents the NCAA's elimination of the December
+  window in favor of a single 10-day winter portal window (Jan 4–13, 2027) and
+  the in-person advance scouting ban.
+
+### Changed
+- **Refreshed 2026 head coach pay** (`data/finance/coach_pay_2026.csv`):
+  expanded from stale n = 52 (92% P4) to Dec 2026 USA TODAY and FOIA coverage
+  (138 rows, 101 verified public salaries, 99 matched to EADA, 53% P4).
+  `r(log coach pay, margin)` moved from `+0.24` to `+0.44` (`p < 0.01`), still
+  collinear with total budget (`r = 0.95`, added `t = +1.9`).
+- **Report and chart pruning**: removed the confounded raw time-zone bucket
+  table from the travel section, trimmed top-programs (20 to 15) and upsets
+  (8 to 6) reference tables, auto-collapsed identical completed/final columns
+  in the bowl-eligibility table once the regular season finishes, and gave
+  `attendance_vs_spending_2026.png` extra top breathing room.
+- Week 13 datasets (regular season complete, 135 of 138 teams matched),
+  figures, report, and README regenerated.
+
+### Fixed
+- **NCAA one-FCS-win bowl rule** (`trends.MAX_COUNTABLE_FCS_WINS = 1`,
+  `trends.countable_bowl_wins`): caps countable FCS wins at one when computing
+  bowl eligibility, removing 6-6 UMass (two FCS wins) and historical two-FCS-win
+  6-win seasons from eligible counts.
+- `build._competitor_score` now parses string scores returned by ESPN's
+  scoreboard endpoints.
+
+### Removed
+- Pruned four redundant or confounded figures (`revenue_vs_spending_point_margin_per_game_2026.png`,
+  `relative_spend_by_season.png`, `realignment_money_vs_margin.png`,
+  `travel_timezone_penalty.png`) in favor of `postseason_money_edge.png` and
+  `coaching_carousel_2026.png`.
 
 ## [0.12.0] - 2026-11-23
 
@@ -235,6 +299,7 @@ Initial release (Week 2 of the 2026 season).
 - CLI, automated figure pruning and markdown report generator.
 - README, metric glossary and research notes.
 
+[0.13.0]: https://github.com/jake-g/college-football-money/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/jake-g/college-football-money/compare/v0.10.0...v0.12.0
 [0.10.0]: https://github.com/jake-g/college-football-money/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/jake-g/college-football-money/compare/v0.7.0...v0.9.0

@@ -15,6 +15,7 @@ from . import analyze as analyze_module
 from . import config
 from . import gameday as gameday_module
 from . import insights as insights_module
+from . import postseason as postseason_module
 from . import travel as travel_module
 from . import trends as trends_module
 
@@ -93,12 +94,16 @@ BUDGET_SPAN = 3.0
 WEEK_FIRMING = 8
 WEEK_SETTLING = 10
 
-#: Rows shown in the leaderboards.
-TOP_PROGRAMS = 20
+#: Power-Four share above which coach-pay results reflect range restriction.
+POWER_SKEW_SHARE = 0.7
+
+#: Rows shown in the leaderboards and detail tables.
+TOP_PROGRAMS = 15
 TOP_COACHES = 10
-TOP_UPSETS = 8
+TOP_UPSETS = 6
 LUCK_ROWS = 5
 SUMMARY_NAMES = 3
+MAX_FOUR_LOSS_SHOWN = 5
 
 _LOG10_2 = float(np.log10(2.0))
 
@@ -211,6 +216,15 @@ def _join(names: Iterable[object]) -> str:
   if len(items) <= 1:
     return ''.join(items)
   return f'{", ".join(items[:-1])} and {items[-1]}'
+
+
+def _join_capped(names: Iterable[object], limit: int) -> str:
+  """Joins names up to ``limit``, appending ``and N more`` without double-and."""
+  items = [str(name) for name in names]
+  if len(items) <= limit:
+    return _join(items)
+  extra = len(items) - limit
+  return f'{", ".join(items[:limit])} and {extra} more'
 
 
 def _span(seasons: Iterable[int]) -> str:
@@ -950,6 +964,7 @@ def _trend_lines(
   trends: dict[str, object],
   season: int,
   trajectory: list[str] | None = None,
+  postseason: dict[str, object] | None = None,
 ) -> list[str]:
   """Renders the in-season trends part.
 
@@ -963,10 +978,14 @@ def _trend_lines(
     season (int): The in-progress season.
     trajectory (list[str] | None): Markdown lines embedding the season
       trajectory chart, placed under the same-point comparison.
+    postseason (dict[str, object] | None): Outputs of
+      :mod:`cfbmoney.postseason`, used for CFP rankings, championship
+      weekend and rivalry-week ranked upsets once available.
 
   Returns:
     list[str]: Markdown lines with ``##`` section headings.
   """
+  post = postseason or {}
   lines: list[str] = []
   comparison = trends.get('comparison')
   week = trends.get('week')
@@ -1069,18 +1088,29 @@ def _trend_lines(
     trends.get('upset_test') or {},
     season,
     week,
+    post.get('rivalry_upsets'),
   )
   regular = trends.get('regular_weeks')
-  lines += _contender_lines(
-    trends.get('contender_summary'),
-    trends.get('contenders'),
+  cfp_lines = _cfp_section(
+    post,
     season,
     week,
     trends.get('dropouts'),
-    trends.get('contender_test'),
     trends.get('since_week'),
-    regular - week if regular and week else None,
   )
+  if cfp_lines:
+    lines += cfp_lines
+  else:
+    lines += _contender_lines(
+      trends.get('contender_summary'),
+      trends.get('contenders'),
+      season,
+      week,
+      trends.get('dropouts'),
+      trends.get('contender_test'),
+      trends.get('since_week'),
+      regular - week if regular and week else None,
+    )
   lines += trajectory or []
   return lines
 
@@ -1091,6 +1121,7 @@ def _upset_lines(
   test: dict[str, float],
   season: int,
   week: int | None,
+  rivalry_upsets: pd.DataFrame | None = None,
 ) -> list[str]:
   """Renders upsets in budget mismatches at the same point.
 
@@ -1102,6 +1133,8 @@ def _upset_lines(
       :func:`cfbmoney.trends.upset_rate_test`.
     season (int): The in-progress season.
     week (int | None): The in-progress season's latest completed week.
+    rivalry_upsets (pd.DataFrame | None): Ranked upsets from ``week``,
+      from :func:`cfbmoney.postseason.rivalry_week_upsets`.
 
   Returns:
     list[str]: Markdown lines.
@@ -1157,6 +1190,62 @@ def _upset_lines(
           f'{row.score} |'
         )
       lines.append('')
+  if isinstance(rivalry_upsets, pd.DataFrame) and not rivalry_upsets.empty:
+    lines += _rivalry_upsets_lines(rivalry_upsets, week)
+  return lines
+
+
+def _rivalry_upsets_lines(upsets: pd.DataFrame, week: int) -> list[str]:
+  """Renders CFP-ranked upsets from ``week`` alongside both budgets."""
+  valid = upsets.dropna(subset=['winner_spend', 'loser_spend'])
+  priced = len(valid)
+  richer = int((valid['winner_spend'] > valid['loser_spend']).sum())
+  underdog_2x = int(
+    (
+      (valid['winner_spend'] > 0)
+      & (
+        valid['loser_spend'] / valid['winner_spend']
+        >= postseason_module.MISMATCH_RATIO
+      )
+    ).sum()
+  )
+  lines = [
+    f'**Week {week} ranked upsets (CFP poll entering the week)**',
+    '',
+    '| Winner | Budget | Beat | Budget | Score |',
+    '| --- | ---: | --- | ---: | :---: |',
+  ]
+  for row in upsets.itertuples():
+    w_tag = (
+      f'#{int(row.winner_rank)} {row.winner}'
+      if not pd.isna(row.winner_rank)
+      else row.winner
+    )
+    l_tag = f'#{int(row.loser_rank)} {row.loser}'
+    lines.append(
+      f'| {w_tag} | {_usd_millions(row.winner_spend)} | {l_tag} | '
+      f'{_usd_millions(row.loser_spend)} | {row.score} |'
+    )
+  lines.append('')
+  if priced:
+    if underdog_2x == 0:
+      if richer >= priced / 2:
+        verdict = (
+          f'- **Rank upsets were not budget upsets:** {richer} of {priced} '
+          'were won by the bigger budget, and none crossed the 2x mismatch '
+          'bar.'
+        )
+      else:
+        verdict = (
+          f'- **Smaller budgets won {priced - richer} of {priced} ranked '
+          'upsets**, though none crossed the 2x mismatch bar.'
+        )
+    else:
+      verdict = (
+        f'- **{underdog_2x} of {priced} ranked upsets crossed the 2x budget '
+        f'mismatch bar** ({richer} of {priced} were won by the bigger budget).'
+      )
+    lines += [verdict, '']
   return lines
 
 
@@ -1444,6 +1533,286 @@ def _contender_lines(
   return lines
 
 
+def _cfp_section(
+  postseason: dict[str, object],
+  season: int,
+  week: int | None,
+  dropouts: pd.DataFrame | None = None,
+  since_week: int | None = None,
+) -> list[str]:
+  """Renders the CFP field, budget wall and championship weekend.
+
+  Args:
+    postseason (dict[str, object]): Outputs of :mod:`cfbmoney.postseason`.
+    season (int): Current season.
+    week (int | None): Latest completed week.
+    dropouts (pd.DataFrame | None): One-loss dropouts since the last report.
+    since_week (int | None): Week of the previous report.
+
+  Returns:
+    list[str]: Markdown lines, empty when no CFP rankings exist.
+  """
+  profile = postseason.get('cfp_profile')
+  top12 = postseason.get('cfp_top12')
+  if not isinstance(profile, pd.DataFrame) or profile.empty:
+    return []
+  if not isinstance(top12, pd.DataFrame) or top12.empty:
+    return []
+
+  lines = [
+    '## Playoff picture, championship week and the CFP budget wall',
+    '',
+    'Penultimate CFP committee rankings right after the regular season, '
+    "paired with each program's football budget:",
+    '',
+    '| Season | Top 12 from richest fifth | Top 12 median budget | '
+    'Cheapest Top 12 | G6 in Top 25 |',
+    '| --- | ---: | ---: | --- | ---: |',
+  ]
+  for row in profile.itertuples():
+    lines.append(
+      f'| {_season_label(row.season, season)} | '
+      f'{int(row.top12_top_fifth)} of {int(row.top12_n)} | '
+      f'{_usd_millions(row.top12_median)} | '
+      f'{row.cheapest_top12} ({_usd_millions(row.cheapest_top12_budget)}) | '
+      f'{int(row.g6_in_top25)} |'
+    )
+  lines.append('')
+
+  now = profile[profile['season'] == season]
+  done = profile[profile['season'] < season]
+  if not now.empty and not done.empty:
+    cur = now.iloc[0]
+    past = _span(done['season'])
+    full_span = _span(profile['season'])
+    if cur.top12_median < done['top12_median'].min():
+      pos = f'cheapest Top 12 of {full_span}'
+    elif cur.top12_median > done['top12_median'].max():
+      pos = f'richest Top 12 of {full_span}'
+    else:
+      pos = f'in line with {past} Top 12 medians'
+    lines.append(
+      f'- **{season} has the {pos}** at {_usd_millions(cur.top12_median)} '
+      f'median ({int(cur.top12_top_fifth)} of {int(cur.top12_n)} from the '
+      'richest fifth), before the guaranteed Group of Six champion bid '
+      'displaces #12.'
+    )
+  lines += _dropout_lines(dropouts, since_week or (week - 1 if week else None))
+
+  wall = postseason.get('cfp_wall_summary') or {}
+  unranked = postseason.get('cfp_unranked_contenders')
+  four_loss = postseason.get('cfp_ranked_four_loss')
+  if wall:
+    grade_all = _evidence(wall.get('ols_all_p'))
+    grade_p4 = _evidence(wall.get('ols_p4_p'))
+    p4_note = (
+      'Inside Power 4 plus Notre Dame, budget adds no signal once losses and '
+      f'margin are held fixed ({_p_text(wall.get("ols_p4_p"))}).'
+      if grade_p4 == 'noise'
+      else 'Even inside Power 4 plus Notre Dame, budget tracks selection '
+      f'({_EVIDENCE_WORDS[grade_p4]}, {_p_text(wall.get("ols_p4_p"))}).'
+    )
+    lines.append(
+      f'- **The CFP budget wall is league-level ({_EVIDENCE_WORDS[grade_all]}):** '
+      f'among teams with <=3 losses across {_span(profile["season"])}, ranked '
+      f'programs spend a median {_usd_millions(wall["ranked_median"])} '
+      f'against {_usd_millions(wall["unranked_median"])} for unranked ones '
+      f'(Mann-Whitney {_p_text(wall["mw_p"])}; OLS controlling for losses '
+      f'and margin t = {wall["ols_all_t"]:+.1f}, '
+      f'{_p_text(wall["ols_all_p"])}). {p4_note}'
+    )
+  if (
+    isinstance(unranked, pd.DataFrame)
+    and not unranked.empty
+    and isinstance(four_loss, pd.DataFrame)
+    and not four_loss.empty
+  ):
+    u_names = _join(
+      f'{r.school} {int(r.wins)}-{int(r.losses)} '
+      f'({_usd_millions(r.football_expenses)})'
+      for r in unranked.head(4).itertuples()
+    )
+    lines.append(
+      f'- **Zero G6 teams ranked in {season}:** {len(unranked)} teams with '
+      f'<=2 losses sit outside the Top 25 — led by {u_names} — while '
+      f'{len(four_loss)} four-loss Power 4 programs (median '
+      f'{_usd_millions(four_loss["football_expenses"].median())}) hold spots '
+      f'#{int(four_loss["cfp_rank"].min())}-'
+      f'#{int(four_loss["cfp_rank"].max())}.'
+    )
+  lines.append('')
+
+  lines += [
+    f'**{season} penultimate CFP Top 12**',
+    '',
+    '| CFP | Program | Conf | Record | Football exp | Budget rank | Margin/g |',
+    '| ---: | --- | --- | :---: | ---: | ---: | ---: |',
+  ]
+  for row in top12.itertuples():
+    rk = '-' if pd.isna(row.budget_rank) else int(row.budget_rank)
+    margin = (
+      '-'
+      if pd.isna(row.point_margin_per_game)
+      else f'{row.point_margin_per_game:+.1f}'
+    )
+    lines.append(
+      f'| {int(row.cfp_rank)} | {row.school} | {row.conference} | '
+      f'{row.record} | {_usd_millions(row.football_expenses)} | {rk} | '
+      f'{margin} |'
+    )
+  lines.append('')
+
+  matchups = postseason.get('championship_matchups')
+  ccg_hist = postseason.get('championship_history') or {}
+  if isinstance(matchups, pd.DataFrame) and not matchups.empty:
+    lines += [
+      f'**{season} championship weekend matchups**',
+      '',
+      '| Conference | Richer finalist | Budget | Opponent | Budget | Gap |',
+      '| --- | --- | ---: | --- | ---: | ---: |',
+    ]
+    for row in matchups.itertuples():
+      r_rk = f'#{int(row.richer_rank)} ' if not pd.isna(row.richer_rank) else ''
+      p_rk = f'#{int(row.poorer_rank)} ' if not pd.isna(row.poorer_rank) else ''
+      gap = '-' if pd.isna(row.budget_ratio) else f'{row.budget_ratio:.2f}x'
+      lines.append(
+        f'| {row.conference} | {r_rk}{row.richer_team} ({row.richer_record}) '
+        f'| {_usd_millions(row.richer_spend)} | '
+        f'{p_rk}{row.poorer_team} ({row.poorer_record}) | '
+        f'{_usd_millions(row.poorer_spend)} | {gap} |'
+      )
+    lines.append('')
+    mismatches = int(
+      (matchups['budget_ratio'] >= postseason_module.MISMATCH_RATIO).sum()
+    )
+    bullet = ''
+    if ccg_hist:
+      bullet = (
+        f'- **Title games favor the richer finalist {_pct(ccg_hist["past_rate"])}** '
+        f'({int(ccg_hist["past_wins"])} of {int(ccg_hist["past_games"])} in '
+        f'2023-{str(season - 1)[-2:]}). '
+      )
+    else:
+      bullet = '- **Championship week:** '
+    lines += [
+      bullet
+      + f'Only {mismatches} of {len(matchups)} {season} title games crosses '
+      'the 2x budget-mismatch line.',
+      '',
+    ]
+  return lines
+
+
+def _postseason_edge_lines(
+  postseason: dict[str, object], season: int
+) -> list[str]:
+  """Renders the bowls-versus-playoffs money edge section.
+
+  Args:
+    postseason (dict[str, object]): Outputs of :mod:`cfbmoney.postseason`.
+    season (int): Current season.
+
+  Returns:
+    list[str]: Markdown lines, empty without historical postseason games.
+  """
+  by_season = postseason.get('postseason_by_season')
+  summary = postseason.get('postseason_summary') or {}
+  if not isinstance(by_season, pd.DataFrame) or by_season.empty or not summary:
+    return []
+
+  lines = [
+    'Every completed FBS-vs-FBS bowl and playoff game in '
+    f'{_span(by_season["season"])}, split into non-playoff bowls and '
+    'College Football Playoff rounds:',
+    '',
+    '| Season | Non-playoff bowls | Richer wins (bowls) | CFP games | '
+    'Richer wins (CFP) |',
+    '| ---: | ---: | ---: | ---: | ---: |',
+  ]
+  for row in by_season.itertuples():
+    lines.append(
+      f'| {int(row.season)} | {int(row.bowl_games)} | '
+      f'{_pct(row.bowl_richer_rate)} ({int(row.bowl_richer_wins)}) | '
+      f'{int(row.cfp_games)} | '
+      f'{_pct(row.cfp_richer_rate)} ({int(row.cfp_richer_wins)}) |'
+    )
+  lines.append('')
+
+  bowl_grade = _evidence(summary.get('bowl_p'))
+  bowl_head = (
+    'Non-playoff bowls are a coin flip for money'
+    if bowl_grade == 'noise'
+    else 'The bigger budget wins non-playoff bowls'
+  )
+  vs_conf = ''
+  if 'bowl_vs_conf_p' in summary and not pd.isna(summary['bowl_vs_conf_p']):
+    vs_conf = (
+      '; lower than conference play, '
+      f'{_EVIDENCE_WORDS[_evidence(summary["bowl_vs_conf_p"])]} at '
+      f'Fisher exact {_p_text(summary["bowl_vs_conf_p"])}'
+    )
+  lines.append(
+    f'- **{bowl_head}:** {_pct(summary["bowl_rate"])} across '
+    f'{int(summary["bowl_games"])} games (binomial '
+    f'{_p_text(summary.get("bowl_p"))}{vs_conf}). Record-matched pairings '
+    'plus December opt-outs and staff turnover flatten the budget edge.'
+  )
+  if summary.get('cfp_games'):
+    mis_n = int(summary.get('cfp_mismatch_games', 0))
+    mis_w = int(summary.get('cfp_mismatch_wins', 0))
+    mis_text = (
+      f' Richer teams are {mis_w}-{mis_n - mis_w} in 2x+ CFP mismatches, '
+      'though mid-tier spender Indiana still beat three richer programs to '
+      'win the 2025 title.'
+      if mis_n
+      else ''
+    )
+    lines.append(
+      f'- **CFP games lean richer ({_pct(summary["cfp_rate"])}, '
+      f'{int(summary["cfp_wins"])} of {int(summary["cfp_games"])}, '
+      f'{_EVIDENCE_WORDS[_evidence(summary.get("cfp_p"))]}).**{mis_text}'
+    )
+  lines.append('')
+  return lines
+
+
+def _bowl_extremes_lines(
+  postseason: dict[str, object], season: int
+) -> list[str]:
+  """Renders the bowl-surplus note and budget extremes (richest out, cheapest in)."""
+  richest_out = postseason.get('bowl_richest_out')
+  cheapest_in = postseason.get('bowl_cheapest_in')
+  counts = postseason.get('bowl_counts') or {}
+  if not counts:
+    return []
+  lines: list[str] = []
+  if (
+    isinstance(richest_out, pd.DataFrame)
+    and isinstance(cheapest_in, pd.DataFrame)
+    and not richest_out.empty
+    and not cheapest_in.empty
+  ):
+    lines += [
+      f'**{season} bowl extremes: richest staying home and cheapest going bowling**',
+      '',
+      '| Group | Program | Conf | Football exp | Budget rank | Record | Margin/g |',
+      '| --- | --- | --- | ---: | ---: | :---: | ---: |',
+    ]
+    for label, frame in (
+      ('Missed bowl', richest_out),
+      ('Bowl eligible', cheapest_in),
+    ):
+      for row in frame.itertuples():
+        lines.append(
+          f'| {label} | {row.school} | {row.conference} | '
+          f'{_usd_millions(row.football_expenses)} | {int(row.budget_rank)} | '
+          f'{int(row.wins)}-{int(row.losses)} | '
+          f'{row.point_margin_per_game:+.1f} |'
+        )
+    lines.append('')
+  return lines
+
+
 def _tiers_lines(
   tiers: pd.DataFrame | None,
   season: int,
@@ -1451,6 +1820,7 @@ def _tiers_lines(
   week: int | None = None,
   race: dict[str, float] | None = None,
   games: float | None = None,
+  postseason: dict[str, object] | None = None,
 ) -> list[str]:
   """Renders the budget-tier dose-response table.
 
@@ -1464,6 +1834,8 @@ def _tiers_lines(
     race (dict[str, float] | None): Output of
       :func:`cfbmoney.trends.eligibility_race`.
     games (float | None): Games played per team at ``week``.
+    postseason (dict[str, object] | None): Outputs of
+      :mod:`cfbmoney.postseason` for bowl surplus and extremes.
 
   Returns:
     list[str]: Markdown lines, empty without data.
@@ -1516,7 +1888,9 @@ def _tiers_lines(
         'the same improvement.'
       )
   lines.append('')
-  lines += _eligibility_lines(eligibility, season, week, race, games)
+  lines += _eligibility_lines(
+    eligibility, season, week, race, games, postseason
+  )
   return lines
 
 
@@ -1526,6 +1900,7 @@ def _eligibility_lines(
   week: int | None,
   race: dict[str, float] | None = None,
   games: float | None = None,
+  postseason: dict[str, object] | None = None,
 ) -> list[str]:
   """Renders the bowl-eligibility race by budget fifth.
 
@@ -1538,6 +1913,8 @@ def _eligibility_lines(
       :func:`cfbmoney.trends.eligibility_race`.
     games (float | None): Games played per team at ``week``; the caption
       quotes it because seasons are matched on games, not weeks.
+    postseason (dict[str, object] | None): Optional postseason dict for
+      bowl surplus and richest-out/cheapest-in extremes.
 
   Returns:
     list[str]: Markdown lines, empty without data.
@@ -1550,12 +1927,32 @@ def _eligibility_lines(
     if games is not None and not pd.isna(games)
     else f'through week {week}'
   )
+  show_short = (
+    'short_now' in eligibility.columns
+    and eligibility['short_now'].fillna(0).sum() > 0
+  )
+  has_final_diff = 'completed_final' in eligibility.columns and not np.allclose(
+    eligibility['completed'].fillna(0),
+    eligibility['completed_final'].fillna(0),
+    atol=1e-4,
+  )
+  if has_final_diff:
+    header = (
+      f'| Tier | Completed seasons, same point | Completed seasons, final | '
+      f'{season} now |'
+    )
+    divider = '| --- | ---: | ---: | ---: |'
+  else:
+    header = f'| Tier | Completed seasons | {season} now |'
+    divider = '| --- | ---: | ---: |'
+  if show_short:
+    header += f' {season} one win short |'
+    divider += ' ---: |'
   lines = [
-    f'**Bowl eligibility ({wins}+ wins) by budget fifth, {point}**',
+    f'**Bowl eligibility ({wins}+ countable wins) by budget fifth, {point}**',
     '',
-    f'| Tier | Completed seasons, same point | Completed seasons, final | '
-    f'{season} now | {season} one win short |',
-    '| --- | ---: | ---: | ---: | ---: |',
+    header,
+    divider,
   ]
   for row in eligibility.itertuples():
     tier = int(row.tier)
@@ -1568,13 +1965,49 @@ def _eligibility_lines(
       if not pd.isna(eligible) and not pd.isna(teams)
       else ''
     )
-    lines.append(
-      f'| {tier} ({_TIER_NAMES.get(tier, tier)}) | {_pct(row.completed)} | '
-      f'{_pct(final)} | {_pct(row.current)}{count} | '
-      f'{"-" if pd.isna(short) else int(short)} |'
-    )
+    if has_final_diff:
+      cells = (
+        f'| {tier} ({_TIER_NAMES.get(tier, tier)}) | {_pct(row.completed)} | '
+        f'{_pct(final)} | {_pct(row.current)}{count} |'
+      )
+    else:
+      cells = (
+        f'| {tier} ({_TIER_NAMES.get(tier, tier)}) | {_pct(row.completed)} | '
+        f'{_pct(row.current)}{count} |'
+      )
+    if show_short:
+      cells += f' {"-" if pd.isna(short) else int(short)} |'
+    lines.append(cells)
   lines.append('')
-  if race and race.get('teams_now'):
+  counts = (postseason or {}).get('bowl_counts') or {}
+  if counts.get('surplus', 0) > 0:
+    elig = counts['eligible_all']
+    pending = counts.get('pending_five', 0)
+    two_fcs = counts.get('ineligible_two_fcs', 0)
+    details: list[str] = []
+    if race and race.get('teams_now'):
+      details.append(
+        f'{int(race["eligible_now"])} of {int(race["teams_now"])} with '
+        'EADA filings'
+      )
+    if pending:
+      details.append(
+        f'up to {elig + pending} if a 5-win team wins its final game'
+      )
+    detail_note = f' ({"; ".join(details)})' if details else ''
+    fcs_note = (
+      f' The NCAA one-FCS-win cap removes {two_fcs} six-win '
+      f'{"team" if two_fcs == 1 else "teams"}.'
+      if two_fcs
+      else ''
+    )
+    lines.append(
+      f'- **Bowl surplus in {season}:** {elig} of {counts["fbs_teams"]} FBS '
+      f'teams are bowl-eligible{detail_note} for {counts["spots"]} '
+      f'postseason spots, leaving at least {counts["surplus"]} eligible '
+      f'teams home.{fcs_note}'
+    )
+  elif race and race.get('teams_now'):
     short = int(race['short_now'])
     text = (
       f'- **{int(race["eligible_now"])} of {int(race["teams_now"])} teams '
@@ -1616,6 +2049,8 @@ def _eligibility_lines(
           f'{_EVIDENCE_WORDS[grade]}, adjusted {_p_text(adjusted)}).'
         )
   lines.append('')
+  if postseason:
+    lines += _bowl_extremes_lines(postseason, season)
   return lines
 
 
@@ -2017,16 +2452,23 @@ def _scorecard_lines(
   return lines
 
 
-def _since_lines(trends: dict[str, object], season: int) -> list[str]:
+def _since_lines(
+  trends: dict[str, object],
+  season: int,
+  postseason: dict[str, object] | None = None,
+) -> list[str]:
   """Builds the "since the last report" block that opens the summary.
 
   Args:
     trends (dict[str, object]): Outputs of :mod:`cfbmoney.trends`.
     season (int): The in-progress season.
+    postseason (dict[str, object] | None): Outputs of
+      :mod:`cfbmoney.postseason` for ranked upsets in the latest week.
 
   Returns:
     list[str]: The scorecard plus what is new since ``since_week``:
-    contenders that dropped out and fresh upsets.  Empty without either.
+    contenders that dropped out, fresh budget upsets and ranked upsets.
+    Empty without any of them.
   """
   week = trends.get('week')
   since = trends.get('since_week')
@@ -2043,14 +2485,42 @@ def _since_lines(trends: dict[str, object], season: int) -> list[str]:
   if isinstance(upsets, pd.DataFrame) and not upsets.empty and since:
     fresh = upsets[(upsets['season'] == season) & (upsets['week'] > since)]
     if not fresh.empty:
-      shown = fresh.head(SUMMARY_NAMES)
-      names = _join(f'{r.winner} over {r.loser}' for r in shown.itertuples())
-      extra = len(fresh) - len(shown)
-      more = f' and {extra} more' if extra > 0 else ''
+      names = _join_capped(
+        (f'{r.winner} over {r.loser}' for r in fresh.itertuples()),
+        SUMMARY_NAMES,
+      )
       bullets.append(
         f'**{len(fresh)} new upset{"s" if len(fresh) != 1 else ""} in a '
-        f'budget mismatch:** {names}{more}.'
+        f'budget mismatch:** {names}.'
       )
+  rivalry = (postseason or {}).get('rivalry_upsets')
+  if isinstance(rivalry, pd.DataFrame) and not rivalry.empty and week:
+    names = _join_capped(
+      (
+        f'{r.winner} over #{int(r.loser_rank)} {r.loser}'
+        for r in rivalry.itertuples()
+      ),
+      SUMMARY_NAMES,
+    )
+    valid = rivalry.dropna(subset=['winner_spend', 'loser_spend'])
+    underdog_2x = int(
+      (
+        (valid['winner_spend'] > 0)
+        & (
+          valid['loser_spend'] / valid['winner_spend']
+          >= postseason_module.MISMATCH_RATIO
+        )
+      ).sum()
+    )
+    if valid.empty:
+      mismatch_note = ''
+    elif underdog_2x == 0:
+      mismatch_note = ' (none a 2x budget mismatch)'
+    elif underdog_2x == 1:
+      mismatch_note = ' (1 a 2x budget mismatch)'
+    else:
+      mismatch_note = f' ({underdog_2x} were 2x budget mismatches)'
+    bullets.append(f'**Week {week} ranked upsets:** {names}{mismatch_note}.')
   if not table and not bullets:
     return []
   title = f'Since week {since}' if since else 'Since the last report'
@@ -2062,16 +2532,23 @@ def _since_lines(trends: dict[str, object], season: int) -> list[str]:
   return lines
 
 
-def _season_findings(trends: dict[str, object], season: int) -> list[str]:
+def _season_findings(
+  trends: dict[str, object],
+  season: int,
+  postseason: dict[str, object] | None = None,
+) -> list[str]:
   """Summary bullets on what the in-progress season is showing.
 
   Args:
     trends (dict[str, object]): Outputs of :mod:`cfbmoney.trends`.
     season (int): The in-progress season.
+    postseason (dict[str, object] | None): Outputs of
+      :mod:`cfbmoney.postseason`.
 
   Returns:
     list[str]: Bullet texts without the leading dash.
   """
+  post = postseason or {}
   out: list[str] = []
   comparison = trends.get('comparison')
   week = trends.get('week')
@@ -2123,6 +2600,29 @@ def _season_findings(trends: dict[str, object], season: int) -> list[str]:
           f'**Nothing separates {season} from completed seasons:** all '
           f'{total} headline tests are within noise.'
         )
+  cfp_profile = post.get('cfp_profile')
+  if isinstance(cfp_profile, pd.DataFrame) and not cfp_profile.empty:
+    now_cfp = cfp_profile[cfp_profile['season'] == season]
+    done_cfp = cfp_profile[cfp_profile['season'] < season]
+    if not now_cfp.empty:
+      cur = now_cfp.iloc[0]
+      if (
+        not done_cfp.empty and cur.top12_median < done_cfp['top12_median'].min()
+      ):
+        head = f'Cheapest CFP Top 12 of {_span(cfp_profile["season"])}'
+      else:
+        head = f'{season} CFP Top 12'
+      g6_note = (
+        'yet zero Group of Six teams made the Top 25'
+        if int(cur.g6_in_top25) == 0
+        else f'{int(cur.g6_in_top25)} Group of Six '
+        f'{"team" if int(cur.g6_in_top25) == 1 else "teams"} made the Top 25'
+      )
+      out.append(
+        f'**{head}:** median {_usd_millions(cur.top12_median)} '
+        f'({int(cur.top12_top_fifth)} of {int(cur.top12_n)} from the richest '
+        f'fifth), {g6_note}.'
+      )
   better = trends.get('better')
   worse = trends.get('worse')
   if (
@@ -2138,8 +2638,16 @@ def _season_findings(trends: dict[str, object], season: int) -> list[str]:
     )
   if not isinstance(card, pd.DataFrame) or card.empty:
     out += _contender_finding(trends, season)
+  bowl_counts = post.get('bowl_counts') or {}
   race = trends.get('race') or {}
-  if race.get('teams_now'):
+  if bowl_counts.get('surplus', 0) > 0:
+    pending = bowl_counts.get('pending_five', 0)
+    extra = f' (+{pending} pending)' if pending else ''
+    out.append(
+      f'**Bowl surplus:** {bowl_counts["eligible_all"]} FBS teams are '
+      f'bowl-eligible{extra} for {bowl_counts["spots"]} postseason spots.'
+    )
+  elif race.get('teams_now'):
     short = int(race['short_now'])
     text = (
       f'**Bowl race:** {int(race["eligible_now"])} of '
@@ -2207,6 +2715,7 @@ def _key_findings(
   trends: dict[str, object] | None = None,
   tiers: pd.DataFrame | None = None,
   gameday: dict[str, object] | None = None,
+  postseason: dict[str, object] | None = None,
 ) -> list[str]:
   """Summarises the report's strongest results, computed from the data.
 
@@ -2232,6 +2741,8 @@ def _key_findings(
       :func:`cfbmoney.insights.budget_tiers`.
     gameday (dict[str, object] | None): Outputs of
       :mod:`cfbmoney.gameday`, keyed as in :func:`build_report`.
+    postseason (dict[str, object] | None): Outputs of
+      :mod:`cfbmoney.postseason`, keyed as in :func:`build_report`.
 
   Returns:
     list[str]: Markdown lines.
@@ -2239,6 +2750,7 @@ def _key_findings(
   drivers = drivers or {}
   gameday = gameday or {}
   trends = trends or {}
+  post = postseason or {}
   money: list[str] = []
   team: list[str] = []
   league: list[str] = []
@@ -2352,6 +2864,23 @@ def _key_findings(
         f'in the season** by about {abs(late["gap"]) * 100:.0f} points of '
         f'win rate ({_EVIDENCE_WORDS[grade]}, {_p_text(late["p"])}).'
       )
+  post_sum = post.get('postseason_summary') or {}
+  if post_sum.get('bowl_games'):
+    bowl_head = (
+      'Non-playoff bowls are coin flips for money.'
+      if _evidence(post_sum.get('bowl_p')) == 'noise'
+      else 'Money still wins in non-playoff bowls.'
+    )
+    cfp_part = (
+      f' against {_pct(post_sum["cfp_rate"])} in CFP games'
+      if post_sum.get('cfp_games')
+      else ''
+    )
+    money.append(
+      f'**{bowl_head}** The bigger budget won {_pct(post_sum["bowl_rate"])} '
+      f'of {int(post_sum["bowl_games"])} bowls in 2023-{str(season - 1)[-2:]}'
+      f'{cfp_part}.'
+    )
 
   close = gameday.get('close')
   if isinstance(close, pd.DataFrame) and not close.empty:
@@ -2488,6 +3017,25 @@ def _key_findings(
     else:
       names = _join(_MONEY_LABELS.get(c, c) for c in signal['component'])
       team.append(f'**{names} adds signal beyond total spending.**')
+  carousel = post.get('carousel_summary') or {}
+  if carousel.get('dismissed_n'):
+    buyouts = carousel.get('p4_buyout_total', 0.0)
+    buyout_text = (
+      f', led by ~{_usd_millions(buyouts)} in Power 4 buyouts'
+      if buyouts > 0
+      else ''
+    )
+    gap_text = (
+      f' (median {carousel["forecast_dismissed_med"]:+.1f} pts/g behind '
+      f'forecast, {_p_text(carousel.get("forecast_p"))})'
+      if 'forecast_dismissed_med' in carousel
+      else ''
+    )
+    team.append(
+      f'**{int(carousel["dismissed_n"])} coaches were fired or resigned in '
+      f'{season}**{buyout_text}; nearly all missed their budget'
+      f'{gap_text}.'
+    )
   change = drivers.get('budget_change') or {}
   if change:
     related = _evidence(change.get('p')) != 'noise'
@@ -2534,9 +3082,9 @@ def _key_findings(
       f'({_EVIDENCE_WORDS[grade]}, {_p_text(road["p"])}).'
     )
 
-  since = _since_lines(trends, season)
+  since = _since_lines(trends, season, post)
   groups = [
-    (f'What {season} is showing', _season_findings(trends, season)),
+    (f'What {season} is showing', _season_findings(trends, season, post)),
     ('Does money buy wins?', money),
     ('What else makes a good team?', team),
     ('Luck, close games and crowds', games),
@@ -2749,7 +3297,12 @@ def _nil_revshare_section(
     '| Collective budgets | $15M-$20M+ | Elite tier only | Medium | [On3](https://www.on3.com/nil/news/college-football-nil-collective-budgets/) |',
     '| Roster valuations | $12M-$15M+ | Top 5 rosters | Medium | [On3](https://www.on3.com/nil/rankings/player/college/football/) |',
     '| 2026 recruiting spend | $3M-$5M | Top 15 classes | Medium | [247Sports](https://247sports.com/college-football/recruiting/) |',
+    '| Winter transfer portal | 10 days (Jan 4-13, 2027) | All FBS/FCS | High | [NCAA](https://www.ncaa.org/) |',
     '| Per-school football allocation | not disclosed | — | — | — |',
+    '',
+    '- **Portal and tampering overhaul:** the NCAA removed the December '
+    'transfer window in favor of a single 10-day January window (Jan 4-13, '
+    '2027) and barred staffs from in-person advance scouting.',
     '',
     '### Talent composite and the equal-cap paradox',
     '',
@@ -2815,9 +3368,10 @@ def _coach_pay_section(
 
   lines = [
     f'Verified total pay is on file for **{len(paid)} of '
-    f'{len(merged)} teams**: public universities under open-records laws. '
-    'Private schools (USC, Notre Dame, Stanford, Miami and others) are '
-    'exempt and left blank rather than estimated.',
+    f'{len(merged)} teams**: public universities under open-records laws '
+    '(USA TODAY Dec 2026 database). Private schools (USC, Notre Dame, '
+    'Stanford, Miami and others) are exempt and left blank rather than '
+    'estimated.',
     '',
   ]
 
@@ -2837,12 +3391,18 @@ def _coach_pay_section(
       power_share = (
         paid['is_power'].mean() if 'is_power' in paid.columns else None
       )
-      sample = (
-        f' {power_share:.0%} of the sample is Power 4, which squeezes the '
-        'spread in pay and results.'
-        if power_share is not None and not pd.isna(power_share)
-        else ''
-      )
+      sample = ''
+      if power_share is not None and not pd.isna(power_share):
+        if power_share >= POWER_SKEW_SHARE:
+          sample = (
+            f' {power_share:.0%} of the sample is Power 4, which squeezes '
+            'the spread in pay and results.'
+          )
+        else:
+          sample = (
+            f' Sample spans Power 4 ({power_share:.0%}) and Group of Six '
+            'public programs.'
+          )
       lines += [
         f'- **Coach pay tracks margin at r = {row.pearson_r:+.2f}** '
         f'({_p_text(row.pearson_p)}, n = {int(row.n)}){versus}.{sample}',
@@ -2867,6 +3427,105 @@ def _coach_pay_section(
   return lines
 
 
+def _carousel_lines(postseason: dict[str, object], season: int) -> list[str]:
+  """Renders the coaching carousel buyout and budget-miss analysis.
+
+  Args:
+    postseason (dict[str, object]): Outputs of :mod:`cfbmoney.postseason`.
+    season (int): Season year.
+
+  Returns:
+    list[str]: Markdown lines, empty when no coaching changes are on file.
+  """
+  table = postseason.get('carousel_table')
+  summary = postseason.get('carousel_summary') or {}
+  if not isinstance(table, pd.DataFrame) or table.empty or not summary:
+    return []
+
+  dismissed_n = int(summary.get('dismissed_n', 0))
+  p4_n = int(summary.get('p4_dismissed_n', 0))
+  g6_n = int(summary.get('g6_dismissed_n', 0))
+  poached_n = int(summary.get('poached_n', 0))
+  buyout_total = float(summary.get('p4_buyout_total', 0.0))
+
+  lines: list[str] = []
+  if 'forecast_dismissed_med' in summary:
+    grade_fc = _evidence(summary.get('forecast_p'))
+    grade_res = _evidence(summary.get('residual_p'))
+    below_n = int(summary.get('below_budget_n', 0))
+    below_tot = int(summary.get('below_budget_total', 0))
+    lines.append(
+      f'- **Schools fired coaches who missed their budget ({_EVIDENCE_WORDS[grade_fc]}):** '
+      f'the {dismissed_n} fired or resigned coaches ran a median '
+      f'{summary["forecast_dismissed_med"]:+.1f} pts/g against preseason '
+      f'forecast (retained: {summary["forecast_retained_med"]:+.1f}, '
+      f'Mann-Whitney {_p_text(summary["forecast_p"])}) and '
+      f'{summary["residual_dismissed_med"]:+.1f} pts/g against budget '
+      f'(retained: {summary["residual_retained_med"]:+.1f}, '
+      f'{_EVIDENCE_WORDS[grade_res]}, {_p_text(summary["residual_p"])}); '
+      f'{below_n} of {below_tot} finished below their budget line.'
+    )
+
+  p4_rows = table[
+    table['departure_type'].isin(postseason_module.DISMISSAL_TYPES)
+    & table['is_power'].fillna(False)
+  ]
+  if not p4_rows.empty:
+    lines += [
+      f'- **Power Four buyout bill: ~{_usd_millions(buyout_total)} across '
+      f'{p4_n} firings** (plus {g6_n} Group of Six departures and {poached_n} '
+      'Group of Six coaches poached up to Power 4 jobs).',
+      '',
+      f'**{season} Power Four coaching changes and buyouts**',
+      '',
+      '| School | Outgoing | Buyout | Record | vs forecast | Hired |',
+      '| --- | --- | ---: | :---: | ---: | --- |',
+    ]
+    for row in p4_rows.itertuples():
+      rec = (
+        f'{int(row.wins)}-{int(row.losses)}'
+        if not pd.isna(row.wins) and not pd.isna(row.losses)
+        else '-'
+      )
+      gap = '-' if pd.isna(row.forecast_gap) else f'{row.forecast_gap:+.1f}'
+      hired = (
+        str(row.incoming_coach)
+        if not pd.isna(row.incoming_coach) and str(row.incoming_coach).strip()
+        else 'TBD'
+      )
+      lines.append(
+        f'| {row.school} | {row.outgoing_coach} | '
+        f'{_usd_millions(row.buyout_usd)} | {rec} | {gap} | {hired} |'
+      )
+    lines.append('')
+
+  poached_rows = table[
+    table['departure_type'] == postseason_module.POACHED_TYPE
+  ]
+  g6_rows = table[
+    table['departure_type'].isin(postseason_module.DISMISSAL_TYPES)
+    & (~table['is_power'].fillna(False))
+  ]
+  notes = []
+  if not poached_rows.empty:
+    p_list = _join(
+      f'{r.outgoing_coach} ({r.school} to {str(r.previous_role).replace("Hired by ", "")})'
+      for r in poached_rows.itertuples()
+    )
+    notes.append(f'**Poached up from Group of Six:** {p_list}.')
+  if not g6_rows.empty:
+    g_list = _join(g6_rows['school'].tolist())
+    notes.append(
+      f'**Group of Six openings ({len(g6_rows)}):** {g_list} '
+      '(Colorado State dismissed Jim Mora Jr. for cause).'
+    )
+  for note in notes:
+    lines.append(f'- {note}')
+  if notes:
+    lines.append('')
+  return lines
+
+
 def _travel_section(
   by_shift: pd.DataFrame,
   within_team: dict[str, float] | None,
@@ -2888,32 +3547,19 @@ def _travel_section(
   if by_shift.empty:
     return ['No travel data was available.', '']
 
-  lines = [
-    'Realignment moved miles as well as money: a noon kickoff in the east '
-    'is a 9am body clock for a team from California. Every completed away '
-    'game from 2023 to 2026, by time zones crossed:',
-    '',
-    '| Travel | Games | Mean margin | Win rate |',
-    '| --- | ---: | ---: | ---: |',
-  ]
-  for row in by_shift.itertuples():
-    if row.games < travel_module.MIN_BUCKET_GAMES:
-      continue
-    label = row.label if isinstance(row.label, str) else f'{row.shift} zones'
-    lines.append(
-      f'| {label} | {row.games} | {row.mean_margin:+.1f} | {row.win_rate:.0%} |'
-    )
-  lines.append('')
-
+  lines: list[str] = []
   if within_team:
     lines += [
-      '> [!IMPORTANT]',
-      '> The raw split is confounded: teams flying two or more zones east '
-      'are mostly Group of Five programs taking a paycheque game. '
-      'Comparing each team with **itself** (long eastward trips against '
-      'its other away games), the penalty is '
-      f'**{within_team["penalty"]:+.1f} points** across '
-      f'{int(within_team["teams"])} team-seasons.',
+      'Raw time-zone splits are confounded because teams flying two or more '
+      'zones east are mostly Group of Five programs taking paycheck games. '
+      'Comparing each team with **itself** (2+ zones east against its other '
+      f'away games), the penalty is **{within_team["penalty"]:+.1f} points** '
+      f'across {int(within_team["teams"])} team-seasons.',
+      '',
+    ]
+  else:
+    lines += [
+      'Every completed away game from 2023 to 2026, by time zones crossed.',
       '',
     ]
 
@@ -3049,6 +3695,7 @@ def build_report(
   trends: dict[str, object] | None = None,
   tiers: pd.DataFrame | None = None,
   gameday: dict[str, object] | None = None,
+  postseason: dict[str, object] | None = None,
 ) -> str:
   """Renders the full markdown report.
 
@@ -3093,6 +3740,9 @@ def build_report(
       ``home``, ``attendance_summary``, ``attendance_gainers``,
       ``attendance_losers``,
       ``attendance_change`` and ``attendance_regression``.
+    postseason: Outputs of :mod:`cfbmoney.postseason` covering CFP rankings,
+      championship weekend, bowls vs playoffs, bowl extremes, rivalry-week
+      ranked upsets and coaching carousel analysis.
 
   Returns:
     The report as a markdown string.
@@ -3109,6 +3759,7 @@ def build_report(
   drivers = drivers or {}
   gameday = gameday or {}
   trend_data = trends or {}
+  post_data = postseason or {}
   regular = trend_data.get('regular_weeks')
   span = f'{played.min():.0f}-{played.max():.0f}'
   past = None
@@ -3121,6 +3772,12 @@ def build_report(
     if not at_now.empty and 'games_per_team' in at_now.columns:
       games_now = float(at_now['games_per_team'].iloc[0])
 
+  lead = (
+    f'> In-progress season: teams have played {span} games. '
+    if regular and week and week >= regular
+    else f'> In-progress season: teams have played {span} games, not enough '
+    'to fully separate skill from luck. '
+  )
   lines = [
     f'# Money vs winning: the {season} college football season',
     '',
@@ -3129,9 +3786,7 @@ def build_report(
     f'{f" of {regular}" if regular else ""}._',
     '',
     '> [!WARNING]',
-    f'> In-progress season: teams have played {span} games, not enough to '
-    'fully separate skill from luck. '
-    f'{_header_caution(season, week, regular, past)}',
+    f'{lead}{_header_caution(season, week, regular, past)}',
     '',
   ]
 
@@ -3149,6 +3804,7 @@ def build_report(
     trends,
     tiers,
     gameday,
+    post_data,
   )
 
   # Each part is built separately so the contents list only names parts
@@ -3159,9 +3815,16 @@ def build_report(
     trend_data,
     season,
     _figure(pool, 'season_trajectory', figure_prefix),
+    post_data,
   )
   if len(current) > 1:
-    parts.append((f'What {season} is showing so far', current))
+    done_reg = regular is not None and week is not None and week >= regular
+    part1_title = (
+      f'What {season} showed'
+      if done_reg
+      else f'What {season} is showing so far'
+    )
+    parts.append((part1_title, current))
 
   money: list[str] = []
   money += ['## Spending versus revenue: which one tracks winning?', '']
@@ -3176,6 +3839,7 @@ def build_report(
     trend_data.get('week'),
     trend_data.get('race'),
     games_now,
+    post_data,
   )
   if tier_lines:
     money += ['## Budget tiers: the shape of the curve', '']
@@ -3204,6 +3868,11 @@ def build_report(
     money += ['## Does the budget edge grow in November?', '']
     money += edge_lines
     money += _figure(pool, 'late_season_edge', figure_prefix)
+  post_edge = _postseason_edge_lines(post_data, season)
+  if post_edge:
+    money += ['## Bowls versus playoffs: does money win in December?', '']
+    money += post_edge
+    money += _figure(pool, 'postseason_money_edge', figure_prefix)
   relative_lines = _relative_section(
     relative_summary, relative_extremes, relative_by_season
   )
@@ -3250,12 +3919,20 @@ def build_report(
     decomposition if decomposition is not None else pd.DataFrame()
   )
   coach_lines = _coach_pay_section(merged, correlations)
-  if decomposition_lines or coach_lines:
+  carousel_lines = _carousel_lines(post_data, season)
+  if decomposition_lines or coach_lines or carousel_lines:
     team += ['## Which spending line matters?', '']
     team += decomposition_lines
     if coach_lines:
       team += ['### What the head coach is paid', '']
       team += coach_lines
+      team += _figure(pool, 'coaching_carousel', figure_prefix)
+    if carousel_lines:
+      team += [
+        f'### The {season} coaching carousel: buyouts and budget misses',
+        '',
+      ]
+      team += carousel_lines
   change_lines = _budget_change_lines(drivers.get('budget_change'))
   if change_lines:
     team += ['## Does getting richer help?', '']
@@ -3320,7 +3997,7 @@ def build_report(
   # The NIL builder carries its own top-level heading; the part title
   # replaces it.
   nil = [line[1:] if line.startswith('###') else line for line in nil[2:]]
-  parts.append(('Roster economics: NIL and revenue sharing', nil))
+  parts.append(('Roster economics: NIL, revenue sharing and the portal', nil))
 
   reference: list[str] = []
   reference += ['## The richest programs and what they have done', '']
@@ -3370,13 +4047,14 @@ def build_report(
     '',
     '| Side | Source | Vintage |',
     '| --- | --- | --- |',
-    f'| Results, scores, stats | ESPN public API | live, {season} |',
+    f'| Results, scores, stats, CFP polls, bowls | ESPN public API | live, {season} |',
     f'| Football revenue/expenses, department revenue, average coach '
     f'salaries | US Dept of Education EADA filings | report year '
     f'{report_year if report_year else "n/a"} |',
-    f'| Head coach total pay | hand-compiled, per-row citations | {season} |',
-    '| Revenue-share cap, roster payroll, team talent | House '
-    f'settlement reporting, 247Sports | {season} |',
+    f'| Head coach pay and coaching carousel | USA TODAY database, public '
+    f'FOIA disclosures, per-row citations | Dec {season} |',
+    '| Revenue-share cap, transfer portal rules, team talent | House '
+    f'settlement, NCAA Cabinet, 247Sports | {season} |',
     '',
   ]
   if report_year is not None and report_year < season:

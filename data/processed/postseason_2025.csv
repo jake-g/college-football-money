@@ -1,0 +1,47 @@
+season,game_id,date,bowl_name,is_cfp,team_a,team_b,score_a,score_b,winner,loser,margin,neutral_site
+2025,401778302,2025-12-14T01:00Z,Bucked Up LA Bowl,False,Washington,Boise State,38.0,10.0,Washington,Boise State,28.0,True
+2025,401778303,2025-12-17T02:00Z,IS4S Salute to Veterans Bowl,False,Jacksonville State,Troy,17.0,13.0,Jacksonville State,Troy,4.0,True
+2025,401778304,2025-12-17T22:00Z,StaffDNA Cure Bowl,False,South Florida,Old Dominion,10.0,24.0,Old Dominion,South Florida,14.0,True
+2025,401778305,2025-12-18T01:40Z,68 Ventures Bowl,False,Delaware,Louisiana,20.0,13.0,Delaware,Louisiana,7.0,True
+2025,401838053,2025-12-19T02:00Z,Xbox Bowl,False,Arkansas State,Missouri State,34.0,28.0,Arkansas State,Missouri State,6.0,True
+2025,401779840,2025-12-20T01:00Z,College Football Playoff First Round Game,True,Oklahoma,Alabama,24.0,34.0,Alabama,Oklahoma,10.0,False
+2025,401778306,2025-12-19T16:00Z,Myrtle Beach Bowl,False,Western Michigan,Kennesaw State,41.0,6.0,Western Michigan,Kennesaw State,35.0,True
+2025,401778307,2025-12-19T19:30Z,Union Home Mortgage Gasparilla Bowl,False,NC State,Memphis,31.0,7.0,NC State,Memphis,24.0,True
+2025,401779843,2025-12-21T00:30Z,College Football Playoff First Round Game,True,Oregon,James Madison,51.0,34.0,Oregon,James Madison,17.0,False
+2025,401779842,2025-12-20T20:30Z,College Football Playoff First Round Game,True,Ole Miss,Tulane,41.0,10.0,Ole Miss,Tulane,31.0,False
+2025,401779841,2025-12-20T17:00Z,College Football Playoff First Round Game,True,Texas A&M,Miami,3.0,10.0,Miami,Texas A&M,7.0,False
+2025,401778308,2025-12-22T19:00Z,Famous Idaho Potato Bowl,False,Utah State,Washington State,21.0,34.0,Washington State,Utah State,13.0,True
+2025,401778309,2025-12-23T19:00Z,Bush's Boca Raton Bowl,False,Louisville,Toledo,27.0,22.0,Louisville,Toledo,5.0,True
+2025,401778310,2025-12-23T22:30Z,New Orleans Bowl,False,Southern Miss,Western Kentucky,16.0,27.0,Western Kentucky,Southern Miss,11.0,True
+2025,401778311,2025-12-24T02:00Z,Scooter's Coffee Frisco Bowl,False,Ohio,UNLV,17.0,10.0,Ohio,UNLV,7.0,True
+2025,401778312,2025-12-25T01:00Z,Sheraton Hawaiʻi Bowl,False,Hawai'i,California,35.0,31.0,Hawai'i,California,4.0,False
+2025,401778313,2025-12-26T18:00Z,GameAbove Sports Bowl,False,Northwestern,Central Michigan,34.0,7.0,Northwestern,Central Michigan,27.0,True
+2025,401778314,2025-12-26T21:30Z,Rate Bowl,False,Minnesota,New Mexico,20.0,17.0,Minnesota,New Mexico,3.0,True
+2025,401778315,2025-12-27T01:00Z,SERVPRO First Responder Bowl,False,UTSA,Florida International,57.0,20.0,UTSA,Florida International,37.0,True
+2025,401778319,2025-12-27T20:40Z,Pop-Tarts Bowl,False,BYU,Georgia Tech,25.0,21.0,BYU,Georgia Tech,4.0,True
+2025,401778322,2025-12-28T00:30Z,TaxSlayer Gator Bowl,False,Missouri,Virginia,7.0,13.0,Virginia,Missouri,6.0,True
+2025,401778323,2025-12-28T02:20Z,Kinder's Texas Bowl,False,Houston,LSU,38.0,35.0,Houston,LSU,3.0,True
+2025,401778321,2025-12-27T22:45Z,Isleta New Mexico Bowl,False,San Diego State,North Texas,47.0,49.0,North Texas,San Diego State,2.0,True
+2025,401778316,2025-12-27T16:00Z,Go Bowling Military Bowl,False,East Carolina,Pittsburgh,23.0,17.0,East Carolina,Pittsburgh,6.0,True
+2025,401778317,2025-12-27T17:00Z,Bad Boy Mowers Pinstripe Bowl,False,Clemson,Penn State,10.0,22.0,Penn State,Clemson,12.0,True
+2025,401778318,2025-12-27T19:15Z,Wasabi Fenway Bowl,False,Army,UConn,41.0,16.0,Army,UConn,25.0,True
+2025,401778320,2025-12-27T21:30Z,Snoop Dogg Arizona Bowl,False,Fresno State,Miami (OH),18.0,3.0,Fresno State,Miami (OH),15.0,True
+2025,401778324,2025-12-29T19:00Z,JLab Birmingham Bowl,False,App State,Georgia Southern,10.0,29.0,Georgia Southern,App State,19.0,True
+2025,401778327,2025-12-31T02:00Z,Valero Alamo Bowl,False,TCU,USC,30.0,27.0,TCU,USC,3.0,True
+2025,401778325,2025-12-30T19:00Z,Radiance Technologies Independence Bowl,False,Louisiana Tech,Coastal Carolina,23.0,14.0,Louisiana Tech,Coastal Carolina,9.0,True
+2025,401778326,2025-12-30T22:30Z,Liberty Mutual Music City Bowl,False,Illinois,Tennessee,30.0,28.0,Illinois,Tennessee,2.0,True
+2025,401769070,2026-01-01T00:30Z,College Football Playoff Quarterfinal at the Goodyear Cotton Bowl Classic,True,Ohio State,Miami,14.0,24.0,Miami,Ohio State,10.0,True
+2025,401778330,2025-12-31T20:00Z,Cheez-It Citrus Bowl,False,Texas,Michigan,41.0,27.0,Texas,Michigan,14.0,True
+2025,401778328,2025-12-31T17:00Z,ReliaQuest Bowl,False,Vanderbilt,Iowa,27.0,34.0,Iowa,Vanderbilt,7.0,True
+2025,401778331,2025-12-31T20:30Z,SRS Distribution Las Vegas Bowl,False,Utah,Nebraska,44.0,22.0,Utah,Nebraska,22.0,True
+2025,401778329,2025-12-31T19:00Z,Tony the Tiger Sun Bowl,False,Duke,Arizona State,42.0,39.0,Duke,Arizona State,3.0,True
+2025,401769072,2026-01-01T21:00Z,College Football Playoff Quarterfinal at the Rose Bowl Presented by Prudential,True,Indiana,Alabama,38.0,3.0,Indiana,Alabama,35.0,True
+2025,401769073,2026-01-02T01:00Z,College Football Playoff Quarterfinal at the Allstate Sugar Bowl,True,Georgia,Ole Miss,34.0,39.0,Ole Miss,Georgia,5.0,True
+2025,401769071,2026-01-01T17:00Z,College Football Playoff Quarterfinal at the Capital One Orange Bowl,True,Texas Tech,Oregon,0.0,23.0,Oregon,Texas Tech,23.0,True
+2025,401831583,2026-01-03T01:00Z,Trust & Will Holiday Bowl,False,SMU,Arizona,24.0,19.0,SMU,Arizona,5.0,True
+2025,401778332,2026-01-02T18:00Z,Lockheed Martin Armed Forces Bowl,False,Texas State,Rice,41.0,10.0,Texas State,Rice,31.0,True
+2025,401778333,2026-01-02T21:30Z,AutoZone Liberty Bowl,False,Cincinnati,Navy,13.0,35.0,Navy,Cincinnati,22.0,True
+2025,401778334,2026-01-03T01:00Z,Duke's Mayo Bowl,False,Mississippi State,Wake Forest,29.0,43.0,Wake Forest,Mississippi State,14.0,True
+2025,401769075,2026-01-09T00:30Z,College Football Playoff Semifinal at the Vrbo Fiesta Bowl,True,Ole Miss,Miami,27.0,31.0,Miami,Ole Miss,4.0,True
+2025,401769074,2026-01-10T00:30Z,College Football Playoff Semifinal at the Chick-fil-A Peach Bowl,True,Indiana,Oregon,56.0,22.0,Indiana,Oregon,34.0,True
+2025,401769076,2026-01-20T00:30Z,College Football Playoff National Championship Presented by AT&T,True,Indiana,Miami,27.0,21.0,Indiana,Miami,6.0,False

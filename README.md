@@ -48,10 +48,10 @@ different granularities:
 
 | What | Where | Notes |
 | --- | --- | --- |
-| Schedules, scores, W/L, team stats, attendance | ESPN public JSON API | Live, all 138 FBS teams and their opponents |
-| Football revenue & expenses, department finances, coach salaries, recruiting spend | US Dept. of Education [EADA filings](https://ope.ed.gov/athletics/) | Mandatory federal disclosure, ~128 FBS schools per year, published on a ~1 year lag |
-| Head coach total pay | Hand-compiled with a citation on every row | Only verified rows carry a number; the rest are blank and flagged `unverified` |
-| Revenue-share cap, roster payroll, 247 team talent | House settlement reporting / 247Sports | Cap is public, per-school allocations mostly are not |
+| Schedules, scores, W/L, team stats, attendance, CFP polls, bowls | ESPN public JSON API | Live, all 138 FBS teams, historical bowls/CFP, and opponents |
+| Football revenue & expenses, department finances, coach salaries, recruiting spend | US Dept. of Education [EADA filings](https://ope.ed.gov/athletics/) | Mandatory federal disclosure, ~135 FBS schools per year, published on a ~1 year lag |
+| Head coach pay and coaching carousel | USA TODAY Dec 2026 database & FOIA disclosures, cited per row | 101 verified public salaries (private schools blank/`unverified`) + 17 Fall 2026 coaching moves |
+| Revenue-share cap, portal window, 247 team talent | House settlement / NCAA Cabinet / 247Sports | Cap and Jan 4–13, 2027 portal window are public; per-school allocations are not |
 
 Service academies (Air Force, Army, Navy) have no EADA record at all —
 they do not participate in Title IV federal student aid, so the
@@ -118,6 +118,10 @@ data/processed/
   contenders.csv              teams with at most one loss, with budget rank
   late_season_edge.csv        richer-team conference win rate by stage of season
   bowl_eligibility.csv        6+ win share and race counts by budget quintile
+  cfp_rankings_2026.csv       live ESPN CFP committee Top 25 rankings (2023-26)
+  postseason_2025.csv         historical FBS bowl and CFP games (2023-25)
+  championship_games_2026.csv conference title-game matchups and budget gaps
+  coaching_carousel_2026.csv  Fall 2026 coaching moves, buyouts and budget misses
   scorecard.csv               headline tests replayed across released weeks
   panel.csv                   all seasons stacked
 reports/
@@ -174,7 +178,7 @@ runs it on every commit.
 ### Versioning
 
 Releases use `X.Y.Z` tags where `X = 0` for the 2026–27 season, `Y` is
-the official season week (`0` for preseason, `2`–`12` for Weeks 2–12;
+the official season week (`0` for preseason, `2`–`13` for Weeks 2–13;
 weeks without a release are skipped), and `Z` is used for small fixes
 (`0` otherwise). See [CHANGELOG.md](CHANGELOG.md) for the release
 history.
@@ -200,6 +204,7 @@ src/cfbmoney/
   insights.py     conference vs non-conference split, within-league spend, tiers
   drivers.py      momentum, repeat over-performance, box-score markers
   trends.py       same-point replays: clock alignment, scorecard, upsets, forecast, contenders, eligibility, stages
+  postseason.py   CFP budget wall, championship weekend, bowls vs playoffs, coaching carousel
   gameday.py      Pythagorean luck & persistence, close games, home field, attendance
   realignment.py  conference moves, before/after, Pac-12 breakup
   travel.py       time-zone shifts, within-team penalty, road-gap t-test
@@ -250,31 +255,33 @@ src/cfbmoney/
 
 ### What has been explored
 
-Numbers below are from the current report (2026 through week 12 of 13;
-completed seasons 2023-2025, matched on games played). They move week to
-week; the report is the source of truth.
+Numbers below are from the current report (2026 through week 13 of 13 —
+regular season complete; completed seasons 2023-2025, matched on games
+played). They move week to week; the report is the source of truth.
 
 | Question | Result |
 | --- | --- |
-| Does football spending correlate with winning? | Yes. `r = +0.42` with point margin through week 12 of 2026, in line with 2023-25 at the same point (`+0.43` to `+0.50`); `+0.42` to `+0.48` over completed seasons. The fade forecast has held within `0.03` since week 4 and projects near `+0.40` |
+| Does football spending correlate with winning? | Yes. `r = +0.41` with point margin through week 13 of 2026, in line with 2023-25 at the same point (`+0.42` to `+0.48`). The fade forecast has held within `0.03` since week 4 and projects `+0.41` |
 | Does revenue tell a different story? | No. `log(revenue)` and `log(spending)` correlate `r = +0.96`, so every money metric says the same thing |
 | What does the relationship look like? | Convex. The poorest fifth wins 44%, the middle three tiers 48-57%, the richest fifth 67%; the top tier is 7 points per game clear of the next |
-| Does money buy bowl eligibility? | Strongly at the top: after 11 games in 2023-25, 42% of the poorest fifth are eligible against 80% of the richest. In 2026, 82 of 135 teams are in (81.5% of the richest fifth) and 15 sit one win short with a game left (historical conversion: 41.7%, n = 60); no fifth clears a Bonferroni-adjusted Fisher test |
-| Where is the money edge won? | Across leagues. The bigger budget wins ~75% of non-conference FBS games but ~61% of conference games |
-| Does the budget edge grow in November? | No. In 2023-25 the richer side won 60.7% of conference games from week 9 on against 61.7% before it (Fisher exact `p = 0.71`); in 2026 it moved from 53.1% early to 60.9% late (`p = 0.08`, suggestive) |
-| Is 2026 clearly different from 2023-25? | Not clearly. Two of three headline tests are suggestive, none clear: conference games to the richer side 56.8% vs 61.2% (`p = 0.097`, weakening since week 10) and upsets in 2x-budget mismatches 8.6% vs 16.0% (`p = 0.05`, steady) |
-| Is the playoff field bought? | Within noise of usual. 4 of 8 one-loss teams through week 12 come from the richest fifth (50.0% vs 59.4% in 2023-25, Fisher exact `p = 0.70`); Liberty ($23.0M) is the cheapest contender. New Mexico, Indiana and Boise State dropped out since week 10 |
+| Does money buy bowl eligibility? | Strongly at the top: in completed seasons 50% of the poorest fifth qualify against 81% of the richest. In 2026, 88 of 138 FBS teams are bowl-eligible (86 of 135 with EADA filings; +1 pending; 1 six-win team excluded by the NCAA one-FCS-win cap) for 84 postseason spots |
+| Where is the money edge won? | Across leagues. The bigger budget wins ~75% of non-conference FBS games and ~61% of conference games |
+| Does the budget edge grow in November? | No. In 2023-25 the richer side won 60.7% of conference games from week 9 on against 61.7% before it (Fisher exact `p = 0.71`); in 2026 it moved from 53.1% early to 61.9% late (`p = 0.04`, suggestive) |
+| Do bowls or playoffs favor money? | Non-playoff bowls are coin flips: the bigger budget won `52.4%` of 103 bowls in 2023-25 (binomial `p = 0.69`; suggestive drop vs conference play, `p = 0.096`). CFP games lean richer at `64.0%` (16 of 25, `3-0` in 2x mismatches), and title games `66.7%` (18 of 27) |
+| Is 2026 clearly different from 2023-25? | Not clearly. One of three headline tests is suggestive: upsets in 2x-budget mismatches `8.3%` vs `16.6%` (`p = 0.03`, steady). Conference games to the richer side rebounded to `57.8%` vs `61.0%` (`p = 0.19`, back within noise). Week 13 had 4 CFP-ranked upsets, 3 won by the bigger budget |
+| Is the playoff field bought? | At the league level, yes (clear): among `<=3`-loss teams in 2023-26, CFP-ranked programs spend `$55.9M` median vs `$14.8M` unranked (`p < 0.01`, OLS `t = +11.8`), yet inside Power 4 + Notre Dame budget adds no signal (`p = 0.82`). 2026 has the cheapest Top 12 of 2023-26 (`$56.1M` median, 7 of 12 from richest fifth) yet zero G6 teams in the Top 25 |
 | Does money still matter *within* a conference? | Yes, spend relative to the league median tracks margin about as well as absolute dollars (`r = +0.41` vs `+0.43`) |
-| Does money win close games? | No. The bigger budget wins 76% of blowouts but 55% of one-score games (54% in 2026 to date) |
+| Does money win close games? | No. The bigger budget wins 75% of blowouts but 55% of one-score games (55% in 2026) |
 | Is beating the budget luck — and does luck last? | Budget residuals repeat year to year (`r = +0.43`). Pythagorean luck does not favour richer teams (`r = -0.14`, `p < 0.01`) and does not carry over from first half to second half (`r = +0.04`, `p = 0.45`, n = 403) |
-| Does money buy a home-field edge? | No. Teams are ~10 points better at home; the edge is unrelated to budget (pooled `r = -0.03`, `p = 0.55`, sign flipping year to year) |
+| Does money buy a home-field edge? | No. Teams are ~9 points better at home; the edge is unrelated to budget (pooled `r = -0.03`, `p = 0.53`, sign flipping year to year) |
 | Is attendance just the budget? | Nearly: log crowd vs log spending `r = +0.89`. Last season's crowd predicts margin as well as the budget (`+0.44` vs `+0.45`); jointly the budget keeps the edge |
-| Are crowds growing? | Slightly shrinking: same-point crowds are down `-1.3%` on 2025 at the median school |
-| Does head coach pay drive results by itself? | Much less than program scale (`r = +0.20`, `p = 0.15`, n = 52 verified contracts); nothing once the budget is held fixed |
-| Which spending line matters? | None individually. Coaching, recruiting and operations all correlate `>= 0.77` with the total and none adds signal on top |
+| Are crowds growing? | Slightly shrinking: same-point crowds are down `-1.6%` on 2025 at the median school |
+| Does head coach pay drive results by itself? | Tracks margin at `r = +0.44` (`p < 0.01`, n = 99 public contracts across P4 and G6), but is `r = 0.95` collinear with total budget and adds no independent signal (`t = +1.9`) |
+| Who got fired in the 2026 coaching carousel? | 14 coaches were fired or resigned (7 P4 totaling `~$123.8M` in buyouts, plus 7 G6 departures and 3 G6 coaches poached to P4). Dismissed coaches ran `-8.0 pts/g` behind forecast (retained `-0.1`, `p < 0.01`), with 13 of 14 below their budget line |
+| Which spending line matters? | None individually. Coaching, recruiting and operations all correlate `>= 0.84` with the total and none adds signal on top |
 | Does getting richer help quickly? | Not yet visible: 2023-25 budget changes are unrelated to margin changes (`r = -0.05`, `p = 0.59`) |
 | Who gained from the Pac-12 breakup? | Leavers `+8.3%` median football revenue; Oregon State and Washington State `-31.6%` |
-| Does eastward travel hurt? | No clear road tax. Across 11 long-haul movers the away margin moved `-4.5` points against the home margin (7 of 11 negative, `p = 0.19`, within noise) |
+| Does eastward travel hurt? | No clear road tax. Across 10 long-haul movers the away margin moved `-3.5` points against the home margin (6 of 10 negative, `p = 0.35`, within noise) |
 
 ### Considerations and known limitations
 
@@ -386,29 +393,35 @@ Service academies (Air Force, Army, Navy) do not participate in Title IV
 and therefore have **no EADA record at all**. They are tracked
 explicitly in `names.EADA_EXEMPT` rather than silently dropped.
 
-### 3. Head coach compensation & buyouts
+### 3. Head coach compensation, buyouts and the 2026 carousel
 
-*   **Sources:** USA Today coaching salary database, FOIA contract
-    releases, ESPN, CBS Sports, and state open-records disclosures, with
-    a `source_url` on every verified row.
-*   **File:** `data/finance/coach_pay_2026.csv`
-*   **Coverage:** **52 of 66 rows verified** (`high` or `medium`
-    confidence) with total annual compensation and contract buyout
-    obligations (e.g., Kirby Smart at $13.28M / $118M buyout; Ryan Day
-    at $12.5M / $70.5M buyout; Steve Sarkisian at $10.6M / $54.3M buyout).
-    The remaining 14 rows (primarily private universities such as USC,
-    Notre Dame, Stanford, Miami, TCU, Baylor, SMU, and Vanderbilt) are
-    marked `unverified` with blank salaries rather than interpolated.
+*   **Sources:** USA TODAY Dec 2026 coaching salary database, FOIA contract
+    releases, ESPN, CBS Sports, Sports Illustrated, and state open-records
+    disclosures, with a `source_url` on every verified row.
+*   **Files:** `data/finance/coach_pay_2026.csv` and
+    `data/finance/coaching_changes_2026.csv`
+*   **Coverage:** **101 of 138 FBS rows verified** (`high` or `medium`
+    confidence; 99 matched to EADA) with 2026 total annual compensation and
+    Dec 1 buyouts (e.g., Curt Cignetti at $13.0M / $92.6M buyout; Kirby Smart
+    at $13.0M / $92.1M buyout; Lane Kiffin at $13.0M / $64.1M buyout). Private
+    universities (USC, Notre Dame, Stanford, Miami, TCU, Baylor, SMU,
+    Vanderbilt, etc.) are marked `unverified` with blank salaries rather than
+    interpolated. `coaching_changes_2026.csv` records 17 Fall 2026 coaching
+    moves (7 Power 4 firings totaling ~$123.8M in buyouts, 7 G6 departures,
+    and 3 G6 coaches poached to Power 4 jobs).
 
-### 4. Revenue share, NIL and realignment economics
+### 4. Revenue share, NIL, transfer portal and realignment economics
 
-*   **Sources:** *House v. NCAA* settlement reporting, 247Sports Team
-    Talent Composite, UC Board of Regents filings, and conference media
-    rights disclosures.
+*   **Sources:** *House v. NCAA* settlement reporting, NCAA Cabinet portal
+    rules, 247Sports Team Talent Composite, UC Board of Regents filings, and
+    conference media rights disclosures.
 *   **File:** `data/finance/nil_revshare_2026.csv`
 *   **Cap:** ~$20.5M per school in 2025-26, escalating ~4% to ~$21.32M
     in 2026-27 (~75% or ~$16M rule-of-thumb football share, though
     per-school splits are undisclosed and kept blank in the CSV).
+*   **Transfer portal window:** Single 10-day winter window (Jan 4–13, 2027)
+    after the NCAA eliminated the December portal window and barred in-person
+    advance scouting.
 *   **Realignment financial benchmarks:**
     *   **WSU/OSU Settlement:** $65M total ($6.5M per school) withheld
         from the 10 departing Pac-12 schools.

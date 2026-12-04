@@ -226,6 +226,23 @@ class EspnClient:
     )
     return self.get_json(url)
 
+  def get_postseason_scoreboard(self) -> dict[str, Any]:
+    """Returns the postseason bowl and playoff scoreboard for the season.
+
+    Returns:
+      The raw ESPN scoreboard payload for ``seasontype=3``.
+    """
+    return self.get_json(
+      f'{SITE_API}/scoreboard',
+      {
+        'seasontype': config.POSTSEASON_TYPE,
+        'week': 1,
+        'dates': str(self.season),
+        'groups': config.FBS_GROUP_ID,
+        'limit': 200,
+      },
+    )
+
   # -- polls ------------------------------------------------------------
 
   def get_ap_poll(self, week: int | None = None) -> dict[str, Any]:
@@ -249,6 +266,39 @@ class EspnClient:
       return self.get_json(url)
     except EspnError:
       logger.warning('No AP poll for week %s', week)
+      return {}
+
+  def get_cfp_rankings(self, week: int | None = None) -> dict[str, Any]:
+    """Returns the CFP Selection Committee rankings payload for a week.
+
+    Args:
+      week: Regular-season week number (e.g. ``regular_season_weeks + 1``
+        for the penultimate rankings).  When omitted, pulls the current
+        CFP entry from the site rankings endpoint.
+
+    Returns:
+      The raw CFP ranking dict, or an empty dict when unavailable.
+    """
+    if week is None:
+      try:
+        payload = self.get_json(f'{SITE_API}/rankings', {'season': self.season})
+      except EspnError:
+        return {}
+      for entry in payload.get('rankings', []):
+        if entry.get('type') == 'cfp' or str(entry.get('id')) == str(
+          config.CFP_RANKING_ID
+        ):
+          return entry
+      return {}
+    url = (
+      f'{CORE_API}/seasons/{self.season}/types/'
+      f'{config.REGULAR_SEASON_TYPE}/weeks/{week}/rankings/'
+      f'{config.CFP_RANKING_ID}'
+    )
+    try:
+      return self.get_json(url)
+    except EspnError:
+      logger.debug('No CFP rankings for %d week %s', self.season, week)
       return {}
 
   def current_week(self) -> int:

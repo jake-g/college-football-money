@@ -29,6 +29,13 @@ DEFAULT_SEASON = 2026
 
 # ESPN season types: 1 = preseason, 2 = regular season, 3 = postseason.
 REGULAR_SEASON_TYPE = 2
+POSTSEASON_TYPE = 3
+
+# ESPN core API ranking id for the College Football Playoff committee poll.
+CFP_RANKING_ID = 21
+
+# Total FBS postseason slots (12 CFP teams + 36 traditional bowls x 2).
+POSTSEASON_BOWL_SPOTS = 84
 
 # --- ESPN group (conference) identifiers -------------------------------
 

@@ -1,0 +1,51 @@
+season,week,cfp_rank,previous_rank,team_id,school,conference,record
+2026,13,1,1,61,Georgia,SEC,10-1
+2026,13,2,2,254,Utah,Big 12,11-0
+2026,13,3,5,251,Texas,SEC,9-2
+2026,13,4,6,87,Notre Dame,FBS Independents,10-1
+2026,13,5,9,2633,Tennessee,SEC,9-2
+2026,13,6,3,333,Alabama,SEC,9-2
+2026,13,7,7,2390,Miami,ACC,10-1
+2026,13,8,11,154,Wake Forest,ACC,10-1
+2026,13,9,4,26,UCLA,Big Ten,10-1
+2026,13,10,10,252,BYU,Big 12,9-2
+2026,13,11,12,2641,Texas Tech,Big 12,10-1
+2026,13,12,13,2483,Oregon,Big Ten,8-3
+2026,13,13,15,2294,Iowa,Big Ten,9-2
+2026,13,14,8,84,Indiana,Big Ten,9-2
+2026,13,15,18,30,USC,Big Ten,8-3
+2026,13,16,19,12,Arizona,Big 12,8-3
+2026,13,17,22,201,Oklahoma,SEC,7-4
+2026,13,18,20,248,Houston,Big 12,8-3
+2026,13,19,23,97,Louisville,ACC,8-3
+2026,13,20,24,57,Florida,SEC,7-4
+2026,13,21,14,194,Ohio State,Big Ten,7-4
+2026,13,22,25,145,Ole Miss,SEC,7-4
+2026,13,23,0,142,Missouri,SEC,7-4
+2026,13,24,0,264,Washington,Big Ten,7-4
+2026,13,25,0,158,Nebraska,Big Ten,7-4
+2026,14,1,1,61,Georgia,SEC,11-1
+2026,14,2,2,254,Utah,Big 12,12-0
+2026,14,3,3,251,Texas,SEC,10-2
+2026,14,4,4,87,Notre Dame,FBS Independents,11-1
+2026,14,5,5,2633,Tennessee,SEC,10-2
+2026,14,6,7,2390,Miami,ACC,11-1
+2026,14,7,8,154,Wake Forest,ACC,11-1
+2026,14,8,10,252,BYU,Big 12,10-2
+2026,14,9,11,2641,Texas Tech,Big 12,11-1
+2026,14,10,13,2294,Iowa,Big Ten,10-2
+2026,14,11,14,84,Indiana,Big Ten,10-2
+2026,14,12,15,30,USC,Big Ten,9-3
+2026,14,13,6,333,Alabama,SEC,9-3
+2026,14,14,9,26,UCLA,Big Ten,10-2
+2026,14,15,17,201,Oklahoma,SEC,8-4
+2026,14,16,16,12,Arizona,Big 12,9-3
+2026,14,17,12,2483,Oregon,Big Ten,8-4
+2026,14,18,18,248,Houston,Big 12,9-3
+2026,14,19,20,57,Florida,SEC,8-4
+2026,14,20,21,194,Ohio State,Big Ten,8-4
+2026,14,21,22,145,Ole Miss,SEC,8-4
+2026,14,22,24,264,Washington,Big Ten,8-4
+2026,14,23,0,2,Auburn,SEC,8-4
+2026,14,24,0,96,Kentucky,SEC,8-4
+2026,14,25,0,275,Wisconsin,Big Ten,8-4

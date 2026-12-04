@@ -1,0 +1,47 @@
+season,game_id,date,bowl_name,is_cfp,team_a,team_b,score_a,score_b,winner,loser,margin,neutral_site
+2024,401677077,2024-12-15T02:00Z,IS4S Salute to Veterans Bowl,False,Western Michigan,South Alabama,23.0,30.0,South Alabama,Western Michigan,7.0,True
+2024,401677080,2024-12-18T02:00Z,Scooter's Coffee Frisco Bowl,False,West Virginia,Memphis,37.0,42.0,Memphis,West Virginia,5.0,True
+2024,401677081,2024-12-19T02:00Z,Art of Sport LA Bowl,False,UNLV,California,24.0,13.0,UNLV,California,11.0,True
+2024,401677079,2024-12-18T22:30Z,Boca Raton Bowl,False,James Madison,Western Kentucky,27.0,17.0,James Madison,Western Kentucky,10.0,True
+2024,401677082,2024-12-20T00:00Z,R+L Carriers New Orleans Bowl,False,Sam Houston,Georgia Southern,31.0,26.0,Sam Houston,Georgia Southern,5.0,True
+2024,401677179,2024-12-21T01:00Z,College Football Playoff First Round Presented by Allstate,True,Notre Dame,Indiana,27.0,17.0,Notre Dame,Indiana,10.0,False
+2024,401677083,2024-12-20T17:00Z,StaffDNA Cure Bowl,False,Jacksonville State,Ohio,27.0,30.0,Ohio,Jacksonville State,3.0,True
+2024,401677084,2024-12-20T20:30Z,Union Home Mortgage Gasparilla Bowl,False,Florida,Tulane,33.0,8.0,Florida,Tulane,25.0,True
+2024,401677176,2024-12-21T21:00Z,College Football Playoff First Round Presented by Allstate,True,Texas,Clemson,38.0,24.0,Texas,Clemson,14.0,False
+2024,401677178,2024-12-21T17:00Z,College Football Playoff First Round Presented by Allstate,True,Penn State,SMU,38.0,10.0,Penn State,SMU,28.0,False
+2024,401677177,2024-12-22T01:00Z,College Football Playoff First Round Presented by Allstate,True,Ohio State,Tennessee,42.0,17.0,Ohio State,Tennessee,25.0,False
+2024,401677085,2024-12-23T16:00Z,Myrtle Beach Bowl,False,Coastal Carolina,UTSA,15.0,44.0,UTSA,Coastal Carolina,29.0,False
+2024,401677086,2024-12-23T19:30Z,Famous Idaho Potato Bowl,False,Fresno State,Northern Illinois,20.0,28.0,Northern Illinois,Fresno State,8.0,True
+2024,401677087,2024-12-25T01:00Z,Hawaiʻi Bowl,False,San José State,South Florida,39.0,41.0,South Florida,San José State,2.0,True
+2024,401677180,2024-12-26T19:00Z,GameAbove Sports Bowl,False,Toledo,Pittsburgh,48.0,46.0,Toledo,Pittsburgh,2.0,True
+2024,401677088,2024-12-26T22:40Z,Rate Bowl,False,Kansas State,Rutgers,44.0,41.0,Kansas State,Rutgers,3.0,True
+2024,401677089,2024-12-27T02:10Z,68 Ventures Bowl,False,Bowling Green,Arkansas State,31.0,38.0,Arkansas State,Bowling Green,7.0,True
+2024,401729867,2024-12-28T01:00Z,DirecTV Holiday Bowl,False,Washington State,Syracuse,35.0,52.0,Syracuse,Washington State,17.0,True
+2024,401677090,2024-12-27T17:00Z,Lockheed Martin Armed Forces Bowl,False,Navy,Oklahoma,21.0,20.0,Navy,Oklahoma,1.0,True
+2024,401677091,2024-12-27T20:30Z,Birmingham Bowl,False,Vanderbilt,Georgia Tech,35.0,27.0,Vanderbilt,Georgia Tech,8.0,True
+2024,401677092,2024-12-28T00:00Z,AutoZone Liberty Bowl,False,Arkansas,Texas Tech,39.0,26.0,Arkansas,Texas Tech,13.0,True
+2024,401677093,2024-12-28T03:30Z,SRS Distribution Las Vegas Bowl,False,Texas A&M,USC,31.0,35.0,USC,Texas A&M,4.0,True
+2024,401677097,2024-12-28T20:30Z,Pop-Tarts Bowl,False,Miami,Iowa State,41.0,42.0,Iowa State,Miami,1.0,True
+2024,401677099,2024-12-29T00:30Z,Valero Alamo Bowl,False,Colorado,BYU,14.0,36.0,BYU,Colorado,22.0,True
+2024,401677100,2024-12-29T02:15Z,Radiance Technologies Independence Bowl,False,Army,Louisiana Tech,27.0,6.0,Army,Louisiana Tech,21.0,True
+2024,401677094,2024-12-28T16:00Z,Wasabi Fenway Bowl,False,North Carolina,UConn,14.0,27.0,UConn,North Carolina,13.0,True
+2024,401677095,2024-12-28T17:00Z,Bad Boy Mowers Pinstripe Bowl,False,Nebraska,Boston College,20.0,15.0,Nebraska,Boston College,5.0,True
+2024,401677096,2024-12-28T19:15Z,Isleta New Mexico Bowl,False,TCU,Louisiana,34.0,3.0,TCU,Louisiana,31.0,True
+2024,401677188,2024-12-28T21:30Z,Snoop Dogg Arizona Bowl,False,Colorado State,Miami (OH),17.0,43.0,Miami (OH),Colorado State,26.0,True
+2024,401677098,2024-12-28T22:45Z,Go Bowling Military Bowl,False,NC State,East Carolina,21.0,26.0,East Carolina,NC State,5.0,True
+2024,401677101,2024-12-30T19:30Z,TransPerfect Music City Bowl,False,Missouri,Iowa,27.0,24.0,Missouri,Iowa,3.0,True
+2024,401677181,2025-01-01T00:30Z,College Football Playoff Quarterfinal at the Vrbo Fiesta Bowl,True,Boise State,Penn State,14.0,31.0,Penn State,Boise State,17.0,True
+2024,401677102,2024-12-31T17:00Z,ReliaQuest Bowl,False,Michigan,Alabama,19.0,13.0,Michigan,Alabama,6.0,True
+2024,401677103,2024-12-31T20:00Z,Cheez-It Citrus Bowl,False,Illinois,South Carolina,21.0,17.0,Illinois,South Carolina,4.0,True
+2024,401677190,2024-12-31T19:00Z,Tony the Tiger Sun Bowl,False,Washington,Louisville,34.0,35.0,Louisville,Washington,1.0,True
+2024,401677104,2024-12-31T20:30Z,Kinder's Texas Bowl,False,LSU,Baylor,44.0,31.0,LSU,Baylor,13.0,True
+2024,401677183,2025-01-01T22:00Z,College Football Playoff Quarterfinal at the Rose Bowl Presented by Prudential,True,Oregon,Ohio State,21.0,41.0,Ohio State,Oregon,20.0,True
+2024,401677182,2025-01-01T18:00Z,College Football Playoff Quarterfinal at the Chick-fil-A Peach Bowl,True,Arizona State,Texas,31.0,39.0,Texas,Arizona State,8.0,True
+2024,401677184,2025-01-02T21:00Z,College Football Playoff Quarterfinal at the Allstate Sugar Bowl - Rescheduled from Jan 1,True,Georgia,Notre Dame,10.0,23.0,Notre Dame,Georgia,13.0,True
+2024,401677105,2025-01-03T01:00Z,TaxSlayer Gator Bowl,False,Ole Miss,Duke,52.0,20.0,Ole Miss,Duke,32.0,True
+2024,401677106,2025-01-03T21:00Z,SERVPRO First Responder Bowl,False,Texas State,North Texas,30.0,28.0,Texas State,North Texas,2.0,True
+2024,401677107,2025-01-04T00:30Z,Duke's Mayo Bowl,False,Virginia Tech,Minnesota,10.0,24.0,Minnesota,Virginia Tech,14.0,True
+2024,401677108,2025-01-04T16:00Z,Bahamas Bowl Presented by Atlantis Resorts,False,Liberty,Buffalo,7.0,26.0,Buffalo,Liberty,19.0,True
+2024,401677189,2025-01-10T00:30Z,College Football Playoff Semifinal at the Capital One Orange Bowl,True,Penn State,Notre Dame,24.0,27.0,Notre Dame,Penn State,3.0,True
+2024,401677191,2025-01-11T00:30Z,College Football Playoff Semifinal at the Goodyear Cotton Bowl Classic,True,Texas,Ohio State,14.0,28.0,Ohio State,Texas,14.0,True
+2024,401677192,2025-01-21T00:30Z,College Football Playoff National Championship Presented by AT&T,True,Notre Dame,Ohio State,23.0,34.0,Ohio State,Notre Dame,11.0,True

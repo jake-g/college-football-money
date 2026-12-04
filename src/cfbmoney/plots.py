@@ -78,14 +78,41 @@ _EXTREME_SLOTS = 4
 #: Margin around a 0-100% axis so dots at either end are drawn whole.
 _PCT_AXIS_PAD = 0.03
 
-#: Axis margin on a scatter whose labelled programs bunch in one corner.
+#: Axis margins on a scatter whose labelled programs bunch in one corner.
 _CROWDED_MARGIN = 0.1
+_CROWDED_Y_MARGIN = 0.16
 
 #: Fewest conference games before a season's win rate is drawn.
 _MIN_TRAJECTORY_GAMES = 20
 
 #: Points on the grid the completed-season band is interpolated onto.
 _BAND_POINTS = 80
+
+#: Figure size for two-panel postseason comparisons.
+_POSTSEASON_FIGSIZE = (13.5, 5.8)
+
+#: Palette for CFP ranking tiers and coaching carousel statuses.
+_CFP_TOP12_COLOR = '#0b4f6c'
+_CFP_RANKED_COLOR = '#e69f00'
+_CFP_UNRANKED_COLOR = '#c62828'
+_RETAINED_COLOR = '#5c768d'
+
+#: Minimum public coaches required to draw the coaching carousel scatter.
+_MIN_COACH_SCATTER_N = 5
+
+#: Maximum primary labels drawn on the coaching carousel and CFP wall scatters.
+_CAROUSEL_MAX_LABELS = 18
+_CFP_WALL_MAX_LABELS = 14
+
+#: Log-axis ticks ($ millions) for the CFP wall and coaching carousel charts.
+_CFP_WALL_XTICKS = (10, 20, 40, 60, 100)
+_COACH_PAY_XTICKS = (0.5, 1, 2, 4, 8, 13)
+
+#: Selection cutoffs for highlighting teams on the postseason and carousel charts.
+_WALL_UNRANKED_MIN_WINS = 10
+_WALL_RANKED_LOW_WINS = 8
+_LOW_PAY_CUTOFF = 6e6
+_COIN_FLIP_BAND = 0.05
 
 _AXIS_LABELS = {
   'football_revenue': 'Football revenue',
@@ -2051,10 +2078,15 @@ def attendance_chart(
   )
   # The headline programs bunch in the top-right corner; a wider margin
   # gives their labels somewhere to go.
-  axes.margins(_CROWDED_MARGIN)
+  axes.margins(x=_CROWDED_MARGIN, y=_CROWDED_Y_MARGIN)
   scaled = data.assign(attendance_k=data['attendance'] / 1e3)
   _annotate_points(
-    axes, scaled, 'football_expenses', 'attendance_k', scale_x=1e6
+    axes,
+    scaled,
+    'football_expenses',
+    'attendance_k',
+    scale_x=1e6,
+    max_labels=14,
   )
   axes.set_xlabel('Football spending ($ millions, log scale)')
   axes.set_ylabel('Average home attendance (thousands, log scale)')
@@ -2069,3 +2101,334 @@ def attendance_chart(
   axes.legend(fontsize=8, ncol=2, loc='lower right', framealpha=0.9)
   figure.tight_layout()
   return _save(figure, filename or f'attendance_vs_spending_{season}.png')
+
+
+def postseason_money_edge_chart(
+  context_rates: pd.DataFrame | None,
+  cfp_wall: pd.DataFrame | None,
+  season: int,
+  filename: str | None = None,
+) -> str | None:
+  """Plots postseason money win rates beside the CFP committee budget wall.
+
+  Left panel compares the richer team's win rate from September mismatches
+  down to December non-playoff bowls over completed seasons.  Right panel
+  plots every ``season`` team with 8+ wins by log football budget and win
+  count, coloured by CFP Top 12, CFP #13-25 and unranked status.
+
+  Args:
+    context_rates (pd.DataFrame | None): Game-context win rates from
+      :func:`cfbmoney.postseason.postseason_money_edge`.
+    cfp_wall (pd.DataFrame | None): Current-season 8+ win frame from
+      :func:`cfbmoney.postseason.cfp_budget_wall`.
+    season (int): Season year for panel labels.
+    filename (str | None): Output filename override.
+
+  Returns:
+    str | None: The path written, or ``None`` without data for either panel.
+  """
+  has_left = context_rates is not None and not context_rates.empty
+  has_right = cfp_wall is not None and not cfp_wall.empty
+  if not has_left and not has_right:
+    return None
+
+  cols = 2 if (has_left and has_right) else 1
+  figsize = _POSTSEASON_FIGSIZE if cols == 2 else (8.5, 5.5)
+  figure, axes_arr = plt.subplots(1, cols, figsize=figsize)
+  axes_list = list(axes_arr) if cols == 2 else [axes_arr]
+  idx = 0
+
+  if has_left:
+    ax = axes_list[idx]
+    idx += 1
+    ordered = (
+      context_rates.dropna(subset=['rate']).iloc[::-1].reset_index(drop=True)
+    )
+    y_pos = np.arange(len(ordered))
+    colors = [
+      _IN_PROGRESS
+      if 'bowl' in str(ctx).lower()
+      else (_CFP_TOP12_COLOR if 'cfp' in str(ctx).lower() else _RETAINED_COLOR)
+      for ctx in ordered['context']
+    ]
+    bars = ax.barh(y_pos, ordered['rate'] * 100, color=colors, height=0.58)
+    ax.axvline(50, color='#666666', linestyle='--', linewidth=1.1, zorder=1)
+    for bar, row in zip(bars, ordered.itertuples(), strict=True):
+      pct = row.rate * 100
+      ax.text(
+        pct + 1.2,
+        bar.get_y() + bar.get_height() / 2,
+        f'{pct:.1f}% (n={int(row.games)})',
+        va='center',
+        fontsize=8.5,
+        fontweight='bold' if 'bowl' in str(row.context).lower() else 'normal',
+      )
+    ax.set_yticks(y_pos)
+    ax.set_yticklabels(ordered['context'], fontsize=9)
+    ax.set_xlim(35, 92)
+    ax.xaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(decimals=0))
+    ax.set_xlabel('Games won by the bigger budget (completed seasons)')
+    ax.set_title('Where money wins: September to December')
+    ax.grid(axis='x', alpha=0.2, zorder=0)
+
+  if has_right:
+    ax = axes_list[idx]
+    data = cfp_wall.dropna(subset=['football_expenses', 'wins']).copy()
+    data = data[data['football_expenses'] > 0]
+    if not data.empty:
+      groups = [
+        (
+          data['in_top12'].astype(bool),
+          'CFP Top 12',
+          _CFP_TOP12_COLOR,
+          'o',
+          85,
+        ),
+        (
+          data['in_top25'].astype(bool) & (~data['in_top12'].astype(bool)),
+          'CFP #13-25',
+          _CFP_RANKED_COLOR,
+          's',
+          72,
+        ),
+        (
+          ~data['in_top25'].astype(bool),
+          'Unranked',
+          _CFP_UNRANKED_COLOR,
+          '^',
+          78,
+        ),
+      ]
+      for mask, label, color, marker, size in groups:
+        sub = data[mask]
+        if sub.empty:
+          continue
+        ax.scatter(
+          sub['football_expenses'] / 1e6,
+          sub['wins'],
+          s=size,
+          color=color,
+          marker=marker,
+          alpha=0.88,
+          edgecolors='white',
+          linewidths=0.8,
+          label=f'{label} ({len(sub)})',
+          zorder=3,
+        )
+      ax.set_xscale('log')
+      ax.xaxis.set_major_formatter(
+        matplotlib.ticker.StrMethodFormatter('${x:,.0f}M')
+      )
+      ax.set_xticks(list(_CFP_WALL_XTICKS))
+      ax.set_yticks(sorted(data['wins'].astype(int).unique()))
+      ax.margins(x=0.14, y=0.16)
+
+      # Highlight the sharpest contrast: top CFP seeds, cheapest ranked
+      # teams, richest 8-win ranked teams, and unranked 10+ win teams.
+      unranked_10 = data[
+        (~data['in_top25']) & (data['wins'] >= _WALL_UNRANKED_MIN_WINS)
+      ]['school']
+      top_seeds = data[data['in_top12']].nsmallest(4, 'cfp_rank')['school']
+      cheapest_12 = data[data['in_top12']].nsmallest(2, 'football_expenses')[
+        'school'
+      ]
+      richest_8 = data[
+        data['in_top25'] & (data['wins'] == _WALL_RANKED_LOW_WINS)
+      ].nlargest(2, 'football_expenses')['school']
+      pick = list(
+        dict.fromkeys(
+          list(top_seeds)
+          + list(cheapest_12)
+          + list(unranked_10)
+          + list(richest_8)
+        )
+      )
+      _annotate_points(
+        ax,
+        data,
+        'football_expenses',
+        'wins',
+        scale_x=1e6,
+        annotate=pick,
+        max_labels=_CFP_WALL_MAX_LABELS,
+        fontsize=8,
+      )
+      ax.set_xlabel('Football spending ($ millions, log scale)')
+      ax.set_ylabel('Regular-season wins (8+ win teams)')
+      ax.set_title(f'The {season} CFP committee budget wall')
+      ax.grid(alpha=0.2, which='both', zorder=0)
+      ax.legend(fontsize=8, loc='lower left', framealpha=0.92)
+
+  bowl_tag = 'bowls'
+  if has_left:
+    bowl_rows = context_rates[
+      context_rates['context'].astype(str).str.lower().str.contains('bowl')
+    ]
+    if not bowl_rows.empty:
+      bowl_rate = float(bowl_rows['rate'].iloc[0])
+      bowl_tag = (
+        'coin-flip bowls'
+        if abs(bowl_rate - 0.5) < _COIN_FLIP_BAND
+        else f'{bowl_rate:.0%} richer-team win rate in bowls'
+      )
+  suptitle = (
+    f'Postseason economics: {bowl_tag} and the {season} CFP budget wall'
+    if has_right
+    else f'Postseason economics: {bowl_tag}'
+  )
+  figure.suptitle(suptitle, fontsize=12.5)
+  figure.tight_layout()
+  return _save(figure, filename or 'postseason_money_edge.png')
+
+
+def coaching_carousel_chart(
+  frame: pd.DataFrame,
+  changes: pd.DataFrame | None,
+  season: int,
+  filename: str | None = None,
+) -> str | None:
+  """Plots head coach pay against point margin, highlighting carousel moves.
+
+  Args:
+    frame (pd.DataFrame): Merged analysis table with ``head_coach_pay``
+      and ``point_margin_per_game``.
+    changes (pd.DataFrame | None): Curated coaching changes table with
+      ``school`` (or ``espn_school``) and ``departure_type``.
+    season (int): Season year for title and filename.
+    filename (str | None): Output filename override.
+
+  Returns:
+    str | None: The path written, or ``None`` without enough coach pay rows.
+  """
+  required = {'school', 'head_coach_pay', 'point_margin_per_game'}
+  if frame is None or not required <= set(frame.columns):
+    return None
+  data = frame.dropna(subset=list(required)).copy()
+  data = data[data['head_coach_pay'] > 0]
+  if len(data) < _MIN_COACH_SCATTER_N:
+    return None
+
+  dismissed: set[str] = set()
+  poached: set[str] = set()
+  if changes is not None and not changes.empty:
+    key = 'espn_school' if 'espn_school' in changes.columns else 'school'
+    dismissed = set(
+      changes[changes['departure_type'].isin({'fired', 'resigned'})][key]
+    )
+    poached = set(changes[changes['departure_type'] == 'poached'][key])
+
+  figure, axes = plt.subplots(figsize=DEFAULT_FIGSIZE)
+  is_dismissed = data['school'].isin(dismissed)
+  is_poached = data['school'].isin(poached)
+  is_retained = (~is_dismissed) & (~is_poached)
+
+  axes.scatter(
+    data.loc[is_retained, 'head_coach_pay'] / 1e6,
+    data.loc[is_retained, 'point_margin_per_game'],
+    s=58,
+    color=_RETAINED_COLOR,
+    alpha=0.65,
+    edgecolors='white',
+    linewidths=0.7,
+    label=f'Retained ({int(is_retained.sum())})',
+    zorder=2,
+  )
+  if is_poached.any():
+    axes.scatter(
+      data.loc[is_poached, 'head_coach_pay'] / 1e6,
+      data.loc[is_poached, 'point_margin_per_game'],
+      s=95,
+      marker='D',
+      color=_GOOD_QUADRANT,
+      edgecolors='white',
+      linewidths=0.9,
+      label=f'Poached to Power 4 ({int(is_poached.sum())})',
+      zorder=4,
+    )
+  if is_dismissed.any():
+    axes.scatter(
+      data.loc[is_dismissed, 'head_coach_pay'] / 1e6,
+      data.loc[is_dismissed, 'point_margin_per_game'],
+      s=115,
+      marker='X',
+      color=_IN_PROGRESS,
+      edgecolors='white',
+      linewidths=0.9,
+      label=f'Fired or resigned ({int(is_dismissed.sum())})',
+      zorder=5,
+    )
+
+  axes.set_xscale('log')
+  log_x = np.log10(data['head_coach_pay'].to_numpy(dtype=float) / 1e6)
+  y = data['point_margin_per_game'].to_numpy(dtype=float)
+  slope, intercept = np.polyfit(log_x, y, 1)
+  r_val = float(np.corrcoef(log_x, y)[0, 1])
+  grid = np.linspace(log_x.min(), log_x.max(), 100)
+  axes.plot(
+    10**grid,
+    slope * grid + intercept,
+    color='black',
+    linewidth=1.6,
+    label=f'trend (r = {r_val:+.2f}, n = {len(data)})',
+    zorder=3,
+  )
+  axes.axhline(0, color='#999999', linestyle=':', linewidth=1.0, zorder=1)
+  axes.margins(x=0.12, y=0.12)
+
+  # Prioritize labeling fired P4 coaches, poached coaches, top-paid coaches,
+  # and the biggest low-pay overperformers.
+  fired_rich = data[is_dismissed].nlargest(6, 'head_coach_pay')['school']
+  top_paid = data.nlargest(7, 'head_coach_pay')['school']
+  low_pay_best = data[data['head_coach_pay'] <= _LOW_PAY_CUTOFF].nlargest(
+    5, 'point_margin_per_game'
+  )['school']
+  pick = list(
+    dict.fromkeys(
+      list(fired_rich)
+      + list(data.loc[is_poached, 'school'])
+      + list(top_paid)
+      + list(low_pay_best)
+    )
+  )
+  _annotate_points(
+    axes,
+    data,
+    'head_coach_pay',
+    'point_margin_per_game',
+    scale_x=1e6,
+    annotate=pick,
+    max_labels=_CAROUSEL_MAX_LABELS,
+    fontsize=8,
+  )
+  axes.xaxis.set_major_formatter(
+    matplotlib.ticker.StrMethodFormatter('${x:g}M')
+  )
+  axes.set_xticks(list(_COACH_PAY_XTICKS))
+  axes.set_xlabel(
+    'Head coach total pay ($ millions, log scale, public schools)'
+  )
+  axes.set_ylabel('Point margin per game')
+  if is_dismissed.any():
+    pred = slope * log_x + intercept
+    mask = is_dismissed.to_numpy()
+    below = int((y[mask] < pred[mask]).sum())
+    total_dis = int(mask.sum())
+    if below == total_dis:
+      title = (
+        f'Coach pay and the {season} carousel: '
+        f'all {total_dis} fired coaches sit below the line'
+      )
+    elif below > total_dis / 2:
+      title = (
+        f'Coach pay and the {season} carousel: '
+        f'{below} of {total_dis} fired coaches sit below the line'
+      )
+    else:
+      title = f'Coach pay and the {season} coaching carousel'
+  else:
+    title = f'Head coach pay vs point margin - {season} season'
+  axes.set_title(title)
+  axes.grid(alpha=0.2, which='both', zorder=0)
+  axes.legend(fontsize=8.5, loc='upper left', framealpha=0.92)
+  figure.tight_layout()
+  return _save(figure, filename or f'coaching_carousel_{season}.png')

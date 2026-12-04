@@ -390,3 +390,47 @@ def test_scorecard_replays_multiple_weeks():
   assert {'money_r', 'projected_r', 'conf_rate', 'upset_rate'} <= set(
     card['claim']
   )
+
+
+def test_countable_bowl_wins_caps_fcs_victories():
+  """At most one FCS win counts toward NCAA bowl eligibility."""
+  rows = (
+    [
+      {
+        'school': 'Team Six',
+        'conference': 'MAC',
+        'opponent': 'Other FBS',
+        'week': wk,
+        'completed': True,
+        'points_for': 24.0,
+        'points_against': 14.0,
+      }
+      for wk in range(1, 5)
+    ]
+    + [
+      {
+        'school': 'Team Six',
+        'conference': 'MAC',
+        'opponent': f'FCS {wk}',
+        'week': wk,
+        'completed': True,
+        'points_for': 40.0,
+        'points_against': 3.0,
+      }
+      for wk in (5, 6)
+    ]
+    + [
+      {
+        'school': 'Other FBS',
+        'conference': 'MAC',
+        'opponent': 'Team Six',
+        'week': 1,
+        'completed': True,
+        'points_for': 14.0,
+        'points_against': 24.0,
+      }
+    ]
+  )
+  played = trends.played_games(pd.DataFrame(rows))
+  counts = trends.countable_bowl_wins(played)
+  assert counts['Team Six'] == 5

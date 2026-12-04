@@ -697,3 +697,206 @@ def test_header_caution_adapts_across_the_season(merged):
   assert 'One regular-season week remains' in final_week
   assert '(2023-25)' in final_week
   assert 'The regular season is complete' in finished
+
+
+def test_postseason_and_carousel_report_sections_quote_inputs():
+  """CFP, bowls-vs-playoffs, rivalry upsets and carousel sections quote data."""
+  post = {
+    'cfp_profile': pd.DataFrame(
+      {
+        'season': [2025, 2026],
+        'top12_n': [12, 12],
+        'top12_top_fifth': [9, 7],
+        'top12_median': [66.5e6, 56.1e6],
+        'cheapest_top12': ['Mid A', 'Mid B'],
+        'cheapest_top12_budget': [39.7e6, 39.4e6],
+        'g6_in_top25': [3, 0],
+      }
+    ),
+    'cfp_top12': pd.DataFrame(
+      {
+        'cfp_rank': [1],
+        'school': ['Power A'],
+        'conference': ['SEC'],
+        'record': ['11-1'],
+        'football_expenses': [71.1e6],
+        'budget_rank': [11.0],
+        'point_margin_per_game': [30.2],
+      }
+    ),
+    'cfp_wall_summary': {
+      'ranked_median': 55.9e6,
+      'unranked_median': 14.8e6,
+      'mw_p': 1e-6,
+      'ols_all_t': 11.8,
+      'ols_all_p': 1e-6,
+      'ols_p4_p': 0.82,
+    },
+    'cfp_unranked_contenders': pd.DataFrame(
+      {
+        'school': ['Small A'],
+        'wins': [11],
+        'losses': [1],
+        'football_expenses': [23.0e6],
+      }
+    ),
+    'cfp_ranked_four_loss': pd.DataFrame(
+      {'cfp_rank': [15, 20], 'football_expenses': [70.0e6, 90.0e6]}
+    ),
+    'championship_matchups': pd.DataFrame(
+      {
+        'conference': ['ACC'],
+        'richer_team': ['Big ACC'],
+        'richer_rank': [6.0],
+        'richer_record': ['11-1'],
+        'richer_spend': [88.0e6],
+        'poorer_team': ['Small ACC'],
+        'poorer_rank': [7.0],
+        'poorer_record': ['11-1'],
+        'poorer_spend': [39.0e6],
+        'budget_ratio': [2.25],
+      }
+    ),
+    'championship_history': {
+      'past_wins': 18.0,
+      'past_games': 27.0,
+      'past_rate': 18 / 27,
+    },
+    'postseason_by_season': pd.DataFrame(
+      {
+        'season': [2025],
+        'bowl_games': [33],
+        'bowl_richer_wins': [17],
+        'bowl_richer_rate': [17 / 33],
+        'cfp_games': [11],
+        'cfp_richer_wins': [6],
+        'cfp_richer_rate': [6 / 11],
+      }
+    ),
+    'postseason_summary': {
+      'bowl_games': 103.0,
+      'bowl_wins': 54.0,
+      'bowl_rate': 54 / 103,
+      'bowl_p': 0.69,
+      'bowl_vs_conf_p': 0.096,
+      'cfp_games': 25.0,
+      'cfp_wins': 16.0,
+      'cfp_rate': 16 / 25,
+      'cfp_p': 0.23,
+      'cfp_mismatch_games': 3.0,
+      'cfp_mismatch_wins': 3.0,
+    },
+    'carousel_table': pd.DataFrame(
+      [
+        {
+          'school': 'Big U',
+          'outgoing_coach': 'Old Coach',
+          'departure_type': 'fired',
+          'is_power': True,
+          'buyout_usd': 51.0e6,
+          'wins': 5,
+          'losses': 7,
+          'forecast_gap': -11.4,
+          'incoming_coach': 'New Coach',
+          'previous_role': 'DC',
+        },
+        {
+          'school': 'Small U',
+          'outgoing_coach': 'Rising Coach',
+          'departure_type': 'poached',
+          'is_power': False,
+          'buyout_usd': np.nan,
+          'wins': 10,
+          'losses': 2,
+          'forecast_gap': 12.0,
+          'incoming_coach': '',
+          'previous_role': 'Hired by Big U',
+        },
+      ]
+    ),
+    'carousel_summary': {
+      'dismissed_n': 14.0,
+      'p4_dismissed_n': 7.0,
+      'g6_dismissed_n': 7.0,
+      'poached_n': 3.0,
+      'p4_buyout_total': 123.8e6,
+      'below_budget_n': 13.0,
+      'below_budget_total': 14.0,
+      'forecast_dismissed_med': -8.0,
+      'forecast_retained_med': 0.1,
+      'forecast_p': 0.0008,
+      'residual_dismissed_med': -6.4,
+      'residual_retained_med': 0.2,
+      'residual_p': 0.0009,
+    },
+  }
+  cfp_text = '\n'.join(report._cfp_section(post, 2026, 13))
+  assert 'cheapest Top 12 of 2025-26' in cfp_text
+  assert '2025-25' not in cfp_text
+  assert '$55.9M' in cfp_text
+  assert 'Big ACC' in cfp_text
+
+  bowl_text = '\n'.join(report._postseason_edge_lines(post, 2026))
+  assert 'coin flip for money' in bowl_text
+  assert '52.4%' in bowl_text
+  assert '64.0%' in bowl_text
+
+  carousel_text = '\n'.join(report._carousel_lines(post, 2026))
+  assert '$123.8M' in carousel_text
+  assert 'Old Coach' in carousel_text
+  assert 'New Coach' in carousel_text
+  assert 'Rising Coach' in carousel_text
+
+  elig = pd.DataFrame(
+    {
+      'tier': [1, 5],
+      'completed': [0.5, 0.8],
+      'completed_final': [0.5, 0.8],
+      'current': [0.4, 0.8],
+      'eligible_now': [10, 22],
+      'short_now': [0, 0],
+      'teams_now': [27, 27],
+      'p': [0.5, 1.0],
+    }
+  )
+  elig_text = '\n'.join(report._eligibility_lines(elig, 2026, 13, games=12.0))
+  assert 'one win short' not in elig_text
+  assert '| Tier | Completed seasons | 2026 now |' in elig_text
+
+
+def test_rivalry_upsets_and_capped_lists():
+  assert report._join_capped(['A', 'B', 'C', 'D'], 3) == 'A, B, C and 1 more'
+  assert report._join_capped(['A', 'B', 'C'], 3) == 'A, B and C'
+
+  upsets_richer = pd.DataFrame(
+    [
+      {
+        'winner': 'Rich A',
+        'winner_rank': 15.0,
+        'winner_spend': 70e6,
+        'loser': 'Mid B',
+        'loser_rank': 9.0,
+        'loser_spend': 50e6,
+        'score': '35-10',
+      },
+      {
+        'winner': 'Mid C',
+        'winner_rank': np.nan,
+        'winner_spend': 15e6,
+        'loser': 'Big D',
+        'loser_rank': 6.0,
+        'loser_spend': 60e6,
+        'score': '24-21',
+      },
+    ]
+  )
+  body = '\n'.join(report._rivalry_upsets_lines(upsets_richer, 13))
+  assert '1 of 2 ranked upsets crossed the 2x budget mismatch bar' in body
+  since = '\n'.join(
+    report._since_lines(
+      {'week': 13, 'since_week': 12},
+      2026,
+      postseason={'rivalry_upsets': upsets_richer},
+    )
+  )
+  assert '(1 a 2x budget mismatch)' in since

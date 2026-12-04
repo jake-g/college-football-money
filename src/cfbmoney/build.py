@@ -74,6 +74,11 @@ def _competitor_score(competitor: dict[str, Any]) -> float | None:
         return None
   if isinstance(score, int | float):
     return float(score)
+  if isinstance(score, str) and score.strip():
+    try:
+      return float(score)
+    except ValueError:
+      return None
   return None
 
 
@@ -406,6 +411,145 @@ def tag_conference_games(games: pd.DataFrame) -> pd.DataFrame:
     default='nonconf_fcs',
   )
   return out
+
+
+#: Substrings in ESPN game notes identifying College Football Playoff games.
+CFP_NOTE_KEYWORDS = ('Playoff', 'CFP', 'National Championship')
+
+
+def _cfp_team_id(entry: dict[str, Any]) -> str:
+  """Extracts an ESPN team id from a site or core ranking entry."""
+  team = entry.get('team') or {}
+  if team.get('id') is not None:
+    return str(team['id'])
+  ref = str(team.get('$ref', ''))
+  if '/teams/' in ref:
+    return ref.split('/teams/')[1].split('?')[0]
+  return ''
+
+
+def build_cfp_rankings_frame(
+  client: espn_module.EspnClient,
+  teams_frame: pd.DataFrame,
+  week: int | None = None,
+) -> pd.DataFrame:
+  """Fetches CFP Selection Committee rankings for one week into a DataFrame.
+
+  Args:
+    client: A configured ESPN client.
+    teams_frame: Output of :func:`build_teams_frame`.
+    week: Regular-season week number, or ``None`` for the latest poll.
+
+  Returns:
+    DataFrame with ``season``, ``week``, ``cfp_rank``, ``previous_rank``,
+    ``team_id``, ``school``, ``conference`` and ``record``; empty when no
+    CFP rankings exist for that week.
+  """
+  payload = client.get_cfp_rankings(week)
+  ranks = payload.get('ranks') or []
+  if not ranks:
+    return pd.DataFrame()
+  poll_week = week
+  if poll_week is None:
+    poll_week = (payload.get('occurrence') or {}).get('number')
+  id_map = (
+    teams_frame.assign(team_id=teams_frame['team_id'].astype(str))
+    .drop_duplicates('team_id')
+    .set_index('team_id')
+  )
+  rows: list[dict[str, Any]] = []
+  for item in ranks:
+    tid = _cfp_team_id(item)
+    school = (
+      str(id_map.at[tid, 'school'])
+      if tid in id_map.index
+      else str((item.get('team') or {}).get('location', ''))
+    )
+    conference = (
+      str(id_map.at[tid, 'conference']) if tid in id_map.index else ''
+    )
+    record = item.get('recordSummary') or (item.get('record') or {}).get(
+      'summary', ''
+    )
+    rows.append(
+      {
+        'season': client.season,
+        'week': int(poll_week) if poll_week is not None else np.nan,
+        'cfp_rank': int(item.get('current', 0)),
+        'previous_rank': int(item.get('previous', 0) or 0),
+        'team_id': tid,
+        'school': school,
+        'conference': conference,
+        'record': record,
+      }
+    )
+  return pd.DataFrame(rows).sort_values('cfp_rank').reset_index(drop=True)
+
+
+def build_postseason_frame(
+  client: espn_module.EspnClient,
+  teams_frame: pd.DataFrame,
+) -> pd.DataFrame:
+  """Fetches completed FBS-vs-FBS bowl and CFP games for a season.
+
+  Args:
+    client: A configured ESPN client.
+    teams_frame: Output of :func:`build_teams_frame`.
+
+  Returns:
+    One row per completed FBS-vs-FBS postseason game with ``season``,
+    ``game_id``, ``date``, ``bowl_name``, ``is_cfp``, ``team_a``,
+    ``team_b``, ``score_a``, ``score_b``, ``winner``, ``loser``,
+    ``margin`` and ``neutral_site``.
+  """
+  try:
+    payload = client.get_postseason_scoreboard()
+  except espn_module.EspnError as exc:
+    logger.warning('No postseason scoreboard for %d: %s', client.season, exc)
+    return pd.DataFrame()
+  fbs_schools = set(teams_frame['school'].dropna())
+  rows: list[dict[str, Any]] = []
+  for event in payload.get('events', []):
+    competitions = event.get('competitions') or []
+    if not competitions:
+      continue
+    comp = competitions[0]
+    status = comp.get('status', {}).get('type', {}).get('name', '')
+    if status != 'STATUS_FINAL':
+      continue
+    competitors = comp.get('competitors') or []
+    if len(competitors) < 2:
+      continue
+    c0, c1 = competitors[0], competitors[1]
+    t0 = (c0.get('team') or {}).get('location')
+    t1 = (c1.get('team') or {}).get('location')
+    if t0 not in fbs_schools or t1 not in fbs_schools:
+      continue
+    s0 = _competitor_score(c0)
+    s1 = _competitor_score(c1)
+    if s0 is None or s1 is None or s0 == s1:
+      continue
+    note = ((comp.get('notes') or [{}])[0]).get('headline', '')
+    is_cfp = any(keyword in note for keyword in CFP_NOTE_KEYWORDS)
+    winner, loser = (t0, t1) if s0 > s1 else (t1, t0)
+    rows.append(
+      {
+        'season': client.season,
+        'game_id': comp.get('id') or event.get('id'),
+        'date': event.get('date'),
+        'bowl_name': note or event.get('name', ''),
+        'is_cfp': is_cfp,
+        'team_a': t0,
+        'team_b': t1,
+        'score_a': s0,
+        'score_b': s1,
+        'winner': winner,
+        'loser': loser,
+        'margin': abs(s0 - s1),
+        'neutral_site': bool(comp.get('neutralSite')),
+      }
+    )
+  return pd.DataFrame(rows)
 
 
 def write_frames(frames: dict[str, pd.DataFrame], season: int) -> None:

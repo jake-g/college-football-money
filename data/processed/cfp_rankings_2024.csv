@@ -1,0 +1,51 @@
+season,week,cfp_rank,previous_rank,team_id,school,conference,record
+2024,14,1,1,2483,Oregon,Big Ten,11-0
+2024,14,2,2,194,Ohio State,Big Ten,10-1
+2024,14,3,3,251,Texas,SEC,10-1
+2024,14,4,4,213,Penn State,Big Ten,10-1
+2024,14,5,6,87,Notre Dame,FBS Independents,10-1
+2024,14,6,8,2390,Miami,ACC,10-1
+2024,14,7,10,61,Georgia,SEC,9-2
+2024,14,8,11,2633,Tennessee,SEC,9-2
+2024,14,9,13,2567,SMU,ACC,10-1
+2024,14,10,5,84,Indiana,Big Ten,10-1
+2024,14,11,12,68,Boise State,Mountain West,10-1
+2024,14,12,17,228,Clemson,ACC,9-2
+2024,14,13,7,333,Alabama,SEC,8-3
+2024,14,14,9,145,Ole Miss,SEC,8-3
+2024,14,15,18,2579,South Carolina,SEC,8-3
+2024,14,16,21,9,Arizona State,Big 12,9-2
+2024,14,17,20,2655,Tulane,American,9-2
+2024,14,18,22,66,Iowa State,Big 12,9-2
+2024,14,19,14,252,BYU,Big 12,9-2
+2024,14,20,15,245,Texas A&M,SEC,8-3
+2024,14,21,23,142,Missouri,SEC,8-3
+2024,14,22,24,2439,UNLV,Mountain West,9-2
+2024,14,23,25,356,Illinois,Big Ten,8-3
+2024,14,24,0,2306,Kansas State,Big 12,8-3
+2024,14,25,16,38,Colorado,Big 12,8-3
+2024,15,1,1,2483,Oregon,Big Ten,12-0
+2024,15,2,3,251,Texas,SEC,11-1
+2024,15,3,4,213,Penn State,Big Ten,11-1
+2024,15,4,5,87,Notre Dame,FBS Independents,11-1
+2024,15,5,7,61,Georgia,SEC,10-2
+2024,15,6,2,194,Ohio State,Big Ten,10-2
+2024,15,7,8,2633,Tennessee,SEC,10-2
+2024,15,8,9,2567,SMU,ACC,11-1
+2024,15,9,10,84,Indiana,Big Ten,11-1
+2024,15,10,11,68,Boise State,Mountain West,11-1
+2024,15,11,13,333,Alabama,SEC,9-3
+2024,15,12,6,2390,Miami,ACC,10-2
+2024,15,13,14,145,Ole Miss,SEC,9-3
+2024,15,14,15,2579,South Carolina,SEC,9-3
+2024,15,15,16,9,Arizona State,Big 12,10-2
+2024,15,16,18,66,Iowa State,Big 12,10-2
+2024,15,17,12,228,Clemson,ACC,9-3
+2024,15,18,19,252,BYU,Big 12,10-2
+2024,15,19,21,142,Missouri,SEC,9-3
+2024,15,20,22,2439,UNLV,Mountain West,10-2
+2024,15,21,23,356,Illinois,Big Ten,9-3
+2024,15,22,0,183,Syracuse,ACC,9-3
+2024,15,23,25,38,Colorado,Big 12,9-3
+2024,15,24,0,349,Army,American,10-1
+2024,15,25,0,235,Memphis,American,10-2

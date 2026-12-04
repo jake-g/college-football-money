@@ -60,6 +60,9 @@ TIERS = 5
 #: Wins that make a team bowl eligible.
 BOWL_WINS = 6
 
+#: Maximum wins over FCS opponents that count toward NCAA bowl eligibility.
+MAX_COUNTABLE_FCS_WINS = 1
+
 #: Fewest games on either side before a rate is tested.
 MIN_TEST_GAMES = 20
 
@@ -1037,6 +1040,30 @@ def late_edge_test(edge: pd.DataFrame) -> dict[str, float]:
   }
 
 
+def countable_bowl_wins(played: pd.DataFrame) -> pd.Series:
+  """Counts NCAA bowl-countable wins per school (at most one FCS win).
+
+  Args:
+    played (pd.DataFrame): Completed team-game rows from :func:`played_games`.
+
+  Returns:
+    pd.Series: Countable wins indexed by school.
+  """
+  if played.empty:
+    return pd.Series(dtype=int)
+  won = played['margin'] > 0
+  total = won.groupby(played['school']).sum()
+  if 'game_type' not in played.columns:
+    return total.astype(int)
+  fcs = (
+    (won & (played['game_type'] == 'nonconf_fcs'))
+    .groupby(played['school'])
+    .sum()
+  )
+  excess = (fcs - MAX_COUNTABLE_FCS_WINS).clip(lower=0)
+  return (total - excess).astype(int)
+
+
 def _eligibility_records(
   panel: pd.DataFrame,
   games_by_season: Mapping[int, pd.DataFrame],
@@ -1065,7 +1092,11 @@ def _eligibility_records(
     played = played_games(games)
     cut = week_cut(week, year)
     end = max(regular_season_weeks(games), cut)
-    records = _records(played[played['week'] <= cut])
+    to_cut = played[played['week'] <= cut]
+    records = _records(to_cut)
+    records['bowl_wins'] = (
+      countable_bowl_wins(to_cut).reindex(records.index).fillna(0).astype(int)
+    )
     records = records.join(spend.rename('spend'), how='inner')
     if records.empty:
       continue
@@ -1074,10 +1105,10 @@ def _eligibility_records(
     scheduled = games.dropna(subset=['week'])
     later = scheduled[(scheduled['week'] > cut) & (scheduled['week'] <= end)]
     left = later.groupby('school').size().reindex(records.index).fillna(0)
-    final = _records(played[played['week'] <= end])['wins']
-    records['eligible'] = records['wins'] >= wins
-    records['short'] = (records['wins'] == wins - 1) & (left > 0)
-    records['final_eligible'] = final.reindex(records.index) >= wins
+    final = countable_bowl_wins(played[played['week'] <= end])
+    records['eligible'] = records['bowl_wins'] >= wins
+    records['short'] = (records['bowl_wins'] == wins - 1) & (left > 0)
+    records['final_eligible'] = final.reindex(records.index).fillna(0) >= wins
     records['season'] = int(year)
     frames.append(
       records[['season', 'tier', 'eligible', 'short', 'final_eligible']]

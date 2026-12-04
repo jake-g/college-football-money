@@ -1,0 +1,42 @@
+season,game_id,date,bowl_name,is_cfp,team_a,team_b,score_a,score_b,winner,loser,margin,neutral_site
+2023,401551733,2023-12-16T16:00Z,Myrtle Beach Bowl,False,Ohio,Georgia Southern,41.0,21.0,Ohio,Georgia Southern,20.0,True
+2023,401551751,2023-12-16T19:15Z,R+L Carriers New Orleans Bowl,False,Louisiana,Jacksonville State,31.0,34.0,Jacksonville State,Louisiana,3.0,True
+2023,401551732,2023-12-16T22:45Z,Isleta New Mexico Bowl,False,Fresno State,New Mexico State,37.0,10.0,Fresno State,New Mexico State,27.0,True
+2023,401551752,2023-12-17T00:30Z,Starco Brands LA Bowl,False,Boise State,UCLA,22.0,35.0,UCLA,Boise State,13.0,True
+2023,401551753,2023-12-17T02:15Z,Radiance Technologies Independence Bowl,False,Texas Tech,California,34.0,14.0,Texas Tech,California,20.0,True
+2023,401551469,2023-12-18T19:30Z,Famous Toastery Bowl,False,Old Dominion,Western Kentucky,35.0,38.0,Western Kentucky,Old Dominion,3.0,True
+2023,401551735,2023-12-20T02:00Z,Scooter's Coffee Frisco Bowl,False,Marshall,UTSA,17.0,35.0,UTSA,Marshall,18.0,True
+2023,401551737,2023-12-22T01:00Z,RoofClaim.com Boca Raton Bowl,False,Syracuse,South Florida,0.0,45.0,South Florida,Syracuse,45.0,True
+2023,401551754,2023-12-22T23:30Z,Union Home Mortgage Gasparilla Bowl,False,UCF,Georgia Tech,17.0,30.0,Georgia Tech,UCF,13.0,True
+2023,401551739,2023-12-23T17:00Z,76 Birmingham Bowl,False,Duke,Troy,17.0,10.0,Duke,Troy,7.0,True
+2023,401551741,2023-12-23T17:00Z,Camellia Bowl,False,Northern Illinois,Arkansas State,21.0,19.0,Northern Illinois,Arkansas State,2.0,True
+2023,401551742,2023-12-23T20:30Z,Lockheed Martin Armed Forces Bowl,False,Air Force,James Madison,31.0,21.0,Air Force,James Madison,10.0,True
+2023,401551743,2023-12-23T20:30Z,Famous Idaho Potato Bowl,False,Utah State,Georgia State,22.0,45.0,Georgia State,Utah State,23.0,True
+2023,401551755,2023-12-24T00:00Z,68 Ventures Bowl,False,South Alabama,Eastern Michigan,59.0,10.0,South Alabama,Eastern Michigan,49.0,False
+2023,401551744,2023-12-24T00:30Z,SRS Distribution Las Vegas Bowl,False,Northwestern,Utah,14.0,7.0,Northwestern,Utah,7.0,True
+2023,401551746,2023-12-24T03:30Z,EasyPost Hawaiʻi Bowl,False,San José State,Coastal Carolina,14.0,24.0,Coastal Carolina,San José State,10.0,True
+2023,401551756,2023-12-26T19:00Z,Quick Lane Bowl,False,Minnesota,Bowling Green,30.0,24.0,Minnesota,Bowling Green,6.0,True
+2023,401551748,2023-12-26T22:30Z,SERVPRO First Responder Bowl,False,Rice,Texas State,21.0,45.0,Texas State,Rice,24.0,True
+2023,401551757,2023-12-27T02:00Z,Guaranteed Rate Bowl,False,UNLV,Kansas,36.0,49.0,Kansas,UNLV,13.0,True
+2023,401581109,2023-12-28T01:00Z,DirecTV Holiday Bowl,False,USC,Louisville,42.0,28.0,USC,Louisville,14.0,True
+2023,401551749,2023-12-28T02:00Z,TaxAct Texas Bowl,False,Oklahoma State,Texas A&M,31.0,23.0,Oklahoma State,Texas A&M,8.0,True
+2023,401551758,2023-12-27T19:00Z,Military Bowl Presented by GoBowling.com,False,Tulane,Virginia Tech,20.0,41.0,Virginia Tech,Tulane,21.0,True
+2023,401551761,2023-12-27T22:30Z,Duke's Mayo Bowl,False,West Virginia,North Carolina,30.0,10.0,West Virginia,North Carolina,20.0,True
+2023,401551765,2023-12-29T02:15Z,Valero Alamo Bowl,False,Oklahoma,Arizona,24.0,38.0,Arizona,Oklahoma,14.0,True
+2023,401551764,2023-12-28T22:45Z,Pop-Tarts Bowl,False,Kansas State,NC State,28.0,19.0,Kansas State,NC State,9.0,True
+2023,401551750,2023-12-28T16:00Z,Wasabi Fenway Bowl,False,Boston College,SMU,23.0,14.0,Boston College,SMU,9.0,True
+2023,401551762,2023-12-28T19:15Z,Bad Boy Mowers Pinstripe Bowl,False,Miami,Rutgers,24.0,31.0,Rutgers,Miami,7.0,True
+2023,401551768,2023-12-30T01:00Z,Goodyear Cotton Bowl Classic,False,Ohio State,Missouri,3.0,14.0,Missouri,Ohio State,11.0,True
+2023,401551798,2023-12-29T19:00Z,Tony the Tiger Sun Bowl,False,Notre Dame,Oregon State,40.0,8.0,Notre Dame,Oregon State,32.0,True
+2023,401551766,2023-12-29T17:00Z,TaxSlayer Gator Bowl,False,Kentucky,Clemson,35.0,38.0,Clemson,Kentucky,3.0,True
+2023,401551767,2023-12-29T20:30Z,AutoZone Liberty Bowl,False,Memphis,Iowa State,36.0,26.0,Memphis,Iowa State,10.0,True
+2023,401551773,2023-12-30T21:00Z,Capital One Orange Bowl,False,Florida State,Georgia,3.0,63.0,Georgia,Florida State,60.0,True
+2023,401551769,2023-12-30T17:00Z,Chick-fil-A Peach Bowl,False,Penn State,Ole Miss,25.0,38.0,Ole Miss,Penn State,13.0,True
+2023,401551770,2023-12-30T19:00Z,TransPerfect Music City Bowl,False,Maryland,Auburn,31.0,13.0,Maryland,Auburn,18.0,True
+2023,401554566,2023-12-30T21:30Z,Barstool Sports Arizona Bowl,False,Wyoming,Toledo,16.0,15.0,Wyoming,Toledo,1.0,True
+2023,401551786,2024-01-01T22:00Z,CFP Semifinal at the Rose Bowl Game Pres. by Prudential,True,Michigan,Alabama,27.0,20.0,Michigan,Alabama,7.0,True
+2023,401551788,2024-01-02T02:00Z,CFP Semifinal at the Allstate Sugar Bowl,True,Washington,Texas,37.0,31.0,Washington,Texas,6.0,True
+2023,401551782,2024-01-01T18:00Z,Vrbo Fiesta Bowl,False,Oregon,Liberty,45.0,6.0,Oregon,Liberty,39.0,True
+2023,401551778,2024-01-01T17:00Z,ReliaQuest Bowl,False,LSU,Wisconsin,35.0,31.0,LSU,Wisconsin,4.0,True
+2023,401551780,2024-01-01T18:00Z,Cheez-It Citrus Bowl,False,Tennessee,Iowa,35.0,0.0,Tennessee,Iowa,35.0,True
+2023,401551789,2024-01-09T00:30Z,CFP National Championship Pres. by AT&T,True,Michigan,Washington,34.0,13.0,Michigan,Washington,21.0,True

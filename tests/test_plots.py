@@ -333,3 +333,51 @@ def test_pythagorean_chart_renders_unbeaten_and_winless_teams(_figures_dir):
   )
   path = plots.pythagorean_chart(teams, 2026)
   assert path is not None and (_figures_dir / 'pythagorean_2026.png').exists()
+
+
+def test_postseason_and_coaching_carousel_charts_render(_figures_dir):
+  """Both new postseason and coaching-carousel charts write non-empty PNGs."""
+  context = pd.DataFrame(
+    {
+      'context': ['Non-conf FBS', 'CFP Playoff', 'Non-playoff bowls'],
+      'rate': [0.75, 0.64, 0.52],
+      'games': [600, 25, 100],
+    }
+  )
+  wall = pd.DataFrame(
+    {
+      'school': ['Rich 1', 'Rich 2', 'Mid 1', 'Small 1', 'Small 2'],
+      'football_expenses': [80e6, 70e6, 40e6, 15e6, 10e6],
+      'wins': [11, 8, 11, 10, 10],
+      'cfp_rank': [1, 18, 7, float('nan'), float('nan')],
+      'in_top12': [True, False, True, False, False],
+      'in_top25': [True, True, True, False, False],
+    }
+  )
+  p1 = plots.postseason_money_edge_chart(context, wall, 2026)
+  assert (
+    p1 is not None and (_figures_dir / 'postseason_money_edge.png').exists()
+  )
+  assert (
+    plots.postseason_money_edge_chart(pd.DataFrame(), pd.DataFrame(), 2026)
+    is None
+  )
+
+  frame = pd.DataFrame(
+    {
+      'school': [f'School {i}' for i in range(8)],
+      'head_coach_pay': [12e6, 10e6, 8e6, 6e6, 3e6, 1.5e6, 1.0e6, 0.7e6],
+      'point_margin_per_game': [20.0, -2.0, 12.0, -5.0, 4.0, 15.0, -8.0, -12.0],
+    }
+  )
+  changes = pd.DataFrame(
+    {
+      'espn_school': ['School 1', 'School 3', 'School 5'],
+      'departure_type': ['fired', 'fired', 'poached'],
+    }
+  )
+  p2 = plots.coaching_carousel_chart(frame, changes, 2026)
+  assert (
+    p2 is not None and (_figures_dir / 'coaching_carousel_2026.png').exists()
+  )
+  assert plots.coaching_carousel_chart(frame.head(2), changes, 2026) is None

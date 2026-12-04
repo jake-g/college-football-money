@@ -1,76 +1,139 @@
 school,espn_school,head_coach,total_pay_usd,pay_year,source_url,source_title,retrieved_date,confidence,buyout
-Georgia,Georgia,Kirby Smart,13282580.0,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,high,105107583.0
-Clemson,Clemson,Dabo Swinney,11447025.0,2026,https://sports.usatoday.com/ncaa/salaries/football/coach,USA Today College Football Head Coach Salaries,2026-09-14,high,60000000.0
-Texas,Texas,Steve Sarkisian,10800000.0,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,high,60307500.0
-Alabama,Alabama,Kalen DeBoer,10250000.0,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,high,60843750.0
-Florida State,Florida State,Mike Norvell,5650000.0,2026,https://sports.usatoday.com/ncaa/salaries/football/coach,USA Today College Football Head Coach Salaries,2026-09-14,high,58667708.0
-LSU,LSU,Brian Kelly,10175000.0,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,high,53293333.0
-Ole Miss,Ole Miss,Lane Kiffin,9000000.0,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,high,37625000.0
-Missouri,Missouri,Eliah Drinkwitz,9000000.0,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,high,42562500.0
-Tennessee,Tennessee,Josh Heupel,9000000.0,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,high,37500000.0
-Ohio State,Ohio State,Ryan Day,12575000.0,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,high,70916667.0
-USC,USC,Lincoln Riley,,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,unverified,
-Oregon,Oregon,Dan Lanning,10400000.0,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,high,56733333.0
-Michigan,Michigan,Sherrone Moore,6110000.0,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,high,13897916.0
-Washington,Washington,Jedd Fisch,7575024.0,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,high,33686666.0
-Miami,Miami,Mario Cristobal,,2026,https://sports.usatoday.com/ncaa/salaries/football/coach,USA Today College Football Head Coach Salaries,2026-09-14,unverified,
-Texas A&M,Texas A&M,Mike Elko,7000000.0,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,high,21875000.0
-Notre Dame,Notre Dame,Marcus Freeman,,2026,,,2026-09-14,unverified,
-Oklahoma,Oklahoma,Brent Venables,7552750.0,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,high,36158333.0
-Auburn,Auburn,Hugh Freeze,6734500.0,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,high,15437500.0
-Wisconsin,Wisconsin,Luke Fickell,7825000.0,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,high,27493333.0
-Florida,Florida,Billy Napier,7470000.0,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,high,20428333.0
-Nebraska,Nebraska,Matt Rhule,8500000.0,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,high,49612500.0
-Iowa,Iowa,Kirk Ferentz,7175000.0,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,high,25729167.0
-Kentucky,Kentucky,Mark Stoops,9000000.0,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,high,37687500.0
-Utah,Utah,Morgan Scalley,,2026,https://en.wikipedia.org/wiki/Morgan_Scalley,Morgan Scalley - Wikipedia,2026-09-14,medium,
-South Carolina,South Carolina,Shane Beamer,8150000.0,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,high,27903958.0
-Arkansas,Arkansas,Sam Pittman,6814600.0,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,high,
-North Carolina,North Carolina,Bill Belichick,10100000.0,2026,https://sports.usatoday.com/ncaa/salaries/football/coach,USA Today College Football Head Coach Salaries,2026-09-14,high,20833333.0
-NC State,NC State,Dave Doeren,6215377.0,2026,https://sports.usatoday.com/ncaa/salaries/football/coach,USA Today College Football Head Coach Salaries,2026-09-14,high,13129456.0
-Virginia Tech,Virginia Tech,Brent Pry,4787500.0,2026,https://sports.usatoday.com/ncaa/salaries/football/coach,USA Today College Football Head Coach Salaries,2026-09-14,high,
-Louisville,Louisville,Jeff Brohm,5981057.0,2026,https://sports.usatoday.com/ncaa/salaries/football/coach,USA Today College Football Head Coach Salaries,2026-09-14,high,33633333.0
-Michigan State,Michigan State,Jonathan Smith,7350000.0,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,high,33033125.0
-Colorado,Colorado,Deion Sanders,8975000.0,2026,https://sports.usatoday.com/ncaa/salaries/football/coach,USA TODAY College Football Head Coach Salaries,2026-09-14,high,33625000.0
-Kansas State,Kansas State,Collin Klein,4100000.0,2026,https://en.wikipedia.org/wiki/Collin_Klein,Collin Klein - Wikipedia,2026-09-14,high,
-Kansas,Kansas,Lance Leipold,6650000.0,2026,https://sports.usatoday.com/ncaa/salaries/football/coach,USA TODAY College Football Head Coach Salaries,2026-09-14,high,22930000.0
-Oklahoma State,Oklahoma State,Eric Morris,,2026,https://en.wikipedia.org/wiki/Eric_Morris_(American_football),Eric Morris (American football) - Wikipedia,2026-09-14,medium,
-TCU,TCU,Sonny Dykes,,2026,https://sports.usatoday.com/ncaa/salaries/football/coach,USA TODAY College Football Head Coach Salaries,2026-09-14,unverified,
-Baylor,Baylor,Dave Aranda,,2026,https://sports.usatoday.com/ncaa/salaries/football/coach,USA TODAY College Football Head Coach Salaries,2026-09-14,unverified,
-Iowa State,Iowa State,Jimmy Rogers,,2026,https://en.wikipedia.org/wiki/Jimmy_Rogers_(American_football_coach),Jimmy Rogers (American football coach) - Wikipedia,2026-09-14,medium,
-Arizona,Arizona,Brent Brennan,3400000.0,2026,https://sports.usatoday.com/ncaa/salaries/football/coach,USA TODAY College Football Head Coach Salaries,2026-09-14,high,10650000.0
-Arizona State,Arizona State,Kenny Dillingham,7442000.0,2026,https://sports.usatoday.com/ncaa/salaries/football/coach,USA TODAY College Football Head Coach Salaries,2026-09-14,high,24683333.0
-BYU,BYU,Kalani Sitake,,2026,https://sports.usatoday.com/ncaa/salaries/football/coach,USA TODAY College Football Head Coach Salaries,2026-09-14,unverified,
-Cincinnati,Cincinnati,Scott Satterfield,3700000.0,2026,https://sports.usatoday.com/ncaa/salaries/football/coach,USA Today College Football Head Coach Salaries,2026-09-14,high,12008333.0
-Houston,Houston,Willie Fritz,4500000.0,2026,https://sports.usatoday.com/ncaa/salaries/football/coach,USA TODAY College Football Head Coach Salaries,2026-09-14,high,10375000.0
-Syracuse,Syracuse,Fran Brown,,2026,https://sports.usatoday.com/ncaa/salaries/football/coach,USA Today College Football Head Coach Salaries,2026-09-14,unverified,
-Duke,Duke,Manny Diaz,,2026,https://sports.usatoday.com/ncaa/salaries/football/coach,USA Today College Football Head Coach Salaries,2026-09-14,unverified,
-Boston College,Boston College,Bill O'Brien,,2026,https://sports.usatoday.com/ncaa/salaries/football/coach,USA Today College Football Head Coach Salaries,2026-09-14,unverified,
-Wake Forest,Wake Forest,Jake Dickert,,2026,https://sports.usatoday.com/ncaa/salaries/football/coach,USA Today College Football Head Coach Salaries,2026-09-14,unverified,
-Georgia Tech,Georgia Tech,Brent Key,4500000.0,2026,https://sports.usatoday.com/ncaa/salaries/football/coach,USA Today College Football Head Coach Salaries,2026-09-14,high,11123333.0
-Pittsburgh,Pittsburgh,Pat Narduzzi,,2026,,,2026-09-14,unverified,
-Virginia,Virginia,Tony Elliott,4406000.0,2026,https://sports.usatoday.com/ncaa/salaries/football/coach,USA Today College Football Head Coach Salaries,2026-09-14,high,11175000.0
-Stanford,Stanford,Frank Reich,,2026,https://sports.usatoday.com/ncaa/salaries/football/coach,USA Today College Football Head Coach Salaries,2026-09-14,unverified,
-California,California,Justin Wilcox,,2026,,,2026-09-14,unverified,
-SMU,SMU,Rhett Lashlee,,2026,https://sports.usatoday.com/ncaa/salaries/football/coach,USA Today College Football Head Coach Salaries,2026-09-14,unverified,
-Rutgers,Rutgers,Greg Schiano,6500000.0,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,high,23735156.0
-Maryland,Maryland,Mike Locksley,6100000.0,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,high,13395417.0
-Indiana,Indiana,Curt Cignetti,8300000.0,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,high,56700000.0
-Purdue,Purdue,Barry Odom,6050000.0,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,high,25125000.0
-Illinois,Illinois,Bret Bielema,8200000.0,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,high,49491667.0
-Northwestern,Northwestern,David Braun,,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,unverified,
-Minnesota,Minnesota,P.J. Fleck,7000000.0,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,high,26600000.0
-UCLA,UCLA,DeShaun Foster,3100000.0,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,high,
-Mississippi State,Mississippi State,Jeff Lebby,4350000.0,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,high,11006250.0
-Vanderbilt,Vanderbilt,Clark Lea,,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,unverified,
-West Virginia,West Virginia,Rich Rodriguez,3600000.0,2026,https://sports.usatoday.com/ncaa/salaries/football/coach,USA TODAY College Football Head Coach Salaries,2026-09-14,high,7645833.0
-Texas Tech,Texas Tech,Joey McGuire,4554960.0,2026,https://sports.usatoday.com/ncaa/salaries/football/coach,USA TODAY College Football Head Coach Salaries,2026-09-14,high,9940761.0
-Penn State,Penn State,James Franklin,8500000.0,2026,https://sports.usatoday.com/ncaa/salaries,Highest Paid College Football Coaches & Salaries - USA TODAY,2026-09-14,high,48666667.0
-Washington State,Washington State,Kirby Moore,,2026,https://wsucougars.com/news/2025/12/12/kirby-moore-named-washington-state-head-football-coach,Kirby Moore Named Washington State Head Football Coach,2026-09-14,medium,
-Oregon State,Oregon State,Trent Bray,2000000.0,2026,https://en.wikipedia.org/wiki/Trent_Bray,Trent Bray - Wikipedia,2026-09-14,medium,
-Boise State,Boise State,Spencer Danielson,2300000.0,2026,https://idahonews.com/sports/boise-state/boise-state-extends-head-football-coach-spencer-danielson-through-2030-season,Boise State extends Head Football Coach Spencer Danielson through 2030 season,2026-09-14,high,3500000.0
-Colorado State,Colorado State,Jay Norvell,,2026,https://en.wikipedia.org/wiki/Jay_Norvell,Jay Norvell - Wikipedia,2026-09-14,unverified,
-Fresno State,Fresno State,Matt Entz,,2026,https://en.wikipedia.org/wiki/Matt_Entz,Matt Entz - Wikipedia,2026-09-14,medium,
-San Diego State,San Diego State,Sean Lewis,1750000.0,2026,https://en.wikipedia.org/wiki/Sean_Lewis_(American_football),Sean Lewis - Wikipedia,2026-09-14,medium,
-Utah State,Utah State,Bronco Mendenhall,,2026,https://en.wikipedia.org/wiki/Bronco_Mendenhall,Bronco Mendenhall - Wikipedia,2026-09-14,medium,
-Texas State,Texas State,GJ Kinne,2000000.0,2026,https://www.espn.com/college-football/story/_/id/42532455/texas-state-giving-gj-kinne-new-7-year-deal-sources-say,"Texas State giving GJ Kinne new 7-year deal, sources say",2026-09-14,high,
+Indiana,Indiana,Curt Cignetti,13025000.0,2026,https://www.usatoday.com/story/sports/ncaaf/2026/12/01/college-football-head-coach-salary-database-2026-contracts-buyouts-ncaa/92980142007/,USA TODAY 2026 College Football Head Coach Salary Database,2026-12-03,high,92575000.0
+Georgia,Georgia,Kirby Smart,13000000.0,2026,https://www.usatoday.com/story/sports/ncaaf/2026/12/01/college-football-head-coach-salary-database-2026-contracts-buyouts-ncaa/92980142007/,USA TODAY 2026 College Football Head Coach Salary Database,2026-12-03,high,92083333.0
+LSU,LSU,Lane Kiffin,13000000.0,2026,https://www.usatoday.com/story/sports/ncaaf/2026/12/01/college-football-head-coach-salary-database-2026-contracts-buyouts-ncaa/92980142007/,USA TODAY 2026 College Football Head Coach Salary Database,2026-12-03,high,64133334.0
+Alabama,Alabama,Kalen DeBoer,12500000.0,2026,https://www.usatoday.com/story/sports/ncaaf/2026/12/01/college-football-head-coach-salary-database-2026-contracts-buyouts-ncaa/92980142007/,USA TODAY 2026 College Football Head Coach Salary Database,2026-12-03,high,69375000.0
+Ohio State,Ohio State,Ryan Day,12500000.0,2026,https://www.usatoday.com/story/sports/ncaaf/2026/12/01/college-football-head-coach-salary-database-2026-contracts-buyouts-ncaa/92980142007/,USA TODAY 2026 College Football Head Coach Salary Database,2026-12-03,high,59416667.0
+Clemson,Clemson,Dabo Swinney,11250000.0,2026,https://www.usatoday.com/story/sports/ncaaf/2026/12/01/college-football-head-coach-salary-database-2026-contracts-buyouts-ncaa/92980142007/,USA TODAY 2026 College Football Head Coach Salary Database,2026-12-03,high,57000000.0
+Texas,Texas,Steve Sarkisian,11050000.0,2026,https://www.usatoday.com/story/sports/ncaaf/2026/12/01/college-football-head-coach-salary-database-2026-contracts-buyouts-ncaa/92980142007/,USA TODAY 2026 College Football Head Coach Salary Database,2026-12-03,high,50932708.0
+Oklahoma,Oklahoma,Brent Venables,11000000.0,2026,https://www.usatoday.com/story/sports/ncaaf/2026/12/01/college-football-head-coach-salary-database-2026-contracts-buyouts-ncaa/92980142007/,USA TODAY 2026 College Football Head Coach Salary Database,2026-12-03,high,51666646.0
+Texas A&M,Texas A&M,Mike Elko,10750000.0,2026,https://www.usatoday.com/story/sports/ncaaf/2026/12/01/college-football-head-coach-salary-database-2026-contracts-buyouts-ncaa/92980142007/,USA TODAY 2026 College Football Head Coach Salary Database,2026-12-03,high,56411667.0
+Oregon,Oregon,Dan Lanning,10600000.0,2026,https://www.usatoday.com/story/sports/ncaaf/2026/12/01/college-football-head-coach-salary-database-2026-contracts-buyouts-ncaa/92980142007/,USA TODAY 2026 College Football Head Coach Salary Database,2026-12-03,high,57766667.0
+Florida State,Florida State,Mike Norvell,10300000.0,2026,https://www.usatoday.com/story/sports/ncaaf/2026/12/01/college-football-head-coach-salary-database-2026-contracts-buyouts-ncaa/92980142007/,USA TODAY 2026 College Football Head Coach Salary Database,2026-12-03,high,51000000.0
+Michigan,Michigan,Kyle Whittingham,10300000.0,2026,https://www.usatoday.com/story/sports/ncaaf/2026/12/01/college-football-head-coach-salary-database-2026-contracts-buyouts-ncaa/92980142007/,USA TODAY 2026 College Football Head Coach Salary Database,2026-12-03,high,25750000.0
+Missouri,Missouri,Eli Drinkwitz,10250000.0,2026,https://www.usatoday.com/story/sports/ncaaf/2026/12/01/college-football-head-coach-salary-database-2026-contracts-buyouts-ncaa/92980142007/,USA TODAY 2026 College Football Head Coach Salary Database,2026-12-03,high,44425000.0
+Colorado,Colorado,Deion Sanders,10000000.0,2026,https://www.usatoday.com/story/sports/ncaaf/2026/12/01/college-football-head-coach-salary-database-2026-contracts-buyouts-ncaa/92980142007/,USA TODAY 2026 College Football Head Coach Salary Database,2026-12-03,high,26125000.0
+North Carolina,North Carolina,Bill Belichick,10000000.0,2026,https://www.usatoday.com/story/sports/ncaaf/2026/12/01/college-football-head-coach-salary-database-2026-contracts-buyouts-ncaa/92980142007/,USA TODAY 2026 College Football Head Coach Salary Database,2026-12-03,high,10833000.0
+UCLA,UCLA,Bob Chesney,9100000.0,2026,https://www.usatoday.com/story/sports/ncaaf/2026/12/01/college-football-head-coach-salary-database-2026-contracts-buyouts-ncaa/92980142007/,USA TODAY 2026 College Football Head Coach Salary Database,2026-12-03,high,17625000.0
+Tennessee,Tennessee,Josh Heupel,9000000.0,2026,https://www.usatoday.com/story/sports/ncaaf/2026/12/01/college-football-head-coach-salary-database-2026-contracts-buyouts-ncaa/92980142007/,USA TODAY 2026 College Football Head Coach Salary Database,2026-12-03,high,21375000.0
+Nebraska,Nebraska,Matt Rhule,8500000.0,2026,https://www.usatoday.com/story/sports/ncaaf/2026/12/01/college-football-head-coach-salary-database-2026-contracts-buyouts-ncaa/92980142007/,USA TODAY 2026 College Football Head Coach Salary Database,2026-12-03,high,65175000.0
+Illinois,Illinois,Bret Bielema,8400000.0,2026,https://www.usatoday.com/story/sports/ncaaf/2026/12/01/college-football-head-coach-salary-database-2026-contracts-buyouts-ncaa/92980142007/,USA TODAY 2026 College Football Head Coach Salary Database,2026-12-03,high,50491667.0
+South Carolina,South Carolina,Shane Beamer,8250000.0,2026,https://www.usatoday.com/story/sports/ncaaf/2026/12/01/college-football-head-coach-salary-database-2026-contracts-buyouts-ncaa/92980142007/,USA TODAY 2026 College Football Head Coach Salary Database,2026-12-03,high,22546875.0
+Penn State,Penn State,Matt Campbell,8000000.0,2026,https://www.usatoday.com/story/sports/ncaaf/2026/12/01/college-football-head-coach-salary-database-2026-contracts-buyouts-ncaa/92980142007/,USA TODAY 2026 College Football Head Coach Salary Database,2026-12-03,high,62675342.0
+Minnesota,Minnesota,P.J. Fleck,7900000.0,2026,https://www.usatoday.com/story/sports/ncaaf/2026/12/01/college-football-head-coach-salary-database-2026-contracts-buyouts-ncaa/92980142007/,USA TODAY 2026 College Football Head Coach Salary Database,2026-12-03,high,23590000.0
+Wisconsin,Wisconsin,Luke Fickell,7800000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,27490000.0
+Washington,Washington,Jedd Fisch,7600000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,33690000.0
+Arizona State,Arizona State,Kenny Dillingham,7500000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,24680000.0
+Florida,Florida,Jon Sumrall,7450000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,
+Pittsburgh,Pittsburgh,Pat Narduzzi,7260000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,
+Iowa,Iowa,Kirk Ferentz,7000000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,25730000.0
+Kansas,Kansas,Lance Leipold,6800000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,22930000.0
+Auburn,Auburn,Alex Golesh,6750000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,
+Arkansas,Arkansas,Ryan Silverfield,6700000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,
+Louisville,Louisville,Jeff Brohm,6550000.0,2026,https://www.usatoday.com/story/sports/ncaaf/2026/12/01/college-football-head-coach-salary-database-2026-contracts-buyouts-ncaa/92980142007/,USA TODAY 2026 College Football Head Coach Salary Database,2026-12-03,high,53122500.0
+Rutgers,Rutgers,Greg Schiano,6500000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,23740000.0
+Texas Tech,Texas Tech,Joey McGuire,6500000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,9940000.0
+Maryland,Maryland,Mike Locksley,6400000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,13400000.0
+NC State,NC State,Dave Doeren,6220000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,13130000.0
+Purdue,Purdue,Barry Odom,6050000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,25130000.0
+Virginia Tech,Virginia Tech,James Franklin,6000000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,
+Kentucky,Kentucky,Will Stein,5500000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,
+Utah,Utah,Morgan Scalley,5100000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,
+Michigan State,Michigan State,Pat Fitzgerald,5000000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,
+Georgia Tech,Georgia Tech,Brent Key,4500000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,11120000.0
+Houston,Houston,Willie Fritz,4500000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,10380000.0
+Mississippi State,Mississippi State,Jeff Lebby,4500000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,11010000.0
+Virginia,Virginia,Tony Elliott,4410000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,11180000.0
+Kansas State,Kansas State,Collin Klein,4100000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,
+UCF,UCF,Scott Frost,3858333.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,13790000.0
+Oklahoma State,Oklahoma State,Eric Morris,3800000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,
+Cincinnati,Cincinnati,Scott Satterfield,3600000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,12010000.0
+West Virginia,West Virginia,Rich Rodriguez,3600000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,7650000.0
+UNLV,UNLV,Dan Mullen,3500000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,11430000.0
+Arizona,Arizona,Brent Brennan,3100000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,10650000.0
+Iowa State,Iowa State,Jimmy Rogers,3000000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,
+UTSA,UTSA,Jeff Traylor,2500000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,11160000.0
+Army,Army,Jeff Monken,2400000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,7700000.0
+Boise State,Boise State,Spencer Danielson,2000000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,6650000.0
+Utah State,Utah State,Bronco Mendenhall,2000000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,11270000.0
+San Diego State,San Diego State,Sean Lewis,1853100.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,4850000.0
+Air Force,Air Force,Troy Calhoun,1550000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,
+Texas State,Texas State,G.J. Kinne,1550000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,9550000.0
+San José State,San José State,Ken Niumatalolo,1500000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,4010000.0
+Massachusetts,Massachusetts,Joe Harasymiak,1360000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,5200000.0
+East Carolina,East Carolina,Blake Harrell,1300000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,2250000.0
+New Mexico,New Mexico,Jason Eck,1150000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,5200000.0
+Miami (OH),Miami (OH),Chuck Martin,1111000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,2250000.0
+Fresno State,Fresno State,Matt Entz,1100000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,4800000.0
+Nevada,Nevada,Jeff Choate,1100000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,2700000.0
+Wyoming,Wyoming,Jay Sawvel,1100000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,3690000.0
+Florida Atlantic,Florida Atlantic,Zach Kittley,1050000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,5080000.0
+James Madison,James Madison,Billy Napier,1005000.0,2026,https://www.usatoday.com/story/sports/ncaaf/2026/12/01/college-football-head-coach-salary-database-2026-contracts-buyouts-ncaa/92980142007/,USA TODAY 2026 College Football Head Coach Salary Database,2026-12-03,high,
+App State,App State,Dowell Loggains,1000000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,2450000.0
+Jacksonville State,Jacksonville State,Charles Kelly,1000000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,3470000.0
+Louisiana Tech,Louisiana Tech,Sonny Cumbie,1000000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,875000.0
+Marshall,Marshall,Tony Gibson,1000000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,4170000.0
+Middle Tennessee,Middle Tennessee,Derek Mason,1000000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,3080000.0
+Louisiana,Louisiana,Michael Desormeaux,986400.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,1850000.0
+Western Kentucky,Western Kentucky,Tyson Helton,945732.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,2920000.0
+Charlotte,Charlotte,Tim Albin,900000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,2040000.0
+Georgia Southern,Georgia Southern,Clay Helton,900000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,3160000.0
+Troy,Troy,Gerad Parker,900000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,2020000.0
+South Alabama,South Alabama,Major Applewhite,857000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,1840000.0
+Old Dominion,Old Dominion,Ricky Rahne,854887.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,688000.0
+Georgia State,Georgia State,Dell McGee,853000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,1660000.0
+Western Michigan,Western Michigan,Lance Taylor,850000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,2360000.0
+Arkansas State,Arkansas State,Butch Jones,835000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,2250000.0
+UTEP,UTEP,Scotty Walden,801000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,1540000.0
+Buffalo,Buffalo,Pete Lembo,790500.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,2210000.0
+North Dakota State,North Dakota State,Tim Polasek,785416.0,2026,https://www.usatoday.com/story/sports/ncaaf/2026/12/01/college-football-head-coach-salary-database-2026-contracts-buyouts-ncaa/92980142007/,USA TODAY 2026 College Football Head Coach Salary Database,2026-12-03,high,6903750.0
+Hawai'i,Hawai'i,Timmy Chang,755006.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,58000.0
+Florida International,Florida International,Willie Simmons,750000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,
+Kennesaw State,Kennesaw State,Jerry Mack,750000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,1800000.0
+Sam Houston,Sam Houston,Phil Longo,725000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,2870000.0
+UL Monroe,UL Monroe,Bryant Vincent,725000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,1200000.0
+Ball State,Ball State,Mike Uremovich,700000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,1200000.0
+Bowling Green,Bowling Green,Eddie George,700000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,1680000.0
+Eastern Michigan,Eastern Michigan,Chris Creighton,672500.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,1500000.0
+New Mexico State,New Mexico State,Tony Sanchez,625000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,2080000.0
+Central Michigan,Central Michigan,Matt Drinkall,622450.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,2000000.0
+Akron,Akron,Joe Moorhead,620000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,664000.0
+Northern Illinois,Northern Illinois,Rob Harley,400000.0,2026,https://www.usatoday.com/story/sports/ncaaf/2026/12/01/college-football-head-coach-salary-database-2026-contracts-buyouts-ncaa/92980142007/,USA TODAY 2026 College Football Head Coach Salary Database,2026-12-03,high,
+Kent State,Kent State,Mark Carney,300000.0,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,high,
+BYU,BYU,Kalani Sitake,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+Baylor,Baylor,Dave Aranda,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+Boston College,Boston College,Bill O’Brien,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+California,California,Tosh Lupoi,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+Coastal Carolina,Coastal Carolina,Ryan Beard,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+Colorado State,Colorado State,Jim Mora,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+Delaware,Delaware,Ryan Carty,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+Duke,Duke,Manny Diaz,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+Liberty,Liberty,Jamey Chadwell,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+Memphis,Memphis,Charles Huff,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+Miami,Miami,Mario Cristobal,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+Missouri State,Missouri State,Casey Woods,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+Navy,Navy,Brian Newberry,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+North Texas,North Texas,Neal Brown,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+Northwestern,Northwestern,David Braun,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+Notre Dame,Notre Dame,Marcus Freeman,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+Ohio,Ohio,John Hauser,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+Ole Miss,Ole Miss,Pete Golding,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+Oregon State,Oregon State,JaMarcus Shephard,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+Rice,Rice,Scott Abell,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+SMU,SMU,Rhett Lashlee,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+South Florida,South Florida,Brian Hartline,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+Southern Miss,Southern Miss,Blake Anderson,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+Stanford,Stanford,Tavita Pritchard,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+Syracuse,Syracuse,Fran Brown,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+TCU,TCU,Sonny Dykes,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+Temple,Temple,K.C. Keeler,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+Toledo,Toledo,Mike Jacobs,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+Tulane,Tulane,Will Hall,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+Tulsa,Tulsa,Tre Lamb,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+UAB,UAB,Alex Mortensen,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+UConn,UConn,Jason Candle,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+USC,USC,Lincoln Riley,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+Vanderbilt,Vanderbilt,Clark Lea,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+Wake Forest,Wake Forest,Jake Dickert,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+Washington State,Washington State,Kirby Moore,,2026,https://www.boydsbets.com/college-football-coach-salaries/,2026 College Football Coach Salaries (USA TODAY compilation),2026-12-03,unverified,
+Sacramento State,Sacramento State,Alonzo Carter,,2026,,,2026-12-03,unverified,

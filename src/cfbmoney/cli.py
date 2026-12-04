@@ -33,6 +33,7 @@ from . import finance
 from . import gameday
 from . import insights
 from . import plots
+from . import postseason as postseason_module
 from . import realignment
 from . import report as report_module
 from . import travel
@@ -84,16 +85,32 @@ def command_fetch(args: argparse.Namespace) -> int:
   stats = build.build_stats_frame(client, teams, max_workers=workers)
   season_frame = build.build_team_season_frame(teams, games, stats)
 
-  build.write_frames(
-    {
-      'teams': teams,
-      'games': games,
-      'games_unique': build.dedupe_games(games),
-      'team_stats': stats,
-      'team_season': season_frame,
-    },
-    args.season,
-  )
+  frames: dict[str, pd.DataFrame] = {
+    'teams': teams,
+    'games': games,
+    'games_unique': build.dedupe_games(games),
+    'team_stats': stats,
+    'team_season': season_frame,
+  }
+  reg_end = trends_module.regular_season_weeks(games)
+  cfp_frames = []
+  if reg_end:
+    for poll_week in (reg_end, reg_end + 1):
+      poll = build.build_cfp_rankings_frame(client, teams, week=poll_week)
+      if not poll.empty:
+        cfp_frames.append(poll)
+  if not cfp_frames:
+    latest_poll = build.build_cfp_rankings_frame(client, teams, week=None)
+    if not latest_poll.empty:
+      cfp_frames.append(latest_poll)
+  if cfp_frames:
+    frames['cfp_rankings'] = pd.concat(cfp_frames, ignore_index=True)
+
+  post = build.build_postseason_frame(client, teams)
+  if not post.empty:
+    frames['postseason'] = post
+
+  build.write_frames(frames, args.season)
   return 0
 
 
@@ -198,6 +215,60 @@ def _load_games(seasons: Iterable[int]) -> dict[int, pd.DataFrame]:
   return games
 
 
+def _load_cfp_rankings(
+  seasons: Iterable[int],
+  games_by_season: dict[int, pd.DataFrame],
+) -> tuple[dict[int, pd.DataFrame], dict[int, pd.DataFrame]]:
+  """Reads penultimate and prior-week CFP rankings per season if present.
+
+  Returns:
+    tuple[dict[int, pd.DataFrame], dict[int, pd.DataFrame]]: Latest
+    (penultimate/final) poll per season and the poll entering the final
+    regular-season week (used for rivalry-week ranked upsets).
+  """
+  latest: dict[int, pd.DataFrame] = {}
+  previous: dict[int, pd.DataFrame] = {}
+  for year in sorted(seasons):
+    try:
+      frame = build.read_frame('cfp_rankings', year)
+    except FileNotFoundError:
+      continue
+    if frame.empty:
+      continue
+    if 'week' not in frame.columns or frame['week'].isna().all():
+      latest[int(year)] = frame
+      continue
+    weeks = sorted(int(w) for w in frame['week'].dropna().unique())
+    latest[int(year)] = frame[frame['week'] == weeks[-1]].reset_index(drop=True)
+    reg_end = (
+      trends_module.regular_season_weeks(games_by_season[year])
+      if year in games_by_season
+      else 0
+    )
+    if reg_end and reg_end in weeks and reg_end != weeks[-1]:
+      previous[int(year)] = frame[frame['week'] == reg_end].reset_index(
+        drop=True
+      )
+    elif len(weeks) >= 2:
+      previous[int(year)] = frame[frame['week'] == weeks[-2]].reset_index(
+        drop=True
+      )
+  return latest, previous
+
+
+def _load_postseason(seasons: Iterable[int]) -> dict[int, pd.DataFrame]:
+  """Reads completed postseason bowl/playoff frames for seasons that have one."""
+  out = {}
+  for year in sorted(seasons):
+    try:
+      frame = build.read_frame('postseason', year)
+      if not frame.empty:
+        out[int(year)] = frame
+    except FileNotFoundError:
+      continue
+  return out
+
+
 def _history_inputs(
   panel: pd.DataFrame, season: int, figures: list[str]
 ) -> dict[str, object]:
@@ -223,9 +294,6 @@ def _history_inputs(
 
   relative_panel = insights.add_relative_spend(panel)
   out['relative_by_season'] = insights.relative_spend_by_season(relative_panel)
-  relative_history = plots.relative_spend_by_season(relative_panel)
-  if relative_history:
-    figures.append(relative_history)
 
   tiers = insights.budget_tiers(panel, season)
   if not tiers.empty:
@@ -487,9 +555,6 @@ def _realignment_inputs(
       chart = plots.pac12_diaspora_chart(diaspora)
       if chart:
         figures.append(chart)
-    scatter = plots.realignment_scatter(changes)
-    if scatter:
-      figures.append(scatter)
 
   # Travel burden: does flying east cost points?
   offsets = travel.school_offsets(
@@ -510,12 +575,129 @@ def _realignment_inputs(
     travel.travel_burden(annotated).to_csv(
       config.PROCESSED_DIR / 'travel_burden.csv', index=False
     )
-    travel_chart = plots.travel_penalty_chart(
-      by_shift if by_shift is not None else pd.DataFrame(), within_team
-    )
-    if travel_chart:
-      figures.append(travel_chart)
   return out
+
+
+def _postseason_inputs(
+  merged: pd.DataFrame,
+  panel: pd.DataFrame,
+  games_by_season: dict[int, pd.DataFrame],
+  seasons: Iterable[int],
+  season: int,
+  week: int | None,
+  cuts: dict[int, int],
+  schedule_split: pd.DataFrame | None,
+  figures: list[str],
+) -> dict[str, object]:
+  """Builds CFP, championship weekend, bowl and coaching-carousel inputs.
+
+  Args:
+    merged (pd.DataFrame): Current-season merged analysis table.
+    panel (pd.DataFrame): Multi-season panel frame.
+    games_by_season (dict[int, pd.DataFrame]): Long team-game frames.
+    seasons (Iterable[int]): Seasons included in the panel.
+    season (int): Current season.
+    week (int | None): Latest completed week of ``season``.
+    cuts (dict[int, int]): Matched weeks from :func:`cfbmoney.trends.matched_weeks`.
+    schedule_split (pd.DataFrame | None): Conference/non-conference split.
+    figures (list[str]): Figure paths; new charts are appended.
+
+  Returns:
+    dict[str, object]: The ``postseason`` mapping for the report.
+  """
+  rankings, prev_rankings = _load_cfp_rankings(seasons, games_by_season)
+  post_games = _load_postseason(seasons)
+
+  cfp_profile = postseason_module.cfp_budget_profile(panel, rankings)
+  wall_summary, unranked_contenders, ranked_four_loss, wall_plot = (
+    postseason_module.cfp_budget_wall(panel, games_by_season, rankings, season)
+  )
+  matchups, ccg_history = postseason_module.championship_weekend(
+    panel, games_by_season, rankings, season
+  )
+  if not matchups.empty:
+    matchups.to_csv(
+      config.PROCESSED_DIR / f'championship_games_{season}.csv', index=False
+    )
+  post_by_season, post_summary, post_context = (
+    postseason_module.postseason_money_edge(
+      panel, post_games, schedule_split, ccg_history, season
+    )
+  )
+
+  post_chart = plots.postseason_money_edge_chart(
+    post_context, wall_plot, season
+  )
+  if post_chart:
+    figures.append(post_chart)
+
+  cfp_top12 = pd.DataFrame()
+  cur_ranks = rankings.get(season)
+  if cur_ranks is not None and not cur_ranks.empty:
+    priced = merged[
+      ['school', 'conference', 'football_expenses', 'point_margin_per_game']
+    ].copy()
+    priced['budget_rank'] = priced['football_expenses'].rank(
+      ascending=False, method='min'
+    )
+    top = cur_ranks[
+      cur_ranks['cfp_rank'] <= postseason_module.CFP_FIELD_SIZE
+    ].merge(priced, on='school', how='left', suffixes=('', '_m'))
+    cfp_top12 = top.sort_values('cfp_rank').reset_index(drop=True)
+
+  richest_out, cheapest_in, bowl_counts = postseason_module.bowl_extremes(
+    merged, games_by_season.get(season, pd.DataFrame())
+  )
+  rivalry = (
+    postseason_module.rivalry_week_upsets(
+      games_by_season.get(season, pd.DataFrame()),
+      panel,
+      prev_rankings.get(season),
+      season,
+      week,
+    )
+    if week
+    else pd.DataFrame()
+  )
+
+  changes = postseason_module.load_coaching_changes(season)
+  forecast_all = pd.DataFrame()
+  if cuts:
+    forecast_all, _, _ = trends_module.expectation_vs_reality(
+      panel, games_by_season, season, cuts, top_n=len(merged)
+    )
+  residuals = drivers_module.budget_residuals(panel)
+  carousel_table, carousel_summary = (
+    postseason_module.coaching_carousel_analysis(
+      merged, changes, forecast_all, residuals, season
+    )
+  )
+  if not carousel_table.empty:
+    carousel_table.to_csv(
+      config.PROCESSED_DIR / f'coaching_carousel_{season}.csv', index=False
+    )
+  carousel_chart = plots.coaching_carousel_chart(merged, changes, season)
+  if carousel_chart:
+    figures.append(carousel_chart)
+
+  return {
+    'cfp_profile': cfp_profile,
+    'cfp_top12': cfp_top12,
+    'cfp_wall_summary': wall_summary,
+    'cfp_unranked_contenders': unranked_contenders,
+    'cfp_ranked_four_loss': ranked_four_loss,
+    'championship_matchups': matchups,
+    'championship_history': ccg_history,
+    'postseason_by_season': post_by_season,
+    'postseason_summary': post_summary,
+    'postseason_context': post_context,
+    'bowl_richest_out': richest_out,
+    'bowl_cheapest_in': cheapest_in,
+    'bowl_counts': bowl_counts,
+    'rivalry_upsets': rivalry,
+    'carousel_table': carousel_table,
+    'carousel_summary': carousel_summary,
+  }
 
 
 def command_report(args: argparse.Namespace) -> int:
@@ -533,15 +715,10 @@ def command_report(args: argparse.Namespace) -> int:
 
   analyze.write_outputs(merged, correlations, model, args.season)
 
-  # One figure per idea.  The revenue-vs-spending panel already shows
-  # both single-season scatters side by side, and win% duplicates the
-  # point-margin view, so the individual scatters are not repeated.
+  # One figure per idea: the four-season panel already shows the current
+  # year's spending-vs-margin scatter alongside 2023-25, so a separate
+  # single-season revenue-vs-spending duplicate is omitted.
   figures: list[str] = []
-  panel_figure = plots.revenue_vs_spending_panel(
-    merged, 'point_margin_per_game', args.season
-  )
-  if panel_figure:
-    figures.append(panel_figure)
 
   relative_high, relative_low = insights.relative_spend_extremes(
     merged, sorted(config.POWER_CONFERENCES)
@@ -579,6 +756,17 @@ def command_report(args: argparse.Namespace) -> int:
     )
     extras.update(
       _realignment_inputs(panel, games_by_season, args.season, figures)
+    )
+    extras['postseason'] = _postseason_inputs(
+      merged,
+      panel,
+      games_by_season,
+      seasons,
+      args.season,
+      latest_completed,
+      cuts,
+      extras.get('schedule_split'),
+      figures,
     )
   except (ValueError, FileNotFoundError) as exc:
     logger.warning('Multi-season section skipped: %s', exc)
