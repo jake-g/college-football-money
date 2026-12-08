@@ -108,6 +108,22 @@ _CONTEXT_LABEL_PAD = 18.0
 _BRACKET_X_HEADROOM = 1.28
 _BRACKET_TIGHT_GAP_M = 18.0
 
+#: Layout and label caps for forecast-surprises and round/parity charts.
+_FORECAST_FIGSIZE = (10.8, 7.6)
+_PARITY_FIGSIZE = (13.8, 5.6)
+_FORECAST_MAX_LABELS = 16
+_PARITY_STRIP_JITTER = 0.14
+_PARITY_RATIO_TICKS = (1.0, 1.5, 2.0, 3.0, 5.0, 8.0)
+_PARITY_EDGE_PROXIMITY = 0.14
+_PARITY_TALL_BAR_PCT = 30.0
+_PARITY_YLIM_BOTTOM = -0.82
+_PARITY_YLIM_TOP_PAD = 0.45
+_PARITY_X_HEADROOM = 2.7
+_MIN_FORECAST_SCATTER_N = 10
+_LEADER_MIN_DY = 12
+_LEADER_HIT_PT = 7.5
+_LEADER_CROSS_PENALTY = 45.0
+
 #: Minimum public coaches required to draw the coaching carousel scatter.
 _MIN_COACH_SCATTER_N = 5
 
@@ -341,11 +357,24 @@ def _pick_label_offset(
       for px0, py0, px1, py1 in placed_boxes:
         if x0 < px1 and x1 > px0 and y0 < py1 and y1 > py0:
           score += 500.0
+      cx = 0.5 * (x0 + x1)
+      cy = 0.5 * (y0 + y1)
+      seg_dx = (cx - nx) * axes_w_pt
+      seg_dy = (cy - ny) * axes_h_pt
+      seg_len_sq = seg_dx * seg_dx + seg_dy * seg_dy
+      check_leader = abs(dy) >= _LEADER_MIN_DY and seg_len_sq > 1e-6
       for pnx, pny in all_points:
         if abs(pnx - nx) < 1e-5 and abs(pny - ny) < 1e-5:
           continue
         if x0 - dot_rx < pnx < x1 + dot_rx and y0 - dot_ry < pny < y1 + dot_ry:
           score += 25.0
+        if check_leader:
+          px = (pnx - nx) * axes_w_pt
+          py = (pny - ny) * axes_h_pt
+          t = max(0.0, min(1.0, (px * seg_dx + py * seg_dy) / seg_len_sq))
+          dist_sq = (px - t * seg_dx) ** 2 + (py - t * seg_dy) ** 2
+          if dist_sq < _LEADER_HIT_PT**2:
+            score += _LEADER_CROSS_PENALTY
       if score < best_score:
         best_score = score
         best_choice = (side, dx, dy, box)
@@ -2784,3 +2813,370 @@ def coaching_carousel_chart(
   axes.legend(fontsize=8.5, loc='upper left', framealpha=0.92)
   figure.tight_layout()
   return _save(figure, filename or f'coaching_carousel_{season}.png')
+
+
+def forecast_surprises_chart(
+  forecast: pd.DataFrame | None,
+  cfp_teams: set[str] | None,
+  changes: pd.DataFrame | None,
+  season: int,
+  filename: str | None = None,
+) -> str | None:
+  """Plots preseason forecast margin against actual FBS point margin.
+
+  Highlights the 12-team CFP field and fired/resigned coaches so the reader
+  can see at a glance where playoff contenders and coaching dismissals fell
+  relative to preseason expectations.
+
+  Args:
+    forecast (pd.DataFrame | None): Full-field forecast frame containing
+      ``school``, ``expected``, ``fbs_margin`` and ``surprise``.
+    cfp_teams (set[str] | None): Schools in the CFP bracket.
+    changes (pd.DataFrame | None): Coaching changes table for ``season``.
+    season (int): Season year for titles and filename.
+    filename (str | None): Output filename override.
+
+  Returns:
+    str | None: Path written, or ``None`` without enough forecast rows.
+  """
+  needed = {'school', 'expected', 'fbs_margin', 'surprise'}
+  if forecast is None or not needed <= set(forecast.columns):
+    return None
+  data = forecast.dropna(subset=['expected', 'fbs_margin']).copy()
+  if len(data) < _MIN_FORECAST_SCATTER_N:
+    return None
+
+  cfp_set = set(cfp_teams or ())
+  dismissed: set[str] = set()
+  if changes is not None and not changes.empty:
+    key = 'espn_school' if 'espn_school' in changes.columns else 'school'
+    dismissed = set(
+      changes[changes['departure_type'].isin(postseason.DISMISSAL_TYPES)][key]
+    )
+
+  is_cfp = data['school'].isin(cfp_set)
+  is_fired = data['school'].isin(dismissed) & (~is_cfp)
+  is_other = (~is_cfp) & (~is_fired)
+
+  figure, axes = plt.subplots(figsize=_FORECAST_FIGSIZE)
+  lo = float(min(data['expected'].min(), data['fbs_margin'].min())) - 3.0
+  hi = float(max(data['expected'].max(), data['fbs_margin'].max())) + 3.0
+  diag = np.linspace(lo, hi, 100)
+  axes.plot(diag, diag, color='black', linewidth=1.2, linestyle='--', zorder=1)
+  axes.fill_between(diag, diag, hi, color=_GOOD_QUADRANT, alpha=0.045, zorder=0)
+  axes.fill_between(diag, lo, diag, color=_BAD_QUADRANT, alpha=0.045, zorder=0)
+
+  axes.scatter(
+    data.loc[is_other, 'expected'],
+    data.loc[is_other, 'fbs_margin'],
+    s=46,
+    color=_RETAINED_COLOR,
+    alpha=0.55,
+    edgecolors='white',
+    linewidths=0.6,
+    label=f'Other FBS ({int(is_other.sum())})',
+    zorder=2,
+  )
+  if is_cfp.any():
+    axes.scatter(
+      data.loc[is_cfp, 'expected'],
+      data.loc[is_cfp, 'fbs_margin'],
+      s=96,
+      color=_CFP_TOP12_COLOR,
+      edgecolors='white',
+      linewidths=0.9,
+      label=f'CFP field ({int(is_cfp.sum())})',
+      zorder=4,
+    )
+  if is_fired.any():
+    axes.scatter(
+      data.loc[is_fired, 'expected'],
+      data.loc[is_fired, 'fbs_margin'],
+      s=110,
+      marker='X',
+      color=_IN_PROGRESS,
+      edgecolors='white',
+      linewidths=0.9,
+      label=f'Fired or resigned ({int(is_fired.sum())})',
+      zorder=5,
+    )
+
+  r_val = float(np.corrcoef(data['expected'], data['fbs_margin'])[0, 1])
+  axes.text(
+    lo + 1.2,
+    hi - 1.5,
+    'Ahead of preseason forecast',
+    fontsize=9,
+    color=_GOOD_QUADRANT,
+    va='top',
+  )
+  axes.text(
+    hi - 1.2,
+    lo + 1.5,
+    'Behind preseason forecast',
+    fontsize=9,
+    color=_BAD_QUADRANT,
+    ha='right',
+    va='bottom',
+  )
+  axes.set_xlim(lo, hi)
+  axes.set_ylim(lo, hi)
+
+  top_over = data.nlargest(5, 'surprise')['school']
+  top_under = data.nsmallest(5, 'surprise')['school']
+  cfp_top = data[is_cfp].nlargest(4, 'surprise')['school']
+  fired_p4 = (
+    data[is_fired & data['football_expenses'].ge(30e6)]['school']
+    if 'football_expenses' in data.columns
+    else data[is_fired].nsmallest(4, 'surprise')['school']
+  )
+  pick = list(
+    dict.fromkeys(
+      list(top_over) + list(top_under) + list(cfp_top) + list(fired_p4)
+    )
+  )
+  _annotate_points(
+    axes,
+    data,
+    'expected',
+    'fbs_margin',
+    annotate=pick,
+    max_labels=_FORECAST_MAX_LABELS,
+    max_optional=0,
+    fontsize=8,
+  )
+  axes.set_xlabel(
+    'Preseason forecast margin per game (from prior season + budget)'
+  )
+  axes.set_ylabel(f'{season} actual FBS point margin per game')
+  axes.set_title(
+    f'Preseason forecast vs {season} reality (r = {r_val:+.2f}, n = {len(data)})'
+  )
+  axes.grid(alpha=0.2, zorder=0)
+  axes.legend(
+    fontsize=8.5, loc='upper left', bbox_to_anchor=(0.0, 0.93), framealpha=0.92
+  )
+  figure.tight_layout()
+  return _save(figure, filename or f'forecast_surprises_{season}.png')
+
+
+def cfp_rounds_and_bowl_parity_chart(
+  cfp_rounds: pd.DataFrame | None,
+  ratios: pd.DataFrame | None,
+  season: int,
+  filename: str | None = None,
+) -> str | None:
+  """Plots the CFP round funnel beside 2026 matchup budget-ratio parity.
+
+  Left panel shows the richer team's win rate shrinking across CFP rounds
+  alongside the shrinking median budget gap between finalists.  Right panel
+  shows the distribution of richer/poorer budget ratios across regular-season
+  non-conference games, CFP First Round, non-playoff bowls and conference play.
+
+  Args:
+    cfp_rounds (pd.DataFrame | None): Output of
+      :func:`cfbmoney.postseason.cfp_round_breakdown`.
+    ratios (pd.DataFrame | None): Output of
+      :func:`cfbmoney.postseason.matchup_budget_ratios`.
+    season (int): Season year for panel labels.
+    filename (str | None): Output filename override.
+
+  Returns:
+    str | None: Path written, or ``None`` without data for either panel.
+  """
+  has_left = cfp_rounds is not None and not cfp_rounds.empty
+  has_right = ratios is not None and not ratios.empty
+  if not has_left and not has_right:
+    return None
+
+  cols = 2 if (has_left and has_right) else 1
+  figsize = _PARITY_FIGSIZE if cols == 2 else (8.5, 5.4)
+  figure, axes_arr = plt.subplots(1, cols, figsize=figsize)
+  axes_list = list(axes_arr) if cols == 2 else [axes_arr]
+  idx = 0
+
+  if has_left:
+    ax = axes_list[idx]
+    idx += 1
+    x = np.arange(len(cfp_rounds))
+    bar_colors = [
+      _CFP_TOP12_COLOR if r == 'First Round' else _RETAINED_COLOR
+      for r in cfp_rounds['round']
+    ]
+    bars = ax.bar(
+      x,
+      cfp_rounds['richer_rate'] * 100,
+      width=0.54,
+      color=bar_colors,
+      zorder=2,
+      label='Richer team win% (left axis)',
+    )
+    ax.axhline(50, color='#666666', linestyle='--', linewidth=1.0, zorder=1)
+    for bar, row in zip(bars, cfp_rounds.itertuples(), strict=True):
+      pct = row.richer_rate * 100
+      ax.text(
+        bar.get_x() + bar.get_width() / 2,
+        pct + 2.2,
+        f'{pct:.1f}%\n({int(row.richer_wins)}/{int(row.games)})',
+        ha='center',
+        va='bottom',
+        fontsize=8,
+        fontweight='bold' if row.round == 'First Round' else 'normal',
+      )
+    ax.set_xticks(x)
+    ax.set_xticklabels(
+      [str(r).replace('National ', 'Natl\n') for r in cfp_rounds['round']],
+      fontsize=8.5,
+    )
+    ax.set_ylim(0, 112)
+    ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(decimals=0))
+    ax.set_ylabel('Games won by the bigger budget (%)')
+    ax.set_title('CFP money edge narrows as peers meet (2023-25)')
+    ax.grid(axis='y', alpha=0.2, zorder=0)
+
+    ax_r = ax.twinx()
+    ax_r.plot(
+      x,
+      cfp_rounds['median_ratio'],
+      color=_CFP_RANKED_COLOR,
+      marker='D',
+      markersize=7,
+      linewidth=2.2,
+      linestyle='--',
+      zorder=4,
+      label='Median budget gap (right axis)',
+    )
+    ratio_top = max(2.0, float(cfp_rounds['median_ratio'].max()) + 0.35)
+    ratio_lo = 0.85
+    ax_r.set_ylim(ratio_lo, ratio_top)
+    for pos, row in zip(x, cfp_rounds.itertuples(), strict=True):
+      ratio = float(row.median_ratio)
+      pct = float(row.richer_rate) * 100
+      bar_ny = pct / 112.0
+      ratio_ny = (ratio - ratio_lo) / (ratio_top - ratio_lo)
+      near_top = (
+        pct >= _PARITY_TALL_BAR_PCT
+        and -0.04 <= (bar_ny - ratio_ny) < _PARITY_EDGE_PROXIMITY
+      )
+      ax_r.annotate(
+        f'{ratio:.2f}x',
+        (pos, ratio),
+        textcoords='offset points',
+        xytext=(0, -15 if near_top else 9),
+        ha='center',
+        fontsize=8,
+        fontweight='bold',
+        color='#9a5b00',
+        bbox=_LABEL_BOX,
+        zorder=5,
+      )
+    ax_r.set_ylabel('Median budget ratio (richer / poorer)', color='#9a5b00')
+    ax_r.tick_params(axis='y', colors='#9a5b00')
+    h1, l1 = ax.get_legend_handles_labels()
+    h2, l2 = ax_r.get_legend_handles_labels()
+    ax.legend(
+      h1 + h2, l1 + l2, fontsize=7.6, loc='upper right', framealpha=0.92
+    )
+
+  if has_right:
+    ax = axes_list[idx]
+    present = [
+      s for s in postseason.RATIO_SETTINGS if s in set(ratios['setting'])
+    ]
+    order = list(reversed(present))
+    rng = np.random.default_rng(42)
+    y_pos = np.arange(len(order))
+    palette = {
+      'Non-conf FBS': _RETAINED_COLOR,
+      'CFP First Round': _CFP_TOP12_COLOR,
+      'Non-playoff bowls': _IN_PROGRESS,
+      'Conference play': '#78909c',
+    }
+    max_ratio = float(ratios['ratio'].max())
+    for pos, setting in zip(y_pos, order, strict=True):
+      vals = ratios[ratios['setting'] == setting]['ratio'].to_numpy(dtype=float)
+      color = palette.get(setting, _RETAINED_COLOR)
+      jitter = rng.uniform(
+        -_PARITY_STRIP_JITTER, _PARITY_STRIP_JITTER, len(vals)
+      )
+      ax.scatter(
+        vals,
+        pos + jitter,
+        s=58 if len(vals) <= 10 else (28 if len(vals) <= 45 else 14),
+        color=color,
+        alpha=0.85 if len(vals) <= 45 else 0.35,
+        edgecolors='white' if len(vals) <= 45 else 'none',
+        linewidths=0.6,
+        zorder=3,
+      )
+      med = float(np.median(vals))
+      q25, q75 = float(np.percentile(vals, 25)), float(np.percentile(vals, 75))
+      ax.plot([q25, q75], [pos, pos], color='black', linewidth=3.0, zorder=4)
+      ax.scatter(
+        [med],
+        [pos],
+        s=72,
+        marker='|',
+        color='black',
+        linewidths=2.6,
+        zorder=5,
+      )
+      mis_pct = float((vals >= postseason.MISMATCH_RATIO).mean()) * 100
+      ax.text(
+        max_ratio * 1.15,
+        pos,
+        f'med {med:.2f}x\n{mis_pct:.0f}% >= 2x (n={len(vals)})',
+        va='center',
+        ha='left',
+        fontsize=7.8,
+        fontweight='bold'
+        if setting in ('Non-playoff bowls', 'CFP First Round')
+        else 'normal',
+        color='#263238',
+      )
+    ax.axvline(
+      postseason.MISMATCH_RATIO,
+      color=_IN_PROGRESS,
+      linestyle='--',
+      linewidth=1.2,
+      zorder=2,
+      label='2x mismatch bar',
+    )
+    ax.set_xscale('log')
+    ticks = [t for t in _PARITY_RATIO_TICKS if t <= max_ratio * 1.1]
+    ax.set_xticks(ticks)
+    ax.set_xticklabels([f'{t:g}x' for t in ticks])
+    ax.minorticks_off()
+    ax.set_xlim(0.95, max_ratio * _PARITY_X_HEADROOM)
+    ax.set_ylim(_PARITY_YLIM_BOTTOM, len(order) - 1 + _PARITY_YLIM_TOP_PAD)
+    ax.set_yticks(y_pos)
+    ax.set_yticklabels(order, fontsize=8.8)
+    ax.set_xlabel('Matchup budget ratio (richer / poorer, log scale)')
+    ax.set_title(f'{season} matchup budget gaps by game setting')
+    ax.grid(axis='x', alpha=0.2, zorder=0)
+    iqr_handle = plt.Line2D(
+      [],
+      [],
+      color='black',
+      linewidth=3.0,
+      marker='|',
+      markersize=9,
+      markeredgewidth=2.2,
+      label='IQR and median',
+    )
+    h_r, l_r = ax.get_legend_handles_labels()
+    ax.legend(
+      [iqr_handle, *h_r],
+      ['IQR and median', *l_r],
+      fontsize=8,
+      loc='lower center',
+      ncol=2,
+      framealpha=0.92,
+    )
+
+  figure.suptitle(
+    f'Why postseason edges diverge: CFP round funnel and {season} bowl parity',
+    fontsize=12.5,
+  )
+  figure.tight_layout()
+  return _save(figure, filename or 'cfp_rounds_and_bowl_parity.png')

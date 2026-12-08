@@ -1349,6 +1349,92 @@ def bowl_selection_audit(
   return left_out, mismatches, summary
 
 
+#: Ordered game settings for the matchup budget-ratio comparison.
+RATIO_SETTINGS = (
+  'Non-conf FBS',
+  'CFP First Round',
+  'Non-playoff bowls',
+  'Conference play',
+)
+
+
+def matchup_budget_ratios(
+  panel: pd.DataFrame,
+  games: pd.DataFrame,
+  postseason_frame: pd.DataFrame | None,
+  season: int,
+) -> pd.DataFrame:
+  """Computes per-game richer/poorer budget ratios across game settings.
+
+  Compares regular-season non-conference FBS games, conference games,
+  CFP First-Round matchups, and scheduled/completed non-playoff bowls
+  for ``season`` so the report can visualise why bowl pairings flatten
+  the budget edge.
+
+  Args:
+    panel (pd.DataFrame): Multi-season analysis frame with spending.
+    games (pd.DataFrame): Long team-game frame for ``season``.
+    postseason_frame (pd.DataFrame | None): Postseason matchups for
+      ``season``.
+    season (int): Season year.
+
+  Returns:
+    pd.DataFrame: One row per priced game with ``setting`` and ``ratio``.
+  """
+  spend = trends.season_money(panel, season)
+  if spend.empty:
+    return pd.DataFrame()
+
+  rows: list[dict[str, object]] = []
+  if games is not None and not games.empty:
+    played = trends.played_games(games)
+    if 'game_id' in played.columns:
+      unique_games = played.drop_duplicates('game_id')
+    else:
+      pairs = [
+        tuple(sorted((str(a), str(b)))) + (int(w),)
+        for a, b, w in zip(
+          played['school'], played['opponent'], played['week'], strict=True
+        )
+      ]
+      unique_games = played.assign(_pair=pairs).drop_duplicates('_pair')
+    for game_type, label in (
+      ('nonconf_fbs', 'Non-conf FBS'),
+      ('conference', 'Conference play'),
+    ):
+      sub = unique_games[unique_games['game_type'] == game_type]
+      sa = sub['school'].map(spend)
+      sb = sub['opponent'].map(spend)
+      valid = sa.notna() & sb.notna() & (sa > 0) & (sb > 0)
+      ratios = np.maximum(sa[valid], sb[valid]) / np.minimum(
+        sa[valid], sb[valid]
+      )
+      for val in ratios:
+        rows.append({'setting': label, 'ratio': float(val)})
+
+  if postseason_frame is not None and not postseason_frame.empty:
+    for row in postseason_frame.itertuples():
+      ta, tb = str(row.team_a), str(row.team_b)
+      if ta == _TBD_TEAM or tb == _TBD_TEAM:
+        continue
+      sa, sb = spend.get(ta, np.nan), spend.get(tb, np.nan)
+      if pd.isna(sa) or pd.isna(sb) or min(sa, sb) <= 0:
+        continue
+      is_cfp = bool(row.is_cfp)
+      if is_cfp:
+        rnd = _cfp_round_name(
+          getattr(row, 'bowl_name', ''), getattr(row, 'cfp_round', None)
+        )
+        if rnd != 'First Round':
+          continue
+        label = 'CFP First Round'
+      else:
+        label = 'Non-playoff bowls'
+      rows.append({'setting': label, 'ratio': float(max(sa, sb) / min(sa, sb))})
+
+  return pd.DataFrame(rows)
+
+
 def bowl_extremes(
   merged: pd.DataFrame,
   games: pd.DataFrame,
