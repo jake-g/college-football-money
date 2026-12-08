@@ -40,6 +40,37 @@ MARGIN = 'point_margin_per_game'
 #: Teams in the expanded College Football Playoff field.
 CFP_FIELD_SIZE = 12
 
+#: Number of CFP teams receiving a first-round bye.
+CFP_BYE_SEEDS = 4
+
+#: Highest seed hosting a first-round campus CFP game.
+CFP_HOST_MAX_SEED = 8
+
+#: Margin threshold (points) for a one-score championship game.
+ONE_SCORE_MARGIN = 8
+
+#: Default rows in the scheduled bowl-mismatch watchlist.
+BOWL_MISMATCH_TOP_N = 6
+
+#: Ordered College Football Playoff rounds.
+CFP_ROUND_ORDER = (
+  'First Round',
+  'Quarterfinal',
+  'Semifinal',
+  'National Championship',
+)
+
+#: Substrings mapping bowl names to CFP round labels for legacy frames.
+_CFP_ROUND_KEYWORDS = (
+  ('First Round', 'First Round'),
+  ('Quarterfinal', 'Quarterfinal'),
+  ('Semifinal', 'Semifinal'),
+  ('National Championship', 'National Championship'),
+)
+
+#: Placeholder name for undetermined postseason opponents.
+_TBD_TEAM = 'TBD'
+
 #: Maximum losses for a team to be tested in the CFP budget-wall analysis.
 WALL_MAX_LOSSES = 3
 
@@ -182,23 +213,59 @@ def _selection_ols(frame: pd.DataFrame) -> dict[str, float]:
   }
 
 
+def _completed_postseason(frame: pd.DataFrame) -> pd.DataFrame:
+  """Filters a postseason frame to completed games when a status flag exists."""
+  if frame.empty or 'completed' not in frame.columns:
+    return frame
+  return frame[frame['completed'].fillna(False).astype(bool)]
+
+
+def _cfp_round_name(bowl_name: object, existing: object = None) -> str:
+  """Resolves a CFP round label from an explicit column or bowl headline."""
+  if isinstance(existing, str) and existing.strip():
+    return existing.strip()
+  text = str(bowl_name or '')
+  for keyword, label in _CFP_ROUND_KEYWORDS:
+    if keyword in text:
+      return label
+  return 'CFP'
+
+
+def _season_record_map(
+  merged: pd.DataFrame,
+) -> dict[str, str]:
+  """Builds a school -> ``W-L`` display mapping from a season analysis frame."""
+  out: dict[str, str] = {}
+  if merged.empty or not {'school', 'wins', 'losses'} <= set(merged.columns):
+    return out
+  for row in merged.itertuples():
+    if not pd.isna(row.wins) and not pd.isna(row.losses):
+      out[str(row.school)] = f'{int(row.wins)}-{int(row.losses)}'
+  return out
+
+
 def cfp_budget_wall(
   panel: pd.DataFrame,
   games_by_season: Mapping[int, pd.DataFrame],
   rankings_by_season: Mapping[int, pd.DataFrame],
   season: int,
+  bracket_teams: set[str] | None = None,
 ) -> tuple[dict[str, float], pd.DataFrame, pd.DataFrame, pd.DataFrame]:
   """Tests whether the CFP committee favors bigger budgets given record.
 
-  Compares regular-season contenders (at most :data:`WALL_MAX_LOSSES`
-  losses) who made the CFP Top 25 against those left unranked, both
-  across all of FBS and within Power Four plus Notre Dame.
+  Compares contenders (at most :data:`WALL_MAX_LOSSES` losses) who made
+  the CFP Top 25 against those left unranked, both across all of FBS and
+  within Power Four plus Notre Dame.  Each season's game log is cut at
+  ``poll_week - 1`` so penultimate polls use regular-season records and
+  Selection Sunday polls include conference championship games.
 
   Args:
     panel (pd.DataFrame): Multi-season frame with spending and conferences.
     games_by_season (Mapping[int, pd.DataFrame]): Team-game frames.
-    rankings_by_season (Mapping[int, pd.DataFrame]): Penultimate CFP polls.
+    rankings_by_season (Mapping[int, pd.DataFrame]): CFP polls per season.
     season (int): Current season for the detail tables and scatter frame.
+    bracket_teams (set[str] | None): Optional actual CFP bracket schools for
+      ``season`` so auto-bids and displaced teams are tagged on the scatter.
 
   Returns:
     tuple[dict[str, float], pd.DataFrame, pd.DataFrame, pd.DataFrame]:
@@ -207,6 +274,7 @@ def cfp_budget_wall(
     plotting frame of teams with at least :data:`WALL_PLOT_MIN_WINS` wins.
   """
   frames = []
+  current_includes_ccg = False
   for year, ranks in sorted(rankings_by_season.items()):
     games = games_by_season.get(year)
     if ranks is None or ranks.empty or games is None or games.empty:
@@ -216,7 +284,17 @@ def cfp_budget_wall(
       continue
     played = trends.played_games(games)
     end = trends.regular_season_weeks(games)
-    reg = played[played['week'] <= end] if end else played
+    poll_week = (
+      int(ranks['week'].dropna().iloc[0])
+      if 'week' in ranks.columns and ranks['week'].notna().any()
+      else 0
+    )
+    cut = poll_week - 1 if poll_week > 1 else end
+    if end and cut > end + 1:
+      cut = end + 1
+    if int(year) == season and end and cut > end:
+      current_includes_ccg = True
+    reg = played[played['week'] <= cut] if cut else played
     won = reg['margin'] > 0
     rec = pd.DataFrame(
       {
@@ -269,11 +347,21 @@ def cfp_budget_wall(
       'ols_p4_t': ols_p4.get('t', float('nan')),
       'ols_p4_p': ols_p4.get('p', float('nan')),
       'ols_p4_n': ols_p4.get('n', float('nan')),
+      'includes_ccg': float(current_includes_ccg),
     }
 
   current = all_teams[all_teams['season'] == season].copy()
   if current.empty:
     return summary, empty, empty, empty
+
+  if bracket_teams:
+    current['in_bracket'] = current['school'].isin(bracket_teams)
+    current['is_autobid'] = current['in_bracket'] & (~current['in_top12'])
+    current['is_displaced'] = current['in_top12'] & (~current['in_bracket'])
+  else:
+    current['in_bracket'] = current['in_top12']
+    current['is_autobid'] = False
+    current['is_displaced'] = False
 
   unranked_contenders = (
     current[(current['losses'] <= UNRANKED_MAX_LOSSES) & (~current['in_top25'])]
@@ -299,22 +387,27 @@ def championship_weekend(
   rankings_by_season: Mapping[int, pd.DataFrame],
   season: int,
 ) -> tuple[pd.DataFrame, dict[str, float]]:
-  """Builds the conference championship matchups and historical richer rate.
+  """Builds the conference championship matchups, results and richer win rate.
 
   Championship games sit in ``regular_season_weeks + 1`` of each season.
+  Pass the poll entering championship week in ``rankings_by_season`` so
+  finalists carry their pre-game CFP ranks.
 
   Args:
     panel (pd.DataFrame): Multi-season analysis table.
     games_by_season (Mapping[int, pd.DataFrame]): Team-game frames.
-    rankings_by_season (Mapping[int, pd.DataFrame]): CFP rankings per season.
+    rankings_by_season (Mapping[int, pd.DataFrame]): CFP rankings per season
+      (entering championship week for ``season``).
     season (int): Current season.
 
   Returns:
     tuple[pd.DataFrame, dict[str, float]]: Current-season title-game
-    matchups (one row per game) and historical 2023-25 richer-side stats.
+    matchups/results (one row per game) and historical + current-season
+    richer-side summary stats.
   """
   past_wins = 0
   past_games = 0
+  past_seasons: list[int] = []
   matchup_rows = []
   rank_map: dict[str, int] = {}
   cur_ranks = rankings_by_season.get(season)
@@ -341,6 +434,8 @@ def championship_weekend(
       rich = played[
         own.notna() & opp.notna() & (own > opp) & (played['margin'] != 0)
       ]
+      if not rich.empty:
+        past_seasons.append(int(year))
       past_wins += int((rich['margin'] > 0).sum())
       past_games += int(len(rich))
     elif year == season:
@@ -362,9 +457,11 @@ def championship_weekend(
         seen.add(pair)
         a, b = str(row.school), str(row.opponent)
         sa, sb = spend.get(a, np.nan), spend.get(b, np.nan)
-        # Put the richer team first for easy scanning.
+        pa = getattr(row, 'points_for', np.nan)
+        pb = getattr(row, 'points_against', np.nan)
+        # Put the richer team first for easy scanning, keeping scores aligned.
         if not pd.isna(sa) and not pd.isna(sb) and sb > sa:
-          a, b, sa, sb = b, a, sb, sa
+          a, b, sa, sb, pa, pb = b, a, sb, sa, pb, pa
         ra = (
           f'{int(rec.at[a, "wins"])}-{int(rec.at[a, "losses"])}'
           if a in rec.index
@@ -380,6 +477,22 @@ def championship_weekend(
           if not pd.isna(sa) and not pd.isna(sb) and min(sa, sb) > 0
           else np.nan
         )
+        done = bool(row.completed) and not pd.isna(pa) and not pd.isna(pb)
+        if done and pa != pb:
+          winner, loser = (a, b) if pa > pb else (b, a)
+          score = f'{int(max(pa, pb))}-{int(min(pa, pb))}'
+          margin = float(abs(pa - pb))
+          richer_won: object = (
+            bool(pa > pb)
+            if not pd.isna(sa) and not pd.isna(sb) and sa != sb
+            else np.nan
+          )
+          one_score = bool(margin <= ONE_SCORE_MARGIN)
+        else:
+          winner, loser, score = '', '', ''
+          margin = np.nan
+          richer_won = np.nan
+          one_score = False
         matchup_rows.append(
           {
             'conference': str(row.conference),
@@ -393,7 +506,13 @@ def championship_weekend(
             'poorer_record': rb,
             'poorer_spend': sb,
             'budget_ratio': ratio,
-            'completed': bool(row.completed),
+            'completed': done,
+            'winner': winner,
+            'loser': loser,
+            'score': score,
+            'margin': margin,
+            'richer_won': richer_won,
+            'one_score': one_score,
           }
         )
 
@@ -404,13 +523,103 @@ def championship_weekend(
       'past_games': float(past_games),
       'past_rate': float(past_wins / past_games),
       'past_p': float(stats.binomtest(past_wins, past_games, 0.5).pvalue),
+      'past_first': float(min(past_seasons)),
+      'past_last': float(max(past_seasons)),
     }
   matchups = pd.DataFrame(matchup_rows)
   if not matchups.empty:
     matchups = matchups.sort_values(
       ['is_power', 'budget_ratio'], ascending=[False, False]
     ).reset_index(drop=True)
+    decided = matchups[matchups['completed'] & matchups['richer_won'].notna()]
+    if not decided.empty:
+      cur_w = int(decided['richer_won'].astype(bool).sum())
+      cur_g = int(len(decided))
+      p4_dec = decided[decided['is_power']]
+      history.update(
+        {
+          'current_wins': float(cur_w),
+          'current_games': float(cur_g),
+          'current_rate': float(cur_w / cur_g),
+          'current_p4_wins': float(p4_dec['richer_won'].astype(bool).sum()),
+          'current_p4_games': float(len(p4_dec)),
+          'current_one_score': float(decided['one_score'].sum()),
+        }
+      )
+      if past_games > 0:
+        tot_w = past_wins + cur_w
+        tot_g = past_games + cur_g
+        history.update(
+          {
+            'pooled_wins': float(tot_w),
+            'pooled_games': float(tot_g),
+            'pooled_rate': float(tot_w / tot_g),
+            'pooled_p': float(stats.binomtest(tot_w, tot_g, 0.5).pvalue),
+          }
+        )
   return matchups, history
+
+
+def cfp_round_breakdown(
+  panel: pd.DataFrame,
+  postseason_by_season: Mapping[int, pd.DataFrame],
+) -> pd.DataFrame:
+  """Summarises the richer team's CFP win rate by playoff round.
+
+  Args:
+    panel (pd.DataFrame): Multi-season analysis frame with spending.
+    postseason_by_season (Mapping[int, pd.DataFrame]): Postseason game frames.
+
+  Returns:
+    pd.DataFrame: One row per CFP round in bracket order with ``round``,
+    ``games``, ``richer_wins``, ``richer_rate``, ``median_ratio`` and
+    ``mean_margin``.
+  """
+  rows = []
+  for year, frame in sorted(postseason_by_season.items()):
+    if frame is None or frame.empty:
+      continue
+    done = _completed_postseason(frame)
+    done = done[done['is_cfp'].astype(bool)]
+    if done.empty:
+      continue
+    spend = trends.season_money(panel, year)
+    if spend.empty:
+      continue
+    for row in done.itertuples():
+      sw = spend.get(row.winner, np.nan)
+      sl = spend.get(row.loser, np.nan)
+      if pd.isna(sw) or pd.isna(sl) or sw == sl:
+        continue
+      rows.append(
+        {
+          'round': _cfp_round_name(
+            getattr(row, 'bowl_name', ''), getattr(row, 'cfp_round', None)
+          ),
+          'richer_won': bool(sw > sl),
+          'ratio': float(max(sw, sl) / min(sw, sl)),
+          'margin': float(row.margin),
+        }
+      )
+  if not rows:
+    return pd.DataFrame()
+  df = pd.DataFrame(rows)
+  order = [r for r in CFP_ROUND_ORDER if r in set(df['round'])]
+  extra = [r for r in df['round'].unique() if r not in order]
+  out = []
+  for label in order + extra:
+    sub = df[df['round'] == label]
+    out.append(
+      {
+        'round': label,
+        'games': int(len(sub)),
+        'richer_wins': int(sub['richer_won'].sum()),
+        'richer_rate': float(sub['richer_won'].mean()),
+        'median_ratio': float(sub['ratio'].median()),
+        'mean_margin': float(sub['margin'].mean()),
+      }
+    )
+  return pd.DataFrame(out)
 
 
 def postseason_money_edge(
@@ -419,44 +628,59 @@ def postseason_money_edge(
   schedule_split: pd.DataFrame | None = None,
   ccg_history: dict[str, float] | None = None,
   season: int | None = None,
+  reg_mismatch_summary: pd.DataFrame | None = None,
 ) -> tuple[pd.DataFrame, dict[str, float], pd.DataFrame]:
   """Measures whether the bigger budget wins bowl games and CFP rounds.
 
   Args:
     panel (pd.DataFrame): Multi-season analysis frame with spending.
-    postseason_by_season (Mapping[int, pd.DataFrame]): Completed FBS-vs-FBS
-      postseason frames from :func:`cfbmoney.build.build_postseason_frame`.
+    postseason_by_season (Mapping[int, pd.DataFrame]): FBS-vs-FBS postseason
+      frames from :func:`cfbmoney.build.build_postseason_frame` (scheduled
+      rows are ignored automatically).
     schedule_split (pd.DataFrame | None): Output of
       :func:`cfbmoney.insights.schedule_split` for regular-season context.
     ccg_history (dict[str, float] | None): Historical conference title rate
       from :func:`championship_weekend`.
     season (int | None): In-progress season to exclude from completed-season
       context averages.
+    reg_mismatch_summary (pd.DataFrame | None): Per-season regular-season
+      2x-mismatch summary from :func:`cfbmoney.trends.upsets`, enabling a
+      direct Fisher test against 2x+ non-playoff bowl mismatches.
 
   Returns:
     tuple[pd.DataFrame, dict[str, float], pd.DataFrame]: Per-season bowl and
-    CFP table, pooled test summary dict, and a 5-row game-context frame for
-    plotting (Non-conf FBS, Conf titles, CFP Playoff, Conf regular season,
-    Non-playoff bowls).
+    CFP table, pooled test summary dict, and a game-context frame for
+    plotting.
   """
   game_rows = []
   for year, frame in sorted(postseason_by_season.items()):
     if frame is None or frame.empty:
       continue
+    done_frame = _completed_postseason(frame)
+    if done_frame.empty:
+      continue
     spend = trends.season_money(panel, year)
     if spend.empty:
       continue
-    for row in frame.itertuples():
+    for row in done_frame.itertuples():
       sw = spend.get(row.winner, np.nan)
       sl = spend.get(row.loser, np.nan)
       if pd.isna(sw) or pd.isna(sl) or sw == sl:
         continue
       richer_won = bool(sw > sl)
       ratio = float(max(sw, sl) / min(sw, sl))
+      cfp_round = (
+        _cfp_round_name(
+          getattr(row, 'bowl_name', ''), getattr(row, 'cfp_round', None)
+        )
+        if bool(row.is_cfp)
+        else ''
+      )
       game_rows.append(
         {
           'season': int(year),
           'is_cfp': bool(row.is_cfp),
+          'cfp_round': cfp_round,
           'richer_won': richer_won,
           'ratio': ratio,
           'richer_margin': float(row.margin if richer_won else -row.margin),
@@ -490,9 +714,13 @@ def postseason_money_edge(
   by_season = pd.DataFrame(by_season_rows)
 
   bowls_all = games[~games['is_cfp']]
+  bowls_mis = bowls_all[bowls_all['ratio'] >= MISMATCH_RATIO]
   cfp_all = games[games['is_cfp']]
   cfp_mis = cfp_all[cfp_all['ratio'] >= MISMATCH_RATIO]
+  cfp_r1 = cfp_all[cfp_all['cfp_round'] == 'First Round']
   summary: dict[str, float] = {
+    'first_season': float(games['season'].min()),
+    'last_season': float(games['season'].max()),
     'bowl_games': float(len(bowls_all)),
     'bowl_wins': float(bowls_all['richer_won'].sum()),
     'bowl_rate': float(bowls_all['richer_won'].mean())
@@ -504,6 +732,18 @@ def postseason_money_edge(
       ).pvalue
     )
     if len(bowls_all) >= MIN_TEST_GAMES
+    else float('nan'),
+    'bowl_mismatch_games': float(len(bowls_mis)),
+    'bowl_mismatch_wins': float(bowls_mis['richer_won'].sum()),
+    'bowl_mismatch_rate': float(bowls_mis['richer_won'].mean())
+    if len(bowls_mis)
+    else float('nan'),
+    'bowl_mismatch_p': float(
+      stats.binomtest(
+        int(bowls_mis['richer_won'].sum()), len(bowls_mis), 0.5
+      ).pvalue
+    )
+    if len(bowls_mis) >= MIN_TEST_GAMES
     else float('nan'),
     'cfp_games': float(len(cfp_all)),
     'cfp_wins': float(cfp_all['richer_won'].sum()),
@@ -519,7 +759,35 @@ def postseason_money_edge(
     else float('nan'),
     'cfp_mismatch_games': float(len(cfp_mis)),
     'cfp_mismatch_wins': float(cfp_mis['richer_won'].sum()),
+    'cfp_first_round_games': float(len(cfp_r1)),
+    'cfp_first_round_wins': float(cfp_r1['richer_won'].sum()),
+    'cfp_first_round_rate': float(cfp_r1['richer_won'].mean())
+    if len(cfp_r1)
+    else float('nan'),
   }
+
+  reg_mis_w = 0
+  reg_mis_g = 0
+  if reg_mismatch_summary is not None and not reg_mismatch_summary.empty:
+    done_mis = (
+      reg_mismatch_summary[reg_mismatch_summary['season'] < season]
+      if season is not None
+      else reg_mismatch_summary
+    )
+    if not done_mis.empty:
+      reg_mis_g = int(done_mis['mismatches'].sum())
+      reg_mis_w = int(reg_mis_g - done_mis['upsets'].sum())
+      if reg_mis_g:
+        summary['reg_mismatch_games'] = float(reg_mis_g)
+        summary['reg_mismatch_wins'] = float(reg_mis_w)
+        summary['reg_mismatch_rate'] = float(reg_mis_w / reg_mis_g)
+      if reg_mis_g and len(bowls_mis) >= MIN_TEST_GAMES:
+        bm_w = int(bowls_mis['richer_won'].sum())
+        bm_g = int(len(bowls_mis))
+        _, p_mis = stats.fisher_exact(
+          [[bm_w, bm_g - bm_w], [reg_mis_w, reg_mis_g - reg_mis_w]]
+        )
+        summary['bowl_vs_reg_mismatch_p'] = float(p_mis)
 
   context_rows = []
   if schedule_split is not None and not schedule_split.empty:
@@ -539,6 +807,22 @@ def postseason_money_edge(
       c_w = int(
         (done['conference_richer_win'] * done['conference_games']).round().sum()
       )
+      if reg_mis_g and len(cfp_r1) >= MIN_TEST_GAMES:
+        context_rows.append(
+          {
+            'context': 'CFP First Round',
+            'rate': float(cfp_r1['richer_won'].mean()),
+            'games': int(len(cfp_r1)),
+          }
+        )
+      if reg_mis_g:
+        context_rows.append(
+          {
+            'context': 'Reg season (2x+ gap)',
+            'rate': reg_mis_w / reg_mis_g,
+            'games': reg_mis_g,
+          }
+        )
       context_rows.append(
         {
           'context': 'Non-conf FBS',
@@ -577,6 +861,14 @@ def postseason_money_edge(
             'games': int(len(bowls_all)),
           }
         )
+      if reg_mis_g and len(bowls_mis) >= MIN_TEST_GAMES:
+        context_rows.append(
+          {
+            'context': 'Bowls (2x+ gap)',
+            'rate': float(bowls_mis['richer_won'].mean()),
+            'games': int(len(bowls_mis)),
+          }
+        )
       if c_g and len(bowls_all):
         _, p_vs_conf = stats.fisher_exact(
           [
@@ -588,27 +880,495 @@ def postseason_money_edge(
           ]
         )
         summary['bowl_vs_conf_p'] = float(p_vs_conf)
+        summary['conf_rate'] = float(c_w / c_g)
   context = pd.DataFrame(context_rows)
   return by_season, summary, context
+
+
+def _bracket_participants(post_frame: pd.DataFrame) -> dict[str, float]:
+  """Extracts CFP bracket schools and their official seeds from a postseason frame."""
+  seeds: dict[str, float] = {}
+  if post_frame.empty or 'is_cfp' not in post_frame.columns:
+    return seeds
+  cfp = post_frame[post_frame['is_cfp'].astype(bool)]
+  for row in cfp.itertuples():
+    for col_t, col_s in (('team_a', 'seed_a'), ('team_b', 'seed_b')):
+      team = getattr(row, col_t, None)
+      if not isinstance(team, str) or not team.strip() or team == _TBD_TEAM:
+        continue
+      seed = getattr(row, col_s, np.nan)
+      if team not in seeds or (pd.isna(seeds[team]) and not pd.isna(seed)):
+        seeds[team] = float(seed) if not pd.isna(seed) else np.nan
+    for col_t in ('winner', 'loser'):
+      team = getattr(row, col_t, None)
+      if (
+        isinstance(team, str)
+        and team.strip()
+        and team != _TBD_TEAM
+        and team not in seeds
+      ):
+        seeds[team] = np.nan
+  return seeds
+
+
+def cfp_bracket_analysis(
+  panel: pd.DataFrame,
+  merged: pd.DataFrame,
+  rankings_by_season: Mapping[int, pd.DataFrame],
+  postseason_by_season: Mapping[int, pd.DataFrame],
+  season: int,
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict[str, object]]:
+  """Analyses the actual CFP bracket versus the committee's Top 12 rankings.
+
+  Compares historical and current CFP bracket budgets against Final CFP Top 12
+  polls (capturing conference-champion auto-bid swaps), builds the seeded
+  12-team field for ``season``, and tabulates First-Round campus matchups.
+
+  Args:
+    panel (pd.DataFrame): Multi-season analysis table with spending.
+    merged (pd.DataFrame): Current-season analysis table.
+    rankings_by_season (Mapping[int, pd.DataFrame]): Latest/final CFP poll per
+      season.
+    postseason_by_season (Mapping[int, pd.DataFrame]): Postseason frames per
+      season (may include scheduled games for ``season``).
+    season (int): Current season.
+
+  Returns:
+    tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict[str, object]]:
+    Per-season bracket history, current-season seeded bracket field,
+    current-season First-Round campus matchups, and summary tier statistics.
+  """
+  empty = pd.DataFrame()
+  hist_rows = []
+  for year, post_frame in sorted(postseason_by_season.items()):
+    if post_frame is None or post_frame.empty:
+      continue
+    participants = _bracket_participants(post_frame)
+    if not participants:
+      continue
+    spend = trends.season_money(panel, year)
+    if spend.empty:
+      continue
+    q80 = float(spend.quantile(TOP_FIFTH_QUANTILE))
+    bs = spend.reindex(list(participants)).dropna()
+    if bs.empty:
+      continue
+    p4_schools = set(
+      panel[
+        (panel['season'] == year)
+        & (
+          panel['conference'].isin(config.POWER_CONFERENCES)
+          | (panel['school'] == 'Notre Dame')
+        )
+      ]['school']
+    )
+    ranks = rankings_by_season.get(year)
+    poll_top12: list[str] = []
+    poll_median = np.nan
+    poll_top5 = np.nan
+    if ranks is not None and not ranks.empty:
+      t12 = ranks[ranks['cfp_rank'] <= CFP_FIELD_SIZE]
+      poll_top12 = list(t12['school'])
+      p12s = spend.reindex(poll_top12).dropna()
+      if not p12s.empty:
+        poll_median = float(p12s.median())
+        poll_top5 = float((p12s >= q80).sum())
+    autobid_in: list[str] = []
+    autobid_out: list[str] = []
+    if len(participants) >= CFP_FIELD_SIZE and poll_top12:
+      autobid_in = sorted(set(participants) - set(poll_top12))
+      autobid_out = sorted(set(poll_top12) - set(participants))
+    cheapest = str(bs.idxmin())
+    hist_rows.append(
+      {
+        'season': int(year),
+        'bracket_n': int(len(participants)),
+        'poll_top12_median': poll_median,
+        'poll_top12_top_fifth': poll_top5,
+        'bracket_top_fifth': int((bs >= q80).sum()),
+        'bracket_median': float(bs.median()),
+        'cheapest_bracket': cheapest,
+        'cheapest_bracket_budget': float(bs.min()),
+        'g6_in_bracket': int(
+          sum(1 for t in participants if t not in p4_schools)
+        ),
+        'autobid_in': ', '.join(autobid_in),
+        'autobid_out': ', '.join(autobid_out),
+      }
+    )
+
+  bracket_history = pd.DataFrame(hist_rows)
+  cur_post = postseason_by_season.get(season)
+  if cur_post is None or cur_post.empty or merged.empty:
+    return bracket_history, empty, empty, {}
+
+  cur_participants = _bracket_participants(cur_post)
+  if not cur_participants:
+    return bracket_history, empty, empty, {}
+
+  spend_now = trends.season_money(panel, season)
+  q80_now = (
+    float(spend_now.quantile(TOP_FIFTH_QUANTILE))
+    if not spend_now.empty
+    else np.nan
+  )
+  cur_ranks = rankings_by_season.get(season)
+  rank_map: dict[str, int] = {}
+  if cur_ranks is not None and not cur_ranks.empty:
+    rank_map = dict(
+      zip(cur_ranks['school'], cur_ranks['cfp_rank'].astype(int), strict=True)
+    )
+  top12_set = {s for s, r in rank_map.items() if r <= CFP_FIELD_SIZE}
+
+  priced = merged.set_index('school')
+  budget_ranks = merged.set_index('school')[MONEY].rank(
+    ascending=False, method='min'
+  )
+  records = _season_record_map(merged)
+
+  # Identify bye teams from Quarterfinal pairings when seeds are missing.
+  cfp_games = cur_post[cur_post['is_cfp'].astype(bool)].copy()
+  field_rows = []
+  for school, raw_seed in cur_participants.items():
+    seed = (
+      int(raw_seed)
+      if not pd.isna(raw_seed)
+      else rank_map.get(school, CFP_FIELD_SIZE)
+    )
+    if seed <= CFP_BYE_SEEDS:
+      role = 'First-round bye'
+    elif seed <= CFP_HOST_MAX_SEED:
+      role = 'First-round host'
+    else:
+      role = 'First-round visitor'
+    conf = (
+      str(priced.at[school, 'conference']) if school in priced.index else ''
+    )
+    exp = (
+      float(priced.at[school, MONEY])
+      if school in priced.index and not pd.isna(priced.at[school, MONEY])
+      else np.nan
+    )
+    b_rank = (
+      float(budget_ranks.at[school]) if school in budget_ranks.index else np.nan
+    )
+    margin = (
+      float(priced.at[school, MARGIN])
+      if school in priced.index and not pd.isna(priced.at[school, MARGIN])
+      else np.nan
+    )
+    cfp_rk = rank_map.get(school, np.nan)
+    field_rows.append(
+      {
+        'seed': seed,
+        'school': school,
+        'conference': conf,
+        'record': records.get(school, '-'),
+        MONEY: exp,
+        'budget_rank': b_rank,
+        MARGIN: margin,
+        'role': role,
+        'cfp_rank': cfp_rk,
+        'is_autobid': bool(top12_set and school not in top12_set),
+      }
+    )
+  bracket_field = (
+    pd.DataFrame(field_rows)
+    .sort_values(['seed', MONEY], ascending=[True, False])
+    .reset_index(drop=True)
+  )
+
+  # Build First-Round campus matchups.
+  r1_rows = []
+  for row in cfp_games.itertuples():
+    rnd = _cfp_round_name(
+      getattr(row, 'bowl_name', ''), getattr(row, 'cfp_round', None)
+    )
+    if rnd != 'First Round':
+      continue
+    ta, tb = str(row.team_a), str(row.team_b)
+    if ta == _TBD_TEAM or tb == _TBD_TEAM:
+      continue
+    sa_seed = getattr(row, 'seed_a', np.nan)
+    sb_seed = getattr(row, 'seed_b', np.nan)
+    seed_a = int(sa_seed) if not pd.isna(sa_seed) else rank_map.get(ta, 99)
+    seed_b = int(sb_seed) if not pd.isna(sb_seed) else rank_map.get(tb, 99)
+    if seed_b < seed_a:
+      ta, tb, seed_a, seed_b = tb, ta, seed_b, seed_a
+    spend_a = spend_now.get(ta, np.nan)
+    spend_b = spend_now.get(tb, np.nan)
+    if (
+      not pd.isna(spend_a)
+      and not pd.isna(spend_b)
+      and min(spend_a, spend_b) > 0
+    ):
+      ratio = float(max(spend_a, spend_b) / min(spend_a, spend_b))
+      richer, poorer = (ta, tb) if spend_a >= spend_b else (tb, ta)
+      higher_is_richer: object = bool(spend_a >= spend_b)
+    else:
+      ratio = np.nan
+      richer, poorer = ta, tb
+      higher_is_richer = np.nan
+    done = bool(getattr(row, 'completed', False))
+    winner = str(getattr(row, 'winner', '') or '') if done else ''
+    score = ''
+    richer_won: object = np.nan
+    if done and not pd.isna(row.score_a) and not pd.isna(row.score_b):
+      score = f'{int(max(row.score_a, row.score_b))}-{int(min(row.score_a, row.score_b))}'
+      if not pd.isna(spend_a) and not pd.isna(spend_b) and spend_a != spend_b:
+        richer_won = bool(winner == richer)
+    r1_rows.append(
+      {
+        'date': str(getattr(row, 'date', ''))[:10],
+        'bowl_name': str(row.bowl_name),
+        'higher_seed': seed_a,
+        'higher_team': ta,
+        'higher_record': records.get(ta, '-'),
+        'higher_spend': spend_a,
+        'lower_seed': seed_b,
+        'lower_team': tb,
+        'lower_record': records.get(tb, '-'),
+        'lower_spend': spend_b,
+        'richer_team': richer,
+        'poorer_team': poorer,
+        'budget_ratio': ratio,
+        'higher_is_richer': higher_is_richer,
+        'completed': done,
+        'score': score,
+        'winner': winner,
+        'richer_won': richer_won,
+      }
+    )
+  first_round = (
+    pd.DataFrame(r1_rows).sort_values('higher_seed').reset_index(drop=True)
+    if r1_rows
+    else empty
+  )
+
+  byes = bracket_field[bracket_field['role'] == 'First-round bye'][
+    MONEY
+  ].dropna()
+  hosts = bracket_field[bracket_field['role'] == 'First-round host'][
+    MONEY
+  ].dropna()
+  visitors = bracket_field[bracket_field['role'] == 'First-round visitor'][
+    MONEY
+  ].dropna()
+  autobids = sorted(
+    bracket_field[bracket_field['is_autobid']]['school'].tolist()
+  )
+  displaced = (
+    sorted(top12_set - set(bracket_field['school']))
+    if len(bracket_field) >= CFP_FIELD_SIZE
+    else []
+  )
+  delta = np.nan
+  if autobids and displaced:
+    in_sum = float(spend_now.reindex(autobids).dropna().sum())
+    out_sum = float(spend_now.reindex(displaced).dropna().sum())
+    if in_sum > 0 and out_sum > 0:
+      delta = in_sum - out_sum
+  tier_summary: dict[str, object] = {
+    'q80': q80_now,
+    'bracket_n': int(len(bracket_field)),
+    'bracket_median': float(bracket_field[MONEY].dropna().median())
+    if bracket_field[MONEY].notna().any()
+    else np.nan,
+    'bracket_top_fifth': int((bracket_field[MONEY] >= q80_now).sum())
+    if not pd.isna(q80_now)
+    else 0,
+    'bye_median': float(byes.median()) if not byes.empty else np.nan,
+    'host_median': float(hosts.median()) if not hosts.empty else np.nan,
+    'visitor_median': float(visitors.median())
+    if not visitors.empty
+    else np.nan,
+    'first_round_mismatches': int(
+      (first_round['budget_ratio'] >= MISMATCH_RATIO).sum()
+    )
+    if not first_round.empty
+    else 0,
+    'autobid_schools': autobids,
+    'displaced_schools': displaced,
+    'autobid_budget_delta': delta,
+  }
+  return bracket_history, bracket_field, first_round, tier_summary
+
+
+def bowl_selection_audit(
+  merged: pd.DataFrame,
+  games: pd.DataFrame,
+  postseason_frame: pd.DataFrame | None,
+  rankings: pd.DataFrame | None = None,
+  top_mismatches: int = BOWL_MISMATCH_TOP_N,
+) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, float]]:
+  """Audits announced bowl pairings against eligible teams and budget gaps.
+
+  Compares NCAA bowl-eligible FBS teams against the scheduled postseason
+  slate to list eligible programs absent from the postseason (opt-outs or
+  tie-in squeezes) and surfaces the biggest non-playoff bowl budget gaps.
+
+  Args:
+    merged (pd.DataFrame): Current-season analysis table.
+    games (pd.DataFrame): Current-season long team-game frame.
+    postseason_frame (pd.DataFrame | None): Scheduled/completed postseason
+      games for the current season.
+    rankings (pd.DataFrame | None): Latest CFP Top 25 rankings.
+    top_mismatches (int): Maximum rows in the bowl-mismatch watchlist.
+
+  Returns:
+    tuple[pd.DataFrame, pd.DataFrame, dict[str, float]]: Eligible teams not
+    in the postseason, top non-playoff bowl budget mismatches, and slate
+    summary statistics.
+  """
+  empty = pd.DataFrame()
+  if (
+    merged.empty
+    or games.empty
+    or postseason_frame is None
+    or postseason_frame.empty
+  ):
+    return empty, empty, {}
+
+  played = trends.played_games(games)
+  if played.empty:
+    return empty, empty, {}
+  bowl_wins = trends.countable_bowl_wins(played)
+  fbs = set(merged['school'].dropna())
+
+  cfp_teams: set[str] = set()
+  bowl_teams: set[str] = set()
+  bowl_rows = []
+  spend = merged.set_index('school')[MONEY]
+  records = _season_record_map(merged)
+
+  for row in postseason_frame.itertuples():
+    ta, tb = str(row.team_a), str(row.team_b)
+    valid = [t for t in (ta, tb) if t in fbs]
+    if bool(row.is_cfp):
+      cfp_teams.update(valid)
+      continue
+    bowl_teams.update(valid)
+    if len(valid) != 2:
+      continue
+    a, b = valid[0], valid[1]
+    sa, sb = spend.get(a, np.nan), spend.get(b, np.nan)
+    if not pd.isna(sa) and not pd.isna(sb) and sb > sa:
+      a, b, sa, sb = b, a, sb, sa
+    ratio = (
+      float(sa / sb)
+      if not pd.isna(sa) and not pd.isna(sb) and sb > 0
+      else np.nan
+    )
+    done = bool(getattr(row, 'completed', False))
+    winner = str(getattr(row, 'winner', '') or '') if done else ''
+    score = ''
+    richer_won: object = np.nan
+    if done and not pd.isna(row.score_a) and not pd.isna(row.score_b):
+      score = f'{int(max(row.score_a, row.score_b))}-{int(min(row.score_a, row.score_b))}'
+      if not pd.isna(sa) and not pd.isna(sb) and sa != sb:
+        richer_won = bool(winner == a)
+    bowl_rows.append(
+      {
+        'date': str(getattr(row, 'date', ''))[:10],
+        'bowl_name': str(row.bowl_name),
+        'richer_team': a,
+        'richer_record': records.get(a, '-'),
+        'richer_spend': sa,
+        'poorer_team': b,
+        'poorer_record': records.get(b, '-'),
+        'poorer_spend': sb,
+        'budget_ratio': ratio,
+        'completed': done,
+        'score': score,
+        'winner': winner,
+        'richer_won': richer_won,
+      }
+    )
+
+  invited = cfp_teams | bowl_teams
+  frame = merged.copy()
+  frame['bowl_wins'] = frame['school'].map(bowl_wins).fillna(0).astype(int)
+  frame['bowl_eligible'] = frame['bowl_wins'] >= trends.BOWL_WINS
+  frame['budget_rank'] = frame[MONEY].rank(ascending=False, method='min')
+  if rankings is not None and not rankings.empty:
+    rk_map = rankings.drop_duplicates('school').set_index('school')['cfp_rank']
+    frame['cfp_rank'] = frame['school'].map(rk_map)
+  else:
+    frame['cfp_rank'] = np.nan
+
+  left_out = (
+    frame[frame['bowl_eligible'] & (~frame['school'].isin(invited))][
+      [
+        'school',
+        'conference',
+        'wins',
+        'losses',
+        MONEY,
+        'budget_rank',
+        'cfp_rank',
+        MARGIN,
+      ]
+    ]
+    .sort_values(MONEY, ascending=False, na_position='last')
+    .reset_index(drop=True)
+  )
+
+  all_bowls = pd.DataFrame(bowl_rows)
+  priced_bowls = (
+    all_bowls.dropna(subset=['budget_ratio']) if not all_bowls.empty else empty
+  )
+  mismatches = (
+    priced_bowls.sort_values('budget_ratio', ascending=False)
+    .head(top_mismatches)
+    .reset_index(drop=True)
+    if not priced_bowls.empty
+    else empty
+  )
+  mis_count = (
+    int((priced_bowls['budget_ratio'] >= MISMATCH_RATIO).sum())
+    if not priced_bowls.empty
+    else 0
+  )
+  summary: dict[str, float] = {
+    'eligible_all': float(frame['bowl_eligible'].sum()),
+    'invited_teams': float(len(invited)),
+    'cfp_teams': float(len(cfp_teams)),
+    'bowl_teams': float(len(bowl_teams)),
+    'bowl_games': float(len(all_bowls)),
+    'priced_bowls': float(len(priced_bowls)),
+    'median_ratio': float(priced_bowls['budget_ratio'].median())
+    if not priced_bowls.empty
+    else float('nan'),
+    'mismatch_count': float(mis_count),
+    'mismatch_share': float(mis_count / len(priced_bowls))
+    if not priced_bowls.empty
+    else float('nan'),
+    'left_out_n': float(len(left_out)),
+    'slots_filled': float(len(invited) >= config.POSTSEASON_BOWL_SPOTS),
+  }
+  return left_out, mismatches, summary
 
 
 def bowl_extremes(
   merged: pd.DataFrame,
   games: pd.DataFrame,
   top_n: int = 5,
+  slots_filled: bool = False,
 ) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, int]]:
   """Counts NCAA-eligible FBS teams and finds the budget extremes.
 
   Applies the NCAA cap of at most one FCS win toward the six-win threshold
   across all FBS teams (including service academies), counts teams sitting
-  at five countable wins with a regular-season game left (e.g. Army-Navy),
-  and lists the richest teams missing a bowl alongside the cheapest teams
-  that qualified.
+  at five countable wins with a regular-season game left (e.g. Army-Navy,
+  unless postseason slots are already locked), and lists the richest teams
+  missing a bowl alongside the cheapest teams that qualified.
 
   Args:
     merged (pd.DataFrame): Current-season analysis table.
     games (pd.DataFrame): Current-season long team-game frame.
     top_n (int): Rows in each extreme table.
+    slots_filled (bool): When ``True``, postseason invitations are already
+      finalised so late 5-win teams are no longer counted as pending.
 
   Returns:
     tuple[pd.DataFrame, pd.DataFrame, dict[str, int]]: Richest ineligible
@@ -641,11 +1401,15 @@ def bowl_extremes(
   frame['budget_rank'] = frame[MONEY].rank(ascending=False, method='min')
 
   eligible_all = int(frame['bowl_eligible'].sum())
-  pending_five = int(
-    (
-      (frame['bowl_wins'] == trends.BOWL_WINS - 1)
-      & frame['school'].isin(has_game_left)
-    ).sum()
+  pending_five = (
+    0
+    if slots_filled
+    else int(
+      (
+        (frame['bowl_wins'] == trends.BOWL_WINS - 1)
+        & frame['school'].isin(has_game_left)
+      ).sum()
+    )
   )
   ineligible_two_fcs = int(
     ((frame['raw_wins'] >= trends.BOWL_WINS) & (~frame['bowl_eligible'])).sum()

@@ -95,7 +95,7 @@ def command_fetch(args: argparse.Namespace) -> int:
   reg_end = trends_module.regular_season_weeks(games)
   cfp_frames = []
   if reg_end:
-    for poll_week in (reg_end, reg_end + 1):
+    for poll_week in (reg_end, reg_end + 1, reg_end + 2):
       poll = build.build_cfp_rankings_frame(client, teams, week=poll_week)
       if not poll.empty:
         cfp_frames.append(poll)
@@ -106,7 +106,7 @@ def command_fetch(args: argparse.Namespace) -> int:
   if cfp_frames:
     frames['cfp_rankings'] = pd.concat(cfp_frames, ignore_index=True)
 
-  post = build.build_postseason_frame(client, teams)
+  post = build.build_postseason_frame(client, teams, include_scheduled=True)
   if not post.empty:
     frames['postseason'] = post
 
@@ -218,16 +218,30 @@ def _load_games(seasons: Iterable[int]) -> dict[int, pd.DataFrame]:
 def _load_cfp_rankings(
   seasons: Iterable[int],
   games_by_season: dict[int, pd.DataFrame],
-) -> tuple[dict[int, pd.DataFrame], dict[int, pd.DataFrame]]:
-  """Reads penultimate and prior-week CFP rankings per season if present.
+  target_week: int | None = None,
+) -> tuple[
+  dict[int, pd.DataFrame], dict[int, pd.DataFrame], dict[int, pd.DataFrame]
+]:
+  """Reads latest, entering-week and pre-championship CFP polls per season.
+
+  ESPN labels the poll published *before* week ``W``'s games as ``week = W``
+  (e.g., ``week = 14`` enters Conference Championship Weekend and
+  ``week = 15`` is Final Selection Sunday in a 13-week regular season).
+
+  Args:
+    seasons: Seasons to read.
+    games_by_season: Long team-game frames per season.
+    target_week: Current season's latest completed week (used to pick the
+      exact poll entering that week for ranked-upset detection).
 
   Returns:
-    tuple[dict[int, pd.DataFrame], dict[int, pd.DataFrame]]: Latest
-    (penultimate/final) poll per season and the poll entering the final
-    regular-season week (used for rivalry-week ranked upsets).
+    Three mappings keyed by season: latest (penultimate/final) poll, poll
+    entering ``target_week``, and poll entering championship week
+    (``regular_season_weeks + 1``).
   """
   latest: dict[int, pd.DataFrame] = {}
-  previous: dict[int, pd.DataFrame] = {}
+  entering_week: dict[int, pd.DataFrame] = {}
+  entering_ccg: dict[int, pd.DataFrame] = {}
   for year in sorted(seasons):
     try:
       frame = build.read_frame('cfp_rankings', year)
@@ -237,6 +251,7 @@ def _load_cfp_rankings(
       continue
     if 'week' not in frame.columns or frame['week'].isna().all():
       latest[int(year)] = frame
+      entering_ccg[int(year)] = frame
       continue
     weeks = sorted(int(w) for w in frame['week'].dropna().unique())
     latest[int(year)] = frame[frame['week'] == weeks[-1]].reset_index(drop=True)
@@ -245,15 +260,22 @@ def _load_cfp_rankings(
       if year in games_by_season
       else 0
     )
-    if reg_end and reg_end in weeks and reg_end != weeks[-1]:
-      previous[int(year)] = frame[frame['week'] == reg_end].reset_index(
+    ccg_week = reg_end + 1 if reg_end else 0
+    if ccg_week and ccg_week in weeks:
+      entering_ccg[int(year)] = frame[frame['week'] == ccg_week].reset_index(
         drop=True
       )
+    else:
+      entering_ccg[int(year)] = latest[int(year)]
+    if target_week is not None and target_week in weeks:
+      entering_week[int(year)] = frame[
+        frame['week'] == target_week
+      ].reset_index(drop=True)
     elif len(weeks) >= 2:
-      previous[int(year)] = frame[frame['week'] == weeks[-2]].reset_index(
+      entering_week[int(year)] = frame[frame['week'] == weeks[-2]].reset_index(
         drop=True
       )
-  return latest, previous
+  return latest, entering_week, entering_ccg
 
 
 def _load_postseason(seasons: Iterable[int]) -> dict[int, pd.DataFrame]:
@@ -588,6 +610,7 @@ def _postseason_inputs(
   cuts: dict[int, int],
   schedule_split: pd.DataFrame | None,
   figures: list[str],
+  upset_summary: pd.DataFrame | None = None,
 ) -> dict[str, object]:
   """Builds CFP, championship weekend, bowl and coaching-carousel inputs.
 
@@ -601,19 +624,38 @@ def _postseason_inputs(
     cuts (dict[int, int]): Matched weeks from :func:`cfbmoney.trends.matched_weeks`.
     schedule_split (pd.DataFrame | None): Conference/non-conference split.
     figures (list[str]): Figure paths; new charts are appended.
+    upset_summary (pd.DataFrame | None): Regular-season 2x-mismatch summary
+      from :func:`cfbmoney.trends.upsets`.
 
   Returns:
     dict[str, object]: The ``postseason`` mapping for the report.
   """
-  rankings, prev_rankings = _load_cfp_rankings(seasons, games_by_season)
+  rankings, entering_week, entering_ccg = _load_cfp_rankings(
+    seasons, games_by_season, target_week=week
+  )
   post_games = _load_postseason(seasons)
+
+  bracket_history, bracket_field, cfp_first_round, bracket_summary = (
+    postseason_module.cfp_bracket_analysis(
+      panel, merged, rankings, post_games, season
+    )
+  )
+  if not bracket_field.empty:
+    bracket_field.to_csv(
+      config.PROCESSED_DIR / f'cfp_bracket_{season}.csv', index=False
+    )
+  bracket_teams = (
+    set(bracket_field['school']) if not bracket_field.empty else None
+  )
 
   cfp_profile = postseason_module.cfp_budget_profile(panel, rankings)
   wall_summary, unranked_contenders, ranked_four_loss, wall_plot = (
-    postseason_module.cfp_budget_wall(panel, games_by_season, rankings, season)
+    postseason_module.cfp_budget_wall(
+      panel, games_by_season, rankings, season, bracket_teams=bracket_teams
+    )
   )
   matchups, ccg_history = postseason_module.championship_weekend(
-    panel, games_by_season, rankings, season
+    panel, games_by_season, entering_ccg, season
   )
   if not matchups.empty:
     matchups.to_csv(
@@ -621,18 +663,47 @@ def _postseason_inputs(
     )
   post_by_season, post_summary, post_context = (
     postseason_module.postseason_money_edge(
-      panel, post_games, schedule_split, ccg_history, season
+      panel,
+      post_games,
+      schedule_split,
+      ccg_history,
+      season,
+      reg_mismatch_summary=upset_summary,
     )
   )
+  cfp_rounds = postseason_module.cfp_round_breakdown(panel, post_games)
+
+  bracket_chart = plots.cfp_bracket_chart(
+    bracket_field, cfp_first_round, bracket_history, bracket_summary, season
+  )
+  if bracket_chart:
+    figures.append(bracket_chart)
 
   post_chart = plots.postseason_money_edge_chart(
-    post_context, wall_plot, season
+    post_context,
+    wall_plot,
+    season,
+    includes_ccg=bool(wall_summary.get('includes_ccg')),
   )
   if post_chart:
     figures.append(post_chart)
 
   cfp_top12 = pd.DataFrame()
   cur_ranks = rankings.get(season)
+  reg_end = (
+    trends_module.regular_season_weeks(games_by_season[season])
+    if season in games_by_season
+    else 0
+  )
+  cur_poll_week = (
+    int(cur_ranks['week'].dropna().iloc[0])
+    if cur_ranks is not None
+    and not cur_ranks.empty
+    and 'week' in cur_ranks.columns
+    and cur_ranks['week'].notna().any()
+    else 0
+  )
+  is_final_poll = bool(reg_end and cur_poll_week >= reg_end + 2)
   if cur_ranks is not None and not cur_ranks.empty:
     priced = merged[
       ['school', 'conference', 'football_expenses', 'point_margin_per_game']
@@ -645,14 +716,28 @@ def _postseason_inputs(
     ].merge(priced, on='school', how='left', suffixes=('', '_m'))
     cfp_top12 = top.sort_values('cfp_rank').reset_index(drop=True)
 
+  bowl_left_out, bowl_mismatches, bowl_slate_summary = (
+    postseason_module.bowl_selection_audit(
+      merged,
+      games_by_season.get(season, pd.DataFrame()),
+      post_games.get(season),
+      cur_ranks,
+    )
+  )
+  if not bowl_mismatches.empty:
+    bowl_mismatches.to_csv(
+      config.PROCESSED_DIR / f'bowl_mismatches_{season}.csv', index=False
+    )
   richest_out, cheapest_in, bowl_counts = postseason_module.bowl_extremes(
-    merged, games_by_season.get(season, pd.DataFrame())
+    merged,
+    games_by_season.get(season, pd.DataFrame()),
+    slots_filled=bool(bowl_slate_summary.get('slots_filled')),
   )
   rivalry = (
     postseason_module.rivalry_week_upsets(
       games_by_season.get(season, pd.DataFrame()),
       panel,
-      prev_rankings.get(season),
+      entering_week.get(season),
       season,
       week,
     )
@@ -683,14 +768,23 @@ def _postseason_inputs(
   return {
     'cfp_profile': cfp_profile,
     'cfp_top12': cfp_top12,
+    'cfp_is_final': is_final_poll,
     'cfp_wall_summary': wall_summary,
     'cfp_unranked_contenders': unranked_contenders,
     'cfp_ranked_four_loss': ranked_four_loss,
+    'cfp_bracket_history': bracket_history,
+    'cfp_bracket_field': bracket_field,
+    'cfp_first_round': cfp_first_round,
+    'cfp_bracket_summary': bracket_summary,
     'championship_matchups': matchups,
     'championship_history': ccg_history,
     'postseason_by_season': post_by_season,
     'postseason_summary': post_summary,
     'postseason_context': post_context,
+    'cfp_rounds': cfp_rounds,
+    'bowl_left_out': bowl_left_out,
+    'bowl_mismatches': bowl_mismatches,
+    'bowl_slate_summary': bowl_slate_summary,
     'bowl_richest_out': richest_out,
     'bowl_cheapest_in': cheapest_in,
     'bowl_counts': bowl_counts,
@@ -767,6 +861,7 @@ def command_report(args: argparse.Namespace) -> int:
       cuts,
       extras.get('schedule_split'),
       figures,
+      upset_summary=(trend_inputs.get('trends') or {}).get('upset_summary'),
     )
   except (ValueError, FileNotFoundError) as exc:
     logger.warning('Multi-season section skipped: %s', exc)

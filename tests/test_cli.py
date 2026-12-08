@@ -103,3 +103,136 @@ def test_previous_release_week_reads_changelog():
   assert cli.previous_release_week(text, 10) == 9
   assert cli.previous_release_week(text, 9) == 8
   assert cli.previous_release_week('', 12) == 11
+
+
+def test_load_cfp_rankings_selects_entering_week_and_pre_ccg(
+  tmp_path, monkeypatch
+):
+  """Latest poll is Selection Sunday; entering poll matches target week."""
+  import pandas as pd
+
+  monkeypatch.setattr(config, 'PROCESSED_DIR', tmp_path)
+  polls = pd.DataFrame(
+    [
+      {'season': 2026, 'week': 13, 'cfp_rank': 1, 'school': 'Team W13'},
+      {'season': 2026, 'week': 14, 'cfp_rank': 1, 'school': 'Team W14'},
+      {'season': 2026, 'week': 15, 'cfp_rank': 1, 'school': 'Team W15'},
+    ]
+  )
+  polls.to_csv(tmp_path / 'cfp_rankings_2026.csv', index=False)
+  games = {
+    2026: pd.DataFrame(
+      [{'week': wk, 'school': f'T{i}'} for wk in range(1, 14) for i in range(4)]
+      + [{'week': 14, 'school': 'T0'}]
+    )
+  }
+  latest, entering_wk, entering_ccg = cli._load_cfp_rankings(
+    [2026], games, target_week=14
+  )
+  assert latest[2026].iloc[0]['school'] == 'Team W15'
+  assert entering_wk[2026].iloc[0]['school'] == 'Team W14'
+  assert entering_ccg[2026].iloc[0]['school'] == 'Team W14'
+
+
+def test_build_postseason_frame_include_scheduled_keeps_byes_and_bowls():
+  """Scheduled postseason mode keeps CFP Quarterfinal byes and scheduled bowls."""
+  import pandas as pd
+
+  from cfbmoney import build
+
+  class _FakeClient:
+    season = 2026
+
+    def get_postseason_scoreboard(self):
+      return {
+        'events': [
+          {
+            'id': '1',
+            'date': '2026-12-19T17:00Z',
+            'name': 'CFP R1',
+            'competitions': [
+              {
+                'id': '1',
+                'status': {'type': {'name': 'STATUS_SCHEDULED'}},
+                'notes': [
+                  {'headline': 'College Football Playoff First Round Game'}
+                ],
+                'neutralSite': False,
+                'competitors': [
+                  {
+                    'homeAway': 'home',
+                    'curatedRank': {'current': 5},
+                    'team': {'location': 'Team A'},
+                  },
+                  {
+                    'homeAway': 'away',
+                    'curatedRank': {'current': 12},
+                    'team': {'location': 'Team B'},
+                  },
+                ],
+              }
+            ],
+          },
+          {
+            'id': '2',
+            'date': '2027-01-01T17:00Z',
+            'name': 'Peach Bowl',
+            'competitions': [
+              {
+                'id': '2',
+                'status': {'type': {'name': 'STATUS_SCHEDULED'}},
+                'notes': [
+                  {
+                    'headline': 'College Football Playoff Quarterfinal at Peach Bowl'
+                  }
+                ],
+                'neutralSite': True,
+                'competitors': [
+                  {
+                    'homeAway': 'home',
+                    'curatedRank': {'current': 1},
+                    'team': {'location': 'Team C'},
+                  },
+                  {
+                    'homeAway': 'away',
+                    'curatedRank': {'current': 99},
+                    'team': {'location': 'TBD'},
+                  },
+                ],
+              }
+            ],
+          },
+          {
+            'id': '3',
+            'date': '2026-12-22T17:00Z',
+            'name': 'Sample Bowl',
+            'competitions': [
+              {
+                'id': '3',
+                'status': {'type': {'name': 'STATUS_SCHEDULED'}},
+                'notes': [{'headline': 'Sample Bowl'}],
+                'neutralSite': True,
+                'competitors': [
+                  {'homeAway': 'home', 'team': {'location': 'Team D'}},
+                  {'homeAway': 'away', 'team': {'location': 'Team E'}},
+                ],
+              }
+            ],
+          },
+        ]
+      }
+
+  teams = pd.DataFrame(
+    {'school': ['Team A', 'Team B', 'Team C', 'Team D', 'Team E']}
+  )
+  assert build.build_postseason_frame(
+    _FakeClient(), teams, include_scheduled=False
+  ).empty
+  sched = build.build_postseason_frame(
+    _FakeClient(), teams, include_scheduled=True
+  )
+  assert len(sched) == 3
+  assert list(sched['cfp_round']) == ['First Round', 'Quarterfinal', '']
+  assert bool(sched['completed'].any()) is False
+  assert sched.iloc[1]['team_a'] == 'Team C'
+  assert sched.iloc[1]['seed_a'] == 1.0

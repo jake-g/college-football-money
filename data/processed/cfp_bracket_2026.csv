@@ -1,0 +1,13 @@
+seed,school,conference,record,football_expenses,budget_rank,point_margin_per_game,role,cfp_rank,is_autobid
+1,Georgia,SEC,12-1,71107704.0,11.0,29.153846153846157,First-round bye,1.0,False
+2,Utah,Big 12,13-0,41410554.0,45.0,18.384615384615387,First-round bye,2.0,False
+3,Notre Dame,FBS Independents,11-1,93255797.0,1.0,26.083333333333336,First-round bye,3.0,False
+4,Wake Forest,ACC,12-1,39399925.0,51.0,25.92307692307692,First-round bye,4.0,False
+5,Texas,SEC,10-3,70405628.0,13.0,12.23076923076923,First-round host,5.0,False
+6,Tennessee,SEC,10-2,61240437.0,17.0,16.583333333333332,First-round host,6.0,False
+7,Miami,ACC,11-2,88117956.0,3.0,21.69230769230769,First-round host,7.0,False
+8,BYU,Big 12,10-2,44561032.0,39.0,13.0,First-round host,8.0,False
+9,Indiana,Big Ten,11-2,50207544.0,29.0,17.53846153846154,First-round visitor,9.0,False
+10,Texas Tech,Big 12,11-2,39745662.0,50.0,13.538461538461537,First-round visitor,10.0,False
+11,Iowa,Big Ten,10-2,50894414.0,26.0,16.833333333333332,First-round visitor,11.0,False
+12,Boise State,Pac-12,11-2,25752831.0,70.0,12.23076923076923,First-round visitor,,True

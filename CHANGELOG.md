@@ -2,8 +2,84 @@
 
 All notable changes to this project are documented here. Versions use
 `X.Y.Z` where `X = 0` for the 2026–27 season, `Y` is the official CFB
-season week (`0` for preseason, `2`–`13` for Weeks 2–13), and `Z` is used
+season week (`0` for preseason, `2`–`14` for Weeks 2–14), and `Z` is used
 for small point fixes (`0` otherwise). Weeks with no release are skipped.
+
+## [0.14.0] - 2026-12-07
+
+### Added
+- **2026 12-team CFP bracket and First-Round matchup economics**
+  (`postseason.cfp_bracket_analysis`, `plots.cfp_bracket_chart`,
+  `data/processed/cfp_bracket_2026.csv`, `reports/figures/cfp_bracket_2026.png`):
+  tracks the actual 12-team CFP bracket against Final Selection Sunday Top 12
+  polls across 2024–26, showing how automatic bids broke the committee's
+  budget wall (unranked Pac-12 champion Boise State at `$25.8M` displaced
+  `#12 USC` at `$74.0M`, dropping the 2026 bracket median to `$50.6M` and
+  6 of 12 from the richest fifth — the cheapest 12-team field yet). Compares
+  bye seeds (`$56.3M` median) against `#5–#8` campus hosts (`$65.8M`) and
+  `#9–#12` visitors (`$45.0M`), and charts all four Dec 19–20 First-Round
+  campus matchups (`#5 Texas vs #12 Boise State` `2.73x`, `#7 Miami vs #10
+  Texas Tech` `2.22x`, `#6 Tennessee vs #11 Iowa` `1.20x`, `#8 BYU vs #9
+  Indiana` `1.13x`).
+- **CFP round-by-round breakdown and 2x+ bowl mismatch collapse**
+  (`postseason.cfp_round_breakdown`, extended `postseason.postseason_money_edge`):
+  demonstrates a clear collapse of `2x+` budget mismatches in non-playoff
+  bowls (`48.0%`, 12 of 25, binomial `p = 1.00`) against `83.5%` (348 of 417)
+  in the regular season (Fisher exact `p < 0.01`), contrasted with `87.5%`
+  (7 of 8) in CFP First-Round campus games, `62.5%` in Quarterfinals,
+  `66.7%` in Semifinals, and `0.0%` (0 of 3, `1.05x` median gap) in
+  National Championships.
+- **2026 bowl selection audit and mismatch watchlist**
+  (`build.build_postseason_frame(..., include_scheduled=True)`,
+  `postseason.bowl_selection_audit`, `data/processed/postseason_2026.csv`,
+  `data/processed/bowl_mismatches_2026.csv`): resolves the 88-eligible-for-84
+  postseason lock (naming the 4 eligible programs absent: Ohio State `$92.4M`
+  and Michigan `$61.7M` opt-outs, plus South Florida `$33.4M` and UAB `$13.2M`
+  left out of American tie-ins) and profiles the 34 priced 2026 non-playoff
+  bowls (`1.33x` median gap, only 5 of 34 crossing `2x`).
+- **Completed Conference Championship Weekend results**
+  (upgraded `postseason.championship_weekend` and report table): logs all 10
+  Week 14 title-game scores and outcomes — richer finalists went `6–4`
+  (`60.0%`, `2–2` in Power 4, 6 one-score games; pooled `24 of 37`, `64.9%`
+  across 2023–26), headlined by `#7 Wake Forest` (`$39.4M`) upsetting
+  `#6 Miami` (`$88.1M`, `2.24x`) 34–31.
+
+### Changed
+- **Coaching carousel update** (`data/finance/coaching_changes_2026.csv`):
+  added Michigan firing Kyle Whittingham on Dec 6 (`~$24.75M` buyout) and
+  UTSA hiring Zach Kittley away from Florida Atlantic on Dec 6, bringing the
+  Fall 2026 tally to 19 moves (8 Power 4 firings totaling `~$148.6M`, 7 G6
+  departures, 4 poached coaches; 14 of 15 dismissed coaches finished below
+  their budget line and all 11 public fired coaches sit below the coach-pay
+  trend line).
+- **Upgraded `postseason_money_edge.png` and `coaching_carousel_2026.png`**:
+  added CFP First Round and 2x+ regular-season vs bowl mismatch bars to the
+  September-to-December waterfall, added an unranked CFP auto-bid star marker
+  for Boise State on the budget wall, tightened scatter label caps, clarified
+  `"public fired coaches"` in the carousel title, and moved the carousel
+  chart directly under the coaching carousel subsection.
+- **Data-driven prose hygiene** (`src/cfbmoney/report.py`): replaced
+  hardcoded directional verdicts and school-specific notes (Colorado State
+  for-cause, Indiana 2025 CFP, Zero-G6 assumption, mid-range Top 12 grammar)
+  with computed text.
+- Week 14 datasets (1,675 of 1,677 regular/CCG team-games completed; 135 of
+  138 teams matched; Selection Sunday CFP rankings across 2023–26; 44
+  scheduled 2026 postseason games), figures, report, and README regenerated.
+
+### Fixed
+- **Final Selection Sunday CFP poll fetching and entering-week alignment**
+  (`cli.command_fetch`, `cli._load_cfp_rankings`): now fetches `reg_end + 2`
+  across 2023–26 and matches ranked upsets to the exact poll *entering* the
+  completed week (fixing a Week 14 bug that read Week 13's stale poll and
+  falsely flagged `#11 Indiana` over `#14 UCLA` as a ranked upset).
+- **`cfp_budget_wall` poll-week record alignment**: cuts team records at
+  `poll_week - 1` so Final Selection Sunday polls include Championship
+  Weekend games (`13-0` Utah, `12-1` Georgia/Wake Forest, `11-2` G6 champs).
+- **Post-regular-season header, alignment note and bowl surplus**: replaced
+  `through week 14 of 13` with `through championship week (week 14; 13-week
+  regular season)`, updated `_header_caution` and `_alignment_note` for
+  post-regular-season weeks, and cleared the stale `(+1 pending)` Navy count
+  once all 84 postseason slots were filled.
 
 ## [0.13.0] - 2026-12-03
 
@@ -299,6 +375,7 @@ Initial release (Week 2 of the 2026 season).
 - CLI, automated figure pruning and markdown report generator.
 - README, metric glossary and research notes.
 
+[0.14.0]: https://github.com/jake-g/college-football-money/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/jake-g/college-football-money/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/jake-g/college-football-money/compare/v0.10.0...v0.12.0
 [0.10.0]: https://github.com/jake-g/college-football-money/compare/v0.9.0...v0.10.0

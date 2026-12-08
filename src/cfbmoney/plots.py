@@ -32,6 +32,7 @@ import pandas as pd  # noqa: E402
 from . import config  # noqa: E402
 from . import gameday  # noqa: E402
 from . import insights  # noqa: E402
+from . import postseason  # noqa: E402
 from . import travel  # noqa: E402
 from . import trends  # noqa: E402
 
@@ -90,18 +91,29 @@ _BAND_POINTS = 80
 
 #: Figure size for two-panel postseason comparisons.
 _POSTSEASON_FIGSIZE = (13.5, 5.8)
+_BRACKET_FIGSIZE = (14.0, 6.2)
 
-#: Palette for CFP ranking tiers and coaching carousel statuses.
+#: Palette for CFP ranking tiers, bracket roles and coaching carousel statuses.
 _CFP_TOP12_COLOR = '#0b4f6c'
+_CFP_HOST_COLOR = '#1565c0'
+_CFP_VISITOR_COLOR = '#607d8b'
+_CFP_AUTOBID_COLOR = '#2e7d32'
 _CFP_RANKED_COLOR = '#e69f00'
 _CFP_UNRANKED_COLOR = '#c62828'
 _RETAINED_COLOR = '#5c768d'
+
+#: Axis padding for horizontal rate bars and CFP bracket budget bars.
+_CONTEXT_XMIN = 35.0
+_CONTEXT_LABEL_PAD = 18.0
+_BRACKET_X_HEADROOM = 1.28
+_BRACKET_TIGHT_GAP_M = 18.0
 
 #: Minimum public coaches required to draw the coaching carousel scatter.
 _MIN_COACH_SCATTER_N = 5
 
 #: Maximum primary labels drawn on the coaching carousel and CFP wall scatters.
 _CAROUSEL_MAX_LABELS = 18
+_CAROUSEL_MAX_OPTIONAL = 4
 _CFP_WALL_MAX_LABELS = 14
 
 #: Log-axis ticks ($ millions) for the CFP wall and coaching carousel charts.
@@ -2108,13 +2120,15 @@ def postseason_money_edge_chart(
   cfp_wall: pd.DataFrame | None,
   season: int,
   filename: str | None = None,
+  includes_ccg: bool = False,
 ) -> str | None:
   """Plots postseason money win rates beside the CFP committee budget wall.
 
   Left panel compares the richer team's win rate from September mismatches
-  down to December non-playoff bowls over completed seasons.  Right panel
-  plots every ``season`` team with 8+ wins by log football budget and win
-  count, coloured by CFP Top 12, CFP #13-25 and unranked status.
+  and CFP First Round games down to December non-playoff bowls over completed
+  seasons.  Right panel plots every ``season`` team with 8+ wins by log
+  football budget and win count, coloured by CFP bracket, auto-bid, ranked
+  non-playoff, and unranked status.
 
   Args:
     context_rates (pd.DataFrame | None): Game-context win rates from
@@ -2123,6 +2137,8 @@ def postseason_money_edge_chart(
       :func:`cfbmoney.postseason.cfp_budget_wall`.
     season (int): Season year for panel labels.
     filename (str | None): Output filename override.
+    includes_ccg (bool): Whether ``cfp_wall`` win counts include conference
+      championship games.
 
   Returns:
     str | None: The path written, or ``None`` without data for either panel.
@@ -2151,21 +2167,30 @@ def postseason_money_edge_chart(
       else (_CFP_TOP12_COLOR if 'cfp' in str(ctx).lower() else _RETAINED_COLOR)
       for ctx in ordered['context']
     ]
-    bars = ax.barh(y_pos, ordered['rate'] * 100, color=colors, height=0.58)
+    bars = ax.barh(y_pos, ordered['rate'] * 100, color=colors, height=0.6)
     ax.axvline(50, color='#666666', linestyle='--', linewidth=1.1, zorder=1)
+    max_pct = float(ordered['rate'].max() * 100)
+    min_pct = float(ordered['rate'].min() * 100)
     for bar, row in zip(bars, ordered.itertuples(), strict=True):
       pct = row.rate * 100
+      emphasize = (
+        'bowl' in str(row.context).lower()
+        or 'first round' in str(row.context).lower()
+      )
       ax.text(
         pct + 1.2,
         bar.get_y() + bar.get_height() / 2,
         f'{pct:.1f}% (n={int(row.games)})',
         va='center',
-        fontsize=8.5,
-        fontweight='bold' if 'bowl' in str(row.context).lower() else 'normal',
+        fontsize=8.2,
+        fontweight='bold' if emphasize else 'normal',
       )
     ax.set_yticks(y_pos)
-    ax.set_yticklabels(ordered['context'], fontsize=9)
-    ax.set_xlim(35, 92)
+    ax.set_yticklabels(ordered['context'], fontsize=8.8)
+    ax.set_xlim(
+      min(_CONTEXT_XMIN, min_pct - 6.0),
+      max(98.0, max_pct + _CONTEXT_LABEL_PAD),
+    )
     ax.xaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(decimals=0))
     ax.set_xlabel('Games won by the bigger budget (completed seasons)')
     ax.set_title('Where money wins: September to December')
@@ -2176,29 +2201,46 @@ def postseason_money_edge_chart(
     data = cfp_wall.dropna(subset=['football_expenses', 'wins']).copy()
     data = data[data['football_expenses'] > 0]
     if not data.empty:
-      groups = [
-        (
-          data['in_top12'].astype(bool),
-          'CFP Top 12',
-          _CFP_TOP12_COLOR,
-          'o',
-          85,
-        ),
-        (
-          data['in_top25'].astype(bool) & (~data['in_top12'].astype(bool)),
-          'CFP #13-25',
-          _CFP_RANKED_COLOR,
-          's',
-          72,
-        ),
-        (
-          ~data['in_top25'].astype(bool),
-          'Unranked',
-          _CFP_UNRANKED_COLOR,
-          '^',
-          78,
-        ),
-      ]
+      has_bracket = (
+        'in_bracket' in data.columns and data['in_bracket'].astype(bool).any()
+      )
+      has_autobid = (
+        'is_autobid' in data.columns and data['is_autobid'].astype(bool).any()
+      )
+      if has_bracket and has_autobid:
+        in_b = data['in_bracket'].astype(bool)
+        auto = data['is_autobid'].astype(bool)
+        top25 = data['in_top25'].astype(bool)
+        groups = [
+          (in_b & (~auto), 'CFP Bracket (ranked)', _CFP_TOP12_COLOR, 'o', 85),
+          (auto, 'CFP Auto-Bid (unranked)', _CFP_AUTOBID_COLOR, '*', 190),
+          (top25 & (~in_b), 'CFP ranked (non-CFP)', _CFP_RANKED_COLOR, 's', 72),
+          ((~top25) & (~in_b), 'Unranked', _CFP_UNRANKED_COLOR, '^', 78),
+        ]
+      else:
+        groups = [
+          (
+            data['in_top12'].astype(bool),
+            'CFP Top 12',
+            _CFP_TOP12_COLOR,
+            'o',
+            85,
+          ),
+          (
+            data['in_top25'].astype(bool) & (~data['in_top12'].astype(bool)),
+            'CFP #13-25',
+            _CFP_RANKED_COLOR,
+            's',
+            72,
+          ),
+          (
+            ~data['in_top25'].astype(bool),
+            'Unranked',
+            _CFP_UNRANKED_COLOR,
+            '^',
+            78,
+          ),
+        ]
       for mask, label, color, marker, size in groups:
         sub = data[mask]
         if sub.empty:
@@ -2209,11 +2251,11 @@ def postseason_money_edge_chart(
           s=size,
           color=color,
           marker=marker,
-          alpha=0.88,
+          alpha=0.9,
           edgecolors='white',
           linewidths=0.8,
           label=f'{label} ({len(sub)})',
-          zorder=3,
+          zorder=4 if marker == '*' else 3,
         )
       ax.set_xscale('log')
       ax.xaxis.set_major_formatter(
@@ -2221,10 +2263,20 @@ def postseason_money_edge_chart(
       )
       ax.set_xticks(list(_CFP_WALL_XTICKS))
       ax.set_yticks(sorted(data['wins'].astype(int).unique()))
-      ax.margins(x=0.14, y=0.16)
+      ax.margins(x=0.15, y=0.16)
 
-      # Highlight the sharpest contrast: top CFP seeds, cheapest ranked
-      # teams, richest 8-win ranked teams, and unranked 10+ win teams.
+      # Highlight the sharpest contrasts: auto-bid, displaced #12, top seeds,
+      # cheapest CFP teams, unranked 10+ win teams, and richest 8-win ranked.
+      autobids = (
+        data[data['is_autobid'].astype(bool)]['school']
+        if 'is_autobid' in data.columns
+        else pd.Series(dtype=str)
+      )
+      displaced = (
+        data[data['is_displaced'].astype(bool)]['school']
+        if 'is_displaced' in data.columns
+        else pd.Series(dtype=str)
+      )
       unranked_10 = data[
         (~data['in_top25']) & (data['wins'] >= _WALL_UNRANKED_MIN_WINS)
       ]['school']
@@ -2237,7 +2289,9 @@ def postseason_money_edge_chart(
       ].nlargest(2, 'football_expenses')['school']
       pick = list(
         dict.fromkeys(
-          list(top_seeds)
+          list(autobids)
+          + list(displaced)
+          + list(top_seeds)
           + list(cheapest_12)
           + list(unranked_10)
           + list(richest_8)
@@ -2251,19 +2305,28 @@ def postseason_money_edge_chart(
         scale_x=1e6,
         annotate=pick,
         max_labels=_CFP_WALL_MAX_LABELS,
+        max_optional=0,
         fontsize=8,
       )
       ax.set_xlabel('Football spending ($ millions, log scale)')
-      ax.set_ylabel('Regular-season wins (8+ win teams)')
+      ax.set_ylabel(
+        'Wins through championship week (8+ win teams)'
+        if includes_ccg
+        else 'Regular-season wins (8+ win teams)'
+      )
       ax.set_title(f'The {season} CFP committee budget wall')
       ax.grid(alpha=0.2, which='both', zorder=0)
-      ax.legend(fontsize=8, loc='lower left', framealpha=0.92)
+      ax.legend(fontsize=7.8, loc='lower left', framealpha=0.92)
 
   bowl_tag = 'bowls'
   if has_left:
     bowl_rows = context_rates[
-      context_rates['context'].astype(str).str.lower().str.contains('bowl')
+      context_rates['context'].astype(str).str.lower() == 'non-playoff bowls'
     ]
+    if bowl_rows.empty:
+      bowl_rows = context_rates[
+        context_rates['context'].astype(str).str.lower().str.contains('bowl')
+      ]
     if not bowl_rows.empty:
       bowl_rate = float(bowl_rows['rate'].iloc[0])
       bowl_tag = (
@@ -2279,6 +2342,292 @@ def postseason_money_edge_chart(
   figure.suptitle(suptitle, fontsize=12.5)
   figure.tight_layout()
   return _save(figure, filename or 'postseason_money_edge.png')
+
+
+def cfp_bracket_chart(
+  bracket_field: pd.DataFrame | None,
+  first_round: pd.DataFrame | None,
+  bracket_history: pd.DataFrame | None,
+  bracket_summary: dict[str, object] | None,
+  season: int,
+  filename: str | None = None,
+) -> str | None:
+  """Plots the 12-team CFP bracket budgets and First-Round matchup gaps.
+
+  Left panel shows every seeded playoff team's football budget coloured by
+  bracket role (First-round bye, First-round host, First-round visitor, or
+  auto-bid outside the Top 12) against the FBS top-fifth threshold and prior
+  12-team playoff median.  Right panel compares both budgets in each
+  First-Round campus matchup, flagging 2x+ budget mismatches.
+
+  Args:
+    bracket_field (pd.DataFrame | None): Seeded playoff field from
+      :func:`cfbmoney.postseason.cfp_bracket_analysis`.
+    first_round (pd.DataFrame | None): First-Round campus matchups.
+    bracket_history (pd.DataFrame | None): Multi-season bracket budgets.
+    bracket_summary (dict[str, object] | None): Summary dict from
+      :func:`cfbmoney.postseason.cfp_bracket_analysis`.
+    season (int): Season year for titles and filename.
+    filename (str | None): Output filename override.
+
+  Returns:
+    str | None: Path written, or ``None`` when no bracket field exists.
+  """
+  if bracket_field is None or bracket_field.empty:
+    return None
+  field = bracket_field.dropna(subset=['football_expenses']).copy()
+  if field.empty:
+    return None
+
+  has_r1 = first_round is not None and not first_round.empty
+  cols = 2 if has_r1 else 1
+  figsize = _BRACKET_FIGSIZE if cols == 2 else (8.5, 6.0)
+  figure, axes_arr = plt.subplots(1, cols, figsize=figsize)
+  axes_list = list(axes_arr) if cols == 2 else [axes_arr]
+
+  # Left panel: Seeded 12-team field budgets (#1 at top -> #12 at bottom).
+  ax = axes_list[0]
+  ordered = field.sort_values('seed', ascending=False).reset_index(drop=True)
+  y_pos = np.arange(len(ordered))
+  role_colors = {
+    'First-round bye': _CFP_TOP12_COLOR,
+    'First-round host': _CFP_HOST_COLOR,
+    'First-round visitor': _CFP_VISITOR_COLOR,
+  }
+  bar_colors = [
+    _CFP_AUTOBID_COLOR
+    if bool(row.is_autobid)
+    else role_colors.get(str(row.role), _CFP_VISITOR_COLOR)
+    for row in ordered.itertuples()
+  ]
+  budgets_m = ordered['football_expenses'] / 1e6
+  bars = ax.barh(y_pos, budgets_m, color=bar_colors, height=0.66, zorder=2)
+
+  summary = bracket_summary or {}
+  q80 = summary.get('q80')
+  if isinstance(q80, int | float) and pd.notna(q80):
+    ax.axvline(
+      float(q80) / 1e6,
+      color='#666666',
+      linestyle='--',
+      linewidth=1.1,
+      zorder=1,
+      label=f'FBS top fifth (${float(q80) / 1e6:.0f}M)',
+    )
+  if bracket_history is not None and not bracket_history.empty:
+    prior_12 = bracket_history[
+      (bracket_history['season'] < season)
+      & (bracket_history['bracket_n'] >= postseason.CFP_FIELD_SIZE)
+    ]
+    if not prior_12.empty:
+      prev_med = float(prior_12['bracket_median'].mean()) / 1e6
+      ax.axvline(
+        prev_med,
+        color=_IN_PROGRESS,
+        linestyle=':',
+        linewidth=1.3,
+        zorder=1,
+        label=f'Prior 12-team median (${prev_med:.0f}M)',
+      )
+
+  for bar, row in zip(bars, ordered.itertuples(), strict=True):
+    val = float(row.football_expenses) / 1e6
+    rk = f' (#{int(row.budget_rank)})' if pd.notna(row.budget_rank) else ''
+    ax.text(
+      val + 1.5,
+      bar.get_y() + bar.get_height() / 2,
+      f'${val:.1f}M{rk}',
+      va='center',
+      fontsize=7.8,
+      fontweight='bold' if bool(row.is_autobid) else 'normal',
+      path_effects=_LABEL_HALO,
+      zorder=4,
+    )
+
+  y_labels = [
+    f'#{int(r.seed)} {r.school} ({r.record})' for r in ordered.itertuples()
+  ]
+  ax.set_yticks(y_pos)
+  ax.set_yticklabels(y_labels, fontsize=8.5)
+  ax.set_xlim(0, float(budgets_m.max()) * _BRACKET_X_HEADROOM)
+  ax.xaxis.set_major_formatter(
+    matplotlib.ticker.StrMethodFormatter('${x:,.0f}M')
+  )
+  ax.set_xlabel('Football spending ($ millions)')
+  ax.set_title(f'{season} CFP field by seed and budget')
+  ax.grid(axis='x', alpha=0.2, zorder=0)
+
+  role_handles = [
+    plt.Line2D([], [], color=_CFP_TOP12_COLOR, lw=7, label='Bye (#1-#4)'),
+    plt.Line2D([], [], color=_CFP_HOST_COLOR, lw=7, label='Host (#5-#8)'),
+    plt.Line2D(
+      [], [], color=_CFP_VISITOR_COLOR, lw=7, label='Visitor (#9-#11)'
+    ),
+  ]
+  if ordered['is_autobid'].astype(bool).any():
+    role_handles.append(
+      plt.Line2D([], [], color=_CFP_AUTOBID_COLOR, lw=7, label='G6 auto-bid')
+    )
+  ref_handles, _ = ax.get_legend_handles_labels()
+  ax.legend(
+    handles=role_handles + ref_handles,
+    fontsize=7.5,
+    loc='lower right',
+    framealpha=0.92,
+  )
+
+  # Right panel: First-Round Campus Matchups dumbbell comparison.
+  if has_r1:
+    ax2 = axes_list[1]
+    r1 = first_round.sort_values('higher_seed', ascending=False).reset_index(
+      drop=True
+    )
+    ry = np.arange(len(r1))
+    all_vals = []
+    for pos, row in zip(ry, r1.itertuples(), strict=True):
+      hs = (
+        float(row.higher_spend) / 1e6 if pd.notna(row.higher_spend) else np.nan
+      )
+      ls = float(row.lower_spend) / 1e6 if pd.notna(row.lower_spend) else np.nan
+      if pd.isna(hs) or pd.isna(ls):
+        continue
+      all_vals.extend([hs, ls])
+      is_mis = pd.notna(row.budget_ratio) and (
+        row.budget_ratio >= postseason.MISMATCH_RATIO
+      )
+      line_color = _IN_PROGRESS if is_mis else '#78909c'
+      ax2.plot(
+        [ls, hs],
+        [pos, pos],
+        color=line_color,
+        linewidth=3.2 if is_mis else 2.2,
+        zorder=2,
+      )
+      ax2.scatter(
+        [hs],
+        [pos],
+        s=120,
+        color=_CFP_HOST_COLOR,
+        edgecolors='white',
+        linewidths=0.9,
+        zorder=4,
+      )
+      ax2.scatter(
+        [ls],
+        [pos],
+        s=110,
+        marker='s',
+        color=_CFP_AUTOBID_COLOR
+        if row.lower_seed == postseason.CFP_FIELD_SIZE
+        else _CFP_RANKED_COLOR,
+        edgecolors='white',
+        linewidths=0.9,
+        zorder=4,
+      )
+      mid = (hs + ls) / 2.0
+      tag = f'{row.budget_ratio:.2f}x'
+      if is_mis:
+        tag += ' (2x+ mismatch)'
+      elif ls > hs:
+        tag += ' (visitor richer)'
+      ax2.text(
+        mid,
+        pos + 0.24,
+        tag,
+        ha='center',
+        va='bottom',
+        fontsize=8.2,
+        fontweight='bold' if is_mis else 'normal',
+        color=_IN_PROGRESS if is_mis else '#37474f',
+        bbox=_LABEL_BOX,
+        zorder=5,
+      )
+      left_x, right_x = (hs, ls) if hs <= ls else (ls, hs)
+      left_lbl = (
+        f'#{int(row.higher_seed)} {row.higher_team}\n${hs:.1f}M'
+        if hs <= ls
+        else f'#{int(row.lower_seed)} {row.lower_team}\n${ls:.1f}M'
+      )
+      right_lbl = (
+        f'#{int(row.lower_seed)} {row.lower_team}\n${ls:.1f}M'
+        if hs <= ls
+        else f'#{int(row.higher_seed)} {row.higher_team}\n${hs:.1f}M'
+      )
+      tight_pair = (right_x - left_x) < _BRACKET_TIGHT_GAP_M
+      ax2.text(
+        left_x - (1.4 if tight_pair else 0.0),
+        pos - 0.16,
+        left_lbl,
+        ha='right' if tight_pair else 'center',
+        va='top',
+        fontsize=7.6,
+        color='#263238',
+      )
+      ax2.text(
+        right_x + (1.4 if tight_pair else 0.0),
+        pos - 0.16,
+        right_lbl,
+        ha='left' if tight_pair else 'center',
+        va='top',
+        fontsize=7.6,
+        color='#263238',
+      )
+
+    ax2.set_yticks(ry)
+    ax2.set_yticklabels(
+      [
+        f'#{int(r.higher_seed)} vs #{int(r.lower_seed)}'
+        for r in r1.itertuples()
+      ],
+      fontsize=8.8,
+    )
+    ax2.set_ylim(-0.65, len(r1) - 0.3)
+    if all_vals:
+      ax2.set_xlim(max(0.0, min(all_vals) - 12.0), max(all_vals) + 14.0)
+    ax2.xaxis.set_major_formatter(
+      matplotlib.ticker.StrMethodFormatter('${x:,.0f}M')
+    )
+    ax2.set_xlabel('Football spending ($ millions)')
+    ax2.set_title('First-Round campus matchups (Dec 19-20)')
+    ax2.grid(axis='x', alpha=0.2, zorder=0)
+    m_handles = [
+      plt.Line2D(
+        [],
+        [],
+        color='none',
+        marker='o',
+        markersize=8,
+        markerfacecolor=_CFP_HOST_COLOR,
+        label='Higher seed (campus host)',
+      ),
+      plt.Line2D(
+        [],
+        [],
+        color='none',
+        marker='s',
+        markersize=7.5,
+        markerfacecolor=_CFP_RANKED_COLOR,
+        label='Lower seed (visitor)',
+      ),
+      plt.Line2D([], [], color=_IN_PROGRESS, lw=3, label='2x+ budget mismatch'),
+    ]
+    ax2.legend(
+      handles=m_handles, fontsize=7.6, loc='lower right', framealpha=0.92
+    )
+
+  med = summary.get('bracket_median')
+  top5 = summary.get('bracket_top_fifth')
+  n_b = summary.get('bracket_n')
+  if isinstance(med, int | float) and pd.notna(med) and n_b:
+    suptitle = (
+      f'The {season} CFP bracket: ${float(med) / 1e6:.1f}M median '
+      f'({int(top5)} of {int(n_b)} from the richest fifth)'
+    )
+  else:
+    suptitle = f'The {season} College Football Playoff bracket by budget'
+  figure.suptitle(suptitle, fontsize=12.5)
+  figure.tight_layout()
+  return _save(figure, filename or f'cfp_bracket_{season}.png')
 
 
 def coaching_carousel_chart(
@@ -2313,9 +2662,11 @@ def coaching_carousel_chart(
   if changes is not None and not changes.empty:
     key = 'espn_school' if 'espn_school' in changes.columns else 'school'
     dismissed = set(
-      changes[changes['departure_type'].isin({'fired', 'resigned'})][key]
+      changes[changes['departure_type'].isin(postseason.DISMISSAL_TYPES)][key]
     )
-    poached = set(changes[changes['departure_type'] == 'poached'][key])
+    poached = set(
+      changes[changes['departure_type'] == postseason.POACHED_TYPE][key]
+    )
 
   figure, axes = plt.subplots(figsize=DEFAULT_FIGSIZE)
   is_dismissed = data['school'].isin(dismissed)
@@ -2342,7 +2693,7 @@ def coaching_carousel_chart(
       color=_GOOD_QUADRANT,
       edgecolors='white',
       linewidths=0.9,
-      label=f'Poached to Power 4 ({int(is_poached.sum())})',
+      label=f'Poached ({int(is_poached.sum())})',
       zorder=4,
     )
   if is_dismissed.any():
@@ -2398,6 +2749,7 @@ def coaching_carousel_chart(
     scale_x=1e6,
     annotate=pick,
     max_labels=_CAROUSEL_MAX_LABELS,
+    max_optional=_CAROUSEL_MAX_OPTIONAL,
     fontsize=8,
   )
   axes.xaxis.set_major_formatter(
@@ -2416,12 +2768,12 @@ def coaching_carousel_chart(
     if below == total_dis:
       title = (
         f'Coach pay and the {season} carousel: '
-        f'all {total_dis} fired coaches sit below the line'
+        f'all {total_dis} public fired coaches sit below the line'
       )
     elif below > total_dis / 2:
       title = (
         f'Coach pay and the {season} carousel: '
-        f'{below} of {total_dis} fired coaches sit below the line'
+        f'{below} of {total_dis} public fired coaches sit below the line'
       )
     else:
       title = f'Coach pay and the {season} coaching carousel'

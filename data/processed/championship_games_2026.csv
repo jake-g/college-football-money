@@ -1,11 +1,11 @@
-conference,is_power,richer_team,richer_rank,richer_record,richer_spend,poorer_team,poorer_rank,poorer_record,poorer_spend,budget_ratio,completed
-ACC,True,Miami,6.0,11-1,88117956.0,Wake Forest,7.0,11-1,39399925.0,2.236500602475766,False
-Big Ten,True,UCLA,14.0,10-2,55205071.0,Indiana,11.0,10-2,50207544.0,1.0995373723120174,False
-Big 12,True,Utah,2.0,12-0,41410554.0,Texas Tech,9.0,11-1,39745662.0,1.0418886468666693,False
-SEC,True,Georgia,1.0,11-1,71107704.0,Texas,3.0,10-2,70405628.0,1.0099718732712675,False
-Mountain West,False,New Mexico,,10-2,14730964.0,North Dakota State,,10-2,8353482.0,1.7634519353725788,False
-Conference USA,False,Liberty,,11-1,22964576.0,Jacksonville State,,9-3,14998859.0,1.5310881981089361,False
-American,False,UTSA,,10-2,17853035.0,North Texas,,8-4,15382425.0,1.1606125172071373,False
-Pac-12,False,Boise State,,10-2,25752831.0,San Diego State,,6-6,22274021.0,1.156182397421642,False
-MAC,False,Buffalo,,9-3,14098031.0,Toledo,,10-2,12624282.0,1.1167392331698547,False
-Sun Belt,False,Georgia Southern,,8-4,11225441.0,Louisiana Tech,,9-3,11122188.0,1.0092835150781483,False
+conference,is_power,richer_team,richer_rank,richer_record,richer_spend,poorer_team,poorer_rank,poorer_record,poorer_spend,budget_ratio,completed,winner,loser,score,margin,richer_won,one_score
+ACC,True,Miami,6.0,11-1,88117956.0,Wake Forest,7.0,11-1,39399925.0,2.236500602475766,True,Wake Forest,Miami,34-31,3.0,False,True
+Big Ten,True,UCLA,14.0,10-2,55205071.0,Indiana,11.0,10-2,50207544.0,1.0995373723120174,True,Indiana,UCLA,31-21,10.0,False,False
+Big 12,True,Utah,2.0,12-0,41410554.0,Texas Tech,9.0,11-1,39745662.0,1.0418886468666693,True,Utah,Texas Tech,34-33,1.0,True,True
+SEC,True,Georgia,1.0,11-1,71107704.0,Texas,3.0,10-2,70405628.0,1.0099718732712675,True,Georgia,Texas,34-17,17.0,True,False
+Mountain West,False,New Mexico,,10-2,14730964.0,North Dakota State,,10-2,8353482.0,1.7634519353725788,True,New Mexico,North Dakota State,30-27,3.0,True,True
+Conference USA,False,Liberty,,11-1,22964576.0,Jacksonville State,,9-3,14998859.0,1.5310881981089361,True,Jacksonville State,Liberty,20-17,3.0,False,True
+American,False,UTSA,,10-2,17853035.0,North Texas,,8-4,15382425.0,1.1606125172071373,True,UTSA,North Texas,39-38,1.0,True,True
+Pac-12,False,Boise State,,10-2,25752831.0,San Diego State,,6-6,22274021.0,1.156182397421642,True,Boise State,San Diego State,28-17,11.0,True,False
+MAC,False,Buffalo,,9-3,14098031.0,Toledo,,10-2,12624282.0,1.1167392331698547,True,Toledo,Buffalo,17-16,1.0,False,True
+Sun Belt,False,Georgia Southern,,8-4,11225441.0,Louisiana Tech,,9-3,11122188.0,1.0092835150781483,True,Georgia Southern,Louisiana Tech,41-17,24.0,True,False

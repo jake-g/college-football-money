@@ -900,3 +900,323 @@ def test_rivalry_upsets_and_capped_lists():
     )
   )
   assert '(1 a 2x budget mismatch)' in since
+
+
+def test_week_past_regular_season_header_and_final_cfp_sections():
+  """Week 14 avoids 'week 14 of 13', renders final bracket, CCG results & bowls."""
+  merged = pd.DataFrame(
+    {
+      'school': ['Team A', 'Team B'],
+      'conference': ['SEC', 'ACC'],
+      'games_played': [13, 13],
+      'wins': [12, 11],
+      'losses': [1, 2],
+      'win_pct': [12 / 13, 11 / 13],
+      'point_margin_per_game': [20.0, 15.0],
+      'football_revenue': [120e6, 90e6],
+      'football_expenses': [70e6, 40e6],
+      'dept_total_revenue': [200e6, 150e6],
+      'money_report_year': [2025, 2025],
+    }
+  )
+  comp = pd.DataFrame(
+    {
+      'season': [2025, 2026],
+      'week': [15, 14],
+      'games_per_team': [12.1, 12.1],
+      'r_at_week': [0.43, 0.41],
+      'r_final': [0.43, np.nan],
+      'richer_win_conf_at_week': [0.60, 0.58],
+      'conf_games_at_week': [500, 560],
+      'richer_win_conf_final': [0.60, np.nan],
+    }
+  )
+  post = {
+    'cfp_is_final': True,
+    'cfp_profile': pd.DataFrame(
+      {
+        'season': [2024, 2025, 2026],
+        'top12_n': [12, 12, 12],
+        'top12_top_fifth': [8, 9, 7],
+        'top12_median': [65.8e6, 66.5e6, 66.0e6],
+        'cheapest_top12': ['Low A', 'Low B', 'Low C'],
+        'cheapest_top12_budget': [25.8e6, 39.7e6, 39.4e6],
+        'g6_in_top25': [4, 3, 2],
+      }
+    ),
+    'cfp_top12': pd.DataFrame(
+      {
+        'cfp_rank': [1],
+        'school': ['Team A'],
+        'conference': ['SEC'],
+        'record': ['12-1'],
+        'football_expenses': [70e6],
+        'budget_rank': [10.0],
+        'point_margin_per_game': [20.0],
+      }
+    ),
+    'cfp_unranked_contenders': pd.DataFrame(
+      {
+        'school': ['Small X'],
+        'wins': [11],
+        'losses': [2],
+        'football_expenses': [15e6],
+      }
+    ),
+    'cfp_ranked_four_loss': pd.DataFrame(
+      {'cfp_rank': [20], 'football_expenses': [60e6]}
+    ),
+    'cfp_bracket_history': pd.DataFrame(
+      {
+        'season': [2025, 2026],
+        'bracket_n': [12, 12],
+        'poll_top12_median': [66.5e6, 56.1e6],
+        'bracket_median': [61.3e6, 50.6e6],
+        'bracket_top_fifth': [8, 6],
+        'cheapest_bracket': ['Small Y', 'Small Z'],
+        'cheapest_bracket_budget': [16.9e6, 25.8e6],
+        'autobid_in': ['Small Y', 'Small Z'],
+        'autobid_out': ['Rich Y', 'Rich Z'],
+      }
+    ),
+    'cfp_bracket_field': pd.DataFrame(
+      [
+        {
+          'seed': 1,
+          'school': 'Team A',
+          'conference': 'SEC',
+          'record': '12-1',
+          'football_expenses': 70e6,
+          'budget_rank': 10.0,
+          'point_margin_per_game': 20.0,
+          'role': 'First-round bye',
+          'is_autobid': False,
+        },
+        {
+          'seed': 12,
+          'school': 'Small Z',
+          'conference': 'Pac-12',
+          'record': '11-2',
+          'football_expenses': 25.8e6,
+          'budget_rank': 70.0,
+          'point_margin_per_game': 12.2,
+          'role': 'First-round visitor',
+          'is_autobid': True,
+        },
+      ]
+    ),
+    'cfp_first_round': pd.DataFrame(
+      [
+        {
+          'higher_seed': 5,
+          'higher_team': 'Host A',
+          'higher_record': '10-3',
+          'higher_spend': 70.4e6,
+          'lower_seed': 12,
+          'lower_team': 'Small Z',
+          'lower_record': '11-2',
+          'lower_spend': 25.8e6,
+          'richer_team': 'Host A',
+          'budget_ratio': 2.73,
+          'higher_is_richer': True,
+          'completed': False,
+          'score': '',
+          'winner': '',
+        }
+      ]
+    ),
+    'cfp_bracket_summary': {
+      'bracket_n': 12,
+      'bracket_median': 50.6e6,
+      'bracket_top_fifth': 6,
+      'bye_median': 56.3e6,
+      'host_median': 65.8e6,
+      'visitor_median': 45.0e6,
+      'first_round_mismatches': 1,
+      'autobid_schools': ['Small Z'],
+      'displaced_schools': ['Rich Z'],
+      'autobid_budget_delta': -48.2e6,
+    },
+    'championship_matchups': pd.DataFrame(
+      [
+        {
+          'conference': 'ACC',
+          'richer_team': 'Rich ACC',
+          'richer_rank': 6.0,
+          'richer_record': '11-1',
+          'richer_spend': 88.1e6,
+          'poorer_team': 'Underdog ACC',
+          'poorer_rank': 7.0,
+          'poorer_record': '11-1',
+          'poorer_spend': 39.4e6,
+          'budget_ratio': 2.24,
+          'completed': True,
+          'winner': 'Underdog ACC',
+          'loser': 'Rich ACC',
+          'score': '34-31',
+          'richer_won': False,
+        }
+      ]
+    ),
+    'championship_history': {
+      'past_wins': 18.0,
+      'past_games': 27.0,
+      'past_rate': 18 / 27,
+      'past_first': 2023.0,
+      'past_last': 2025.0,
+      'current_wins': 6.0,
+      'current_games': 10.0,
+      'current_p4_wins': 2.0,
+      'current_p4_games': 4.0,
+      'current_one_score': 6.0,
+      'pooled_wins': 24.0,
+      'pooled_games': 37.0,
+      'pooled_rate': 24 / 37,
+    },
+    'postseason_by_season': pd.DataFrame(
+      {
+        'season': [2024, 2025],
+        'bowl_games': [33, 33],
+        'bowl_richer_wins': [17, 17],
+        'bowl_richer_rate': [17 / 33, 17 / 33],
+        'cfp_games': [11, 11],
+        'cfp_richer_wins': [9, 6],
+        'cfp_richer_rate': [9 / 11, 6 / 11],
+      }
+    ),
+    'postseason_summary': {
+      'first_season': 2024.0,
+      'last_season': 2025.0,
+      'bowl_games': 66.0,
+      'bowl_wins': 34.0,
+      'bowl_rate': 34 / 66,
+      'bowl_p': 0.89,
+      'bowl_vs_conf_p': 0.12,
+      'conf_rate': 0.61,
+      'bowl_mismatch_games': 25.0,
+      'bowl_mismatch_wins': 12.0,
+      'bowl_mismatch_rate': 0.48,
+      'bowl_mismatch_p': 1.0,
+      'reg_mismatch_games': 417.0,
+      'reg_mismatch_wins': 348.0,
+      'reg_mismatch_rate': 348 / 417,
+      'bowl_vs_reg_mismatch_p': 0.0001,
+      'cfp_games': 22.0,
+      'cfp_wins': 15.0,
+      'cfp_rate': 15 / 22,
+      'cfp_p': 0.13,
+      'cfp_first_round_games': 8.0,
+      'cfp_first_round_wins': 7.0,
+      'cfp_first_round_rate': 7 / 8,
+      'cfp_mismatch_games': 3.0,
+      'cfp_mismatch_wins': 3.0,
+    },
+    'cfp_rounds': pd.DataFrame(
+      [
+        {
+          'round': 'First Round',
+          'games': 8,
+          'richer_wins': 7,
+          'richer_rate': 0.875,
+          'median_ratio': 1.61,
+          'mean_margin': 17.8,
+        }
+      ]
+    ),
+    'bowl_mismatches': pd.DataFrame(
+      [
+        {
+          'bowl_name': 'Big Gap Bowl',
+          'richer_team': 'Rich Bowl',
+          'richer_record': '6-6',
+          'richer_spend': 55.9e6,
+          'poorer_team': 'Small Bowl',
+          'poorer_record': '7-5',
+          'poorer_spend': 16.5e6,
+          'budget_ratio': 3.39,
+        }
+      ]
+    ),
+    'bowl_left_out': pd.DataFrame(
+      [
+        {
+          'school': 'Opt Out U',
+          'wins': 8,
+          'losses': 4,
+          'football_expenses': 92.4e6,
+        }
+      ]
+    ),
+    'bowl_slate_summary': {
+      'slots_filled': 1.0,
+      'invited_teams': 84.0,
+      'cfp_teams': 12.0,
+      'bowl_teams': 72.0,
+      'bowl_games': 36.0,
+      'priced_bowls': 34.0,
+      'median_ratio': 1.33,
+      'mismatch_count': 5.0,
+      'mismatch_share': 5 / 34,
+    },
+    'bowl_counts': {
+      'eligible_all': 88,
+      'fbs_teams': 138,
+      'pending_five': 0,
+      'ineligible_two_fcs': 1,
+      'spots': 84,
+      'surplus': 4,
+    },
+    'carousel_table': pd.DataFrame(
+      [
+        {
+          'school': 'G6 School',
+          'outgoing_coach': 'Coach G6',
+          'departure_type': 'fired',
+          'is_power': False,
+          'buyout_usd': 0.0,
+          'wins': 3,
+          'losses': 9,
+          'forecast_gap': -10.0,
+          'incoming_coach': '',
+          'previous_role': 'For cause',
+        }
+      ]
+    ),
+    'carousel_summary': {
+      'dismissed_n': 1.0,
+      'p4_dismissed_n': 0.0,
+      'g6_dismissed_n': 1.0,
+      'poached_n': 0.0,
+      'p4_buyout_total': 0.0,
+      'below_budget_n': 1.0,
+      'below_budget_total': 1.0,
+    },
+  }
+
+  text = report.build_report(
+    merged,
+    pd.DataFrame(),
+    None,
+    pd.DataFrame(),
+    season=2026,
+    week=14,
+    trends={'week': 14, 'regular_weeks': 13, 'comparison': comp},
+    postseason=post,
+  )
+  assert 'through week 14 of 13' not in text
+  assert 'through championship week (week 14; 13-week regular season)' in text
+  assert 'Conference championships are complete' in text
+  assert 'has the in line with' not in text
+  assert "2026's Top 12 sits in line with 2024-25" in text
+  assert 'Zero G6 teams ranked' not in text
+  assert 'Unranked contenders in 2026' in text
+  assert '2026 championship weekend results' in text
+  assert 'Underdog ACC' in text and '34-31' in text
+  assert (
+    'Even 2x+ budget mismatches collapse in non-playoff bowls (clear)' in text
+  )
+  assert 'CFP money edge by playoff round (2024-25)' in text
+  assert 'Big Gap Bowl' in text and '3.39x' in text
+  assert 'Opt Out U' in text
+  assert 'Colorado State' not in text
+  assert 'G6 School dismissed Coach G6 for cause' in text

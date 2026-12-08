@@ -5,4 +5,4 @@ ESPN's public API with public athletics-finance data so that the
 relationship between spending and winning can be measured.
 """
 
-__version__ = '0.13.0'
+__version__ = '0.14.0'

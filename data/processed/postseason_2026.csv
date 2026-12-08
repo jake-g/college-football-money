@@ -1,0 +1,45 @@
+season,game_id,date,bowl_name,is_cfp,cfp_round,completed,team_a,team_b,seed_a,seed_b,home_team,score_a,score_b,winner,loser,margin,neutral_site
+2026,401874403,2026-12-15T22:30Z,IS4S Salute to Veterans Bowl,False,,False,Tulsa,Kennesaw State,,,Tulsa,,,,,,True
+2026,401874404,2026-12-16T02:00Z,Frisco Football Classic,False,,False,North Texas,Buffalo,,,North Texas,,,,,,True
+2026,401932016,2026-12-17T00:30Z,TransPerfect San Juan Bowl,False,,False,Fresno State,South Alabama,,,Fresno State,,,,,,True
+2026,401874405,2026-12-18T16:00Z,CURE Auto Insurance Boca Raton Bowl,False,,False,Florida Atlantic,UConn,,,Florida Atlantic,,,,,,False
+2026,401874406,2026-12-18T19:30Z,Union Home Mortgage Gasparilla Bowl,False,,False,Alabama,Cincinnati,13.0,,Alabama,,,,,,True
+2026,401874295,2026-12-19T01:00Z,College Football Playoff First Round Game,True,First Round,False,BYU,Indiana,8.0,9.0,BYU,,,,,,False
+2026,401874296,2026-12-19T17:00Z,College Football Playoff First Round Game,True,First Round,False,Tennessee,Iowa,6.0,11.0,Tennessee,,,,,,False
+2026,401874297,2026-12-19T20:30Z,College Football Playoff First Round Game,True,First Round,False,Texas,Boise State,5.0,12.0,Texas,,,,,,False
+2026,401874298,2026-12-20T00:30Z,College Football Playoff First Round Game,True,First Round,False,Miami,Texas Tech,7.0,10.0,Miami,,,,,,False
+2026,401874407,2026-12-21T16:00Z,Myrtle Beach Bowl,False,,False,Middle Tennessee,App State,,,Middle Tennessee,,,,,,True
+2026,401874408,2026-12-21T19:30Z,Famous Idaho Potato Bowl,False,,False,Texas State,Western Michigan,,,Texas State,,,,,,True
+2026,401874409,2026-12-22T18:30Z,Sanders Grossman Law Puerto Rico Bowl,False,,False,Miami (OH),Delaware,,,Miami (OH),,,,,,True
+2026,401874410,2026-12-22T22:00Z,StaffDNA Cure Bowl,False,,False,Georgia Southern,Toledo,,,Georgia Southern,,,,,,True
+2026,401874411,2026-12-23T01:30Z,Radiance Technologies Independence Bowl,False,,False,Washington,Arizona State,22.0,,Washington,,,,,,True
+2026,401874412,2026-12-23T19:00Z,AWM New Orleans Bowl,False,,False,Jacksonville State,Louisiana,,,Jacksonville State,,,,,,True
+2026,401874413,2026-12-23T22:30Z,Lockheed Martin Armed Forces Bowl,False,,False,Air Force,UTSA,,,Air Force,,,,,,True
+2026,401915245,2026-12-24T00:30Z,San Diego County Credit Union Poinsettia Bowl,False,,False,Oregon State,Stanford,,,Oregon State,,,,,,True
+2026,401874414,2026-12-24T02:00Z,Frisco Bowl,False,,False,New Mexico,Liberty,,,New Mexico,,,,,,True
+2026,401874415,2026-12-24T19:30Z,Isleta New Mexico Bowl,False,,False,Tulane,Wyoming,,,Tulane,,,,,,True
+2026,401874416,2026-12-25T00:00Z,Sheraton Hawaiʻi Bowl,False,,False,UNLV,San Diego State,,,UNLV,,,,,,True
+2026,401874417,2026-12-26T17:00Z,Bad Boy Mowers Pinstripe Bowl,False,,False,Northwestern,Virginia,,,Northwestern,,,,,,True
+2026,401874418,2026-12-26T19:00Z,Wasabi Fenway Bowl,False,,False,Pittsburgh,James Madison,,,Pittsburgh,,,,,,True
+2026,401874419,2026-12-26T20:30Z,Duke's Mayo Bowl,False,,False,North Carolina,Illinois,,,North Carolina,,,,,,True
+2026,401874420,2026-12-26T22:30Z,68 Ventures Bowl,False,,False,Central Michigan,Marshall,,,Central Michigan,,,,,,True
+2026,401874422,2026-12-27T00:30Z,Cactus Bowl,False,,False,UCF,Minnesota,,,UCF,,,,,,True
+2026,401874423,2026-12-28T19:00Z,Freedom Mortgage Military Bowl,False,,False,Virginia Tech,Army,,,Virginia Tech,,,,,,True
+2026,401915453,2026-12-28T22:00Z,The Onion Holiday Bowl,False,,False,Arizona,Duke,16.0,,Arizona,,,,,,True
+2026,401874424,2026-12-29T19:00Z,JLab Birmingham Bowl,False,,False,South Carolina,East Carolina,,,South Carolina,,,,,,True
+2026,401874425,2026-12-29T22:30Z,Pop-Tarts Bowl,False,,False,Clemson,Oklahoma State,,,Clemson,,,,,,True
+2026,401874426,2026-12-30T02:00Z,Valero Alamo Bowl,False,,False,Oregon,Houston,17.0,18.0,Oregon,,,,,,True
+2026,401874427,2026-12-30T16:30Z,TaxSlayer Gator Bowl,False,,False,Auburn,Louisville,23.0,,Auburn,,,,,,True
+2026,401874428,2026-12-30T20:00Z,Liberty Mutual Music City Bowl,False,,False,Kentucky,Penn State,24.0,,Kentucky,,,,,,True
+2026,401874299,2026-12-31T00:30Z,College Football Playoff Quarterfinal at the Vrbo Fiesta Bowl,True,Quarterfinal,False,Utah,TBD,2.0,,Utah,,,,,,True
+2026,401874429,2026-12-31T17:00Z,ReliaQuest Bowl,False,,False,Nebraska,Florida,,19.0,Nebraska,,,,,,True
+2026,401874396,2026-12-31T19:00Z,Old El Paso Sun Bowl,False,,False,UCLA,SMU,15.0,,UCLA,,,,,,True
+2026,401874430,2026-12-31T20:45Z,Las Vegas Bowl,False,,False,Ole Miss,USC,21.0,12.0,Ole Miss,,,,,,True
+2026,401874431,2027-01-01T00:30Z,Kinder's Texas Bowl,False,,False,Missouri,Baylor,,,Missouri,,,,,,True
+2026,401874320,2027-01-01T17:00Z,College Football Playoff Quarterfinal at the Goodyear Cotton Bowl Classic,True,Quarterfinal,False,Notre Dame,TBD,3.0,,Notre Dame,,,,,,True
+2026,401874342,2027-01-01T21:00Z,College Football Playoff Quarterfinal at the Chick-fil-A Peach Bowl,True,Quarterfinal,False,Georgia,TBD,1.0,,Georgia,,,,,,True
+2026,401874321,2027-01-02T01:00Z,College Football Playoff Quarterfinal at the Rose Bowl Presented by Prudential,True,Quarterfinal,False,Wake Forest,TBD,4.0,,Wake Forest,,,,,,True
+2026,401874432,2027-01-02T17:00Z,Ethos Citrus Bowl,False,,False,Wisconsin,Oklahoma,25.0,14.0,Wisconsin,,,,,,True
+2026,401874433,2027-01-02T20:30Z,SERVPRO First Responder Bowl,False,,False,Louisiana Tech,Memphis,,,Louisiana Tech,,,,,,True
+2026,401923399,2027-01-02T21:30Z,Snoop Dogg Arizona Bowl,False,,False,North Dakota State,Ohio,,,North Dakota State,,,,,,True
+2026,401874395,2027-01-03T00:30Z,AutoZone Liberty Bowl,False,,False,LSU,Iowa State,,,LSU,,,,,,True

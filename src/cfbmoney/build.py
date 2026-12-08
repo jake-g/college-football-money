@@ -416,6 +416,39 @@ def tag_conference_games(games: pd.DataFrame) -> pd.DataFrame:
 #: Substrings in ESPN game notes identifying College Football Playoff games.
 CFP_NOTE_KEYWORDS = ('Playoff', 'CFP', 'National Championship')
 
+#: Sentinel rank ESPN assigns to unranked or TBD postseason competitors.
+_ESPN_UNRANKED_SENTINEL = 99
+
+#: Ordered keywords mapping ESPN CFP note headlines to round labels.
+_CFP_ROUND_LABELS = (
+  ('First Round', 'First Round'),
+  ('Quarterfinal', 'Quarterfinal'),
+  ('Semifinal', 'Semifinal'),
+  ('National Championship', 'National Championship'),
+)
+
+
+def _cfp_round_label(note: str, is_cfp: bool) -> str:
+  """Classifies a postseason headline into a CFP round label."""
+  if not is_cfp:
+    return ''
+  for keyword, label in _CFP_ROUND_LABELS:
+    if keyword in note:
+      return label
+  return 'CFP'
+
+
+def _competitor_rank(competitor: dict[str, Any]) -> float:
+  """Extracts a numeric CFP seed/rank from an ESPN competitor block."""
+  rank = (competitor.get('curatedRank') or {}).get('current')
+  if rank is None:
+    return float('nan')
+  try:
+    value = int(rank)
+  except (TypeError, ValueError):
+    return float('nan')
+  return float(value) if 0 < value < _ESPN_UNRANKED_SENTINEL else float('nan')
+
 
 def _cfp_team_id(entry: dict[str, Any]) -> str:
   """Extracts an ESPN team id from a site or core ranking entry."""
@@ -489,18 +522,22 @@ def build_cfp_rankings_frame(
 def build_postseason_frame(
   client: espn_module.EspnClient,
   teams_frame: pd.DataFrame,
+  include_scheduled: bool = False,
 ) -> pd.DataFrame:
-  """Fetches completed FBS-vs-FBS bowl and CFP games for a season.
+  """Fetches FBS bowl and CFP games for a season.
 
   Args:
     client: A configured ESPN client.
     teams_frame: Output of :func:`build_teams_frame`.
+    include_scheduled: When ``True``, also includes scheduled bowls and
+      CFP bracket games (including Quarterfinal bye pairings where the
+      opponent is still ``TBD``).
 
   Returns:
-    One row per completed FBS-vs-FBS postseason game with ``season``,
-    ``game_id``, ``date``, ``bowl_name``, ``is_cfp``, ``team_a``,
-    ``team_b``, ``score_a``, ``score_b``, ``winner``, ``loser``,
-    ``margin`` and ``neutral_site``.
+    One row per postseason game with ``season``, ``game_id``, ``date``,
+    ``bowl_name``, ``is_cfp``, ``cfp_round``, ``completed``, ``team_a``,
+    ``team_b``, ``seed_a``, ``seed_b``, ``home_team``, ``score_a``,
+    ``score_b``, ``winner``, ``loser``, ``margin`` and ``neutral_site``.
   """
   try:
     payload = client.get_postseason_scoreboard()
@@ -515,23 +552,41 @@ def build_postseason_frame(
       continue
     comp = competitions[0]
     status = comp.get('status', {}).get('type', {}).get('name', '')
-    if status != 'STATUS_FINAL':
+    completed = status == 'STATUS_FINAL'
+    if not completed and not include_scheduled:
       continue
     competitors = comp.get('competitors') or []
     if len(competitors) < 2:
       continue
     c0, c1 = competitors[0], competitors[1]
-    t0 = (c0.get('team') or {}).get('location')
-    t1 = (c1.get('team') or {}).get('location')
-    if t0 not in fbs_schools or t1 not in fbs_schools:
-      continue
-    s0 = _competitor_score(c0)
-    s1 = _competitor_score(c1)
-    if s0 is None or s1 is None or s0 == s1:
-      continue
+    t0 = (c0.get('team') or {}).get('location') or 'TBD'
+    t1 = (c1.get('team') or {}).get('location') or 'TBD'
     note = ((comp.get('notes') or [{}])[0]).get('headline', '')
     is_cfp = any(keyword in note for keyword in CFP_NOTE_KEYWORDS)
-    winner, loser = (t0, t1) if s0 > s1 else (t1, t0)
+    in_fbs = (t0 in fbs_schools, t1 in fbs_schools)
+    if completed:
+      if not all(in_fbs):
+        continue
+      s0 = _competitor_score(c0)
+      s1 = _competitor_score(c1)
+      if s0 is None or s1 is None or s0 == s1:
+        continue
+      winner, loser = (t0, t1) if s0 > s1 else (t1, t0)
+      margin: float = abs(s0 - s1)
+    else:
+      if is_cfp:
+        if not any(in_fbs):
+          continue
+      elif not all(in_fbs):
+        continue
+      s0, s1 = np.nan, np.nan
+      winner, loser = '', ''
+      margin = np.nan
+    home_team = ''
+    for comp_team, loc in ((c0, t0), (c1, t1)):
+      if comp_team.get('homeAway') == 'home' and loc in fbs_schools:
+        home_team = loc
+        break
     rows.append(
       {
         'season': client.season,
@@ -539,13 +594,18 @@ def build_postseason_frame(
         'date': event.get('date'),
         'bowl_name': note or event.get('name', ''),
         'is_cfp': is_cfp,
+        'cfp_round': _cfp_round_label(note, is_cfp),
+        'completed': completed,
         'team_a': t0,
         'team_b': t1,
+        'seed_a': _competitor_rank(c0),
+        'seed_b': _competitor_rank(c1),
+        'home_team': home_team,
         'score_a': s0,
         'score_b': s1,
         'winner': winner,
         'loser': loser,
-        'margin': abs(s0 - s1),
+        'margin': margin,
         'neutral_site': bool(comp.get('neutralSite')),
       }
     )

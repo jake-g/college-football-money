@@ -71,6 +71,7 @@ season,week,winner,winner_conf,loser,winner_spend,loser_spend,ratio,score,game_t
 2026,1,Massachusetts,MAC,Rutgers,13419026.0,75922954.0,5.657858774548913,37-21,nonconf_fbs
 2026,6,Louisville,ACC,Florida State,30745125.0,83267924.0,2.7083293367647716,44-20,conference
 2026,5,UNLV,Mountain West,California,20854643.0,46721911.0,2.2403601442614,39-31,nonconf_fbs
+2026,14,Wake Forest,ACC,Miami,39399925.0,88117956.0,2.236500602475766,34-31,conference
 2026,8,Virginia Tech,ACC,Clemson,37803976.0,81136726.0,2.1462484792604886,20-16,conference
 2026,7,BYU,Big 12,Notre Dame,44561032.0,93255797.0,2.092765647797385,28-24,nonconf_fbs
 2026,3,Toledo,MAC,Temple,12624282.0,26295531.0,2.0829327957027575,49-48,nonconf_fbs

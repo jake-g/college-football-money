@@ -381,3 +381,114 @@ def test_postseason_and_coaching_carousel_charts_render(_figures_dir):
     p2 is not None and (_figures_dir / 'coaching_carousel_2026.png').exists()
   )
   assert plots.coaching_carousel_chart(frame.head(2), changes, 2026) is None
+
+
+def test_cfp_bracket_chart_and_autobid_wall_render(_figures_dir):
+  """CFP bracket figure and auto-bid wall scatter render cleanly."""
+  field = pd.DataFrame(
+    [
+      {
+        'seed': 1,
+        'school': 'Seed 1',
+        'record': '12-1',
+        'football_expenses': 71.1e6,
+        'budget_rank': 11.0,
+        'role': 'First-round bye',
+        'is_autobid': False,
+      },
+      {
+        'seed': 5,
+        'school': 'Seed 5',
+        'record': '10-3',
+        'football_expenses': 70.4e6,
+        'budget_rank': 13.0,
+        'role': 'First-round host',
+        'is_autobid': False,
+      },
+      {
+        'seed': 8,
+        'school': 'Seed 8',
+        'record': '10-2',
+        'football_expenses': 44.6e6,
+        'budget_rank': 39.0,
+        'role': 'First-round host',
+        'is_autobid': False,
+      },
+      {
+        'seed': 9,
+        'school': 'Seed 9',
+        'record': '11-2',
+        'football_expenses': 50.2e6,
+        'budget_rank': 29.0,
+        'role': 'First-round visitor',
+        'is_autobid': False,
+      },
+      {
+        'seed': 12,
+        'school': 'AutoBid 12',
+        'record': '11-2',
+        'football_expenses': 25.8e6,
+        'budget_rank': 70.0,
+        'role': 'First-round visitor',
+        'is_autobid': True,
+      },
+    ]
+  )
+  r1 = pd.DataFrame(
+    [
+      {
+        'higher_seed': 5,
+        'higher_team': 'Seed 5',
+        'higher_spend': 70.4e6,
+        'lower_seed': 12,
+        'lower_team': 'AutoBid 12',
+        'lower_spend': 25.8e6,
+        'budget_ratio': 2.73,
+      },
+      {
+        'higher_seed': 8,
+        'higher_team': 'Seed 8',
+        'higher_spend': 44.6e6,
+        'lower_seed': 9,
+        'lower_team': 'Seed 9',
+        'lower_spend': 50.2e6,
+        'budget_ratio': 1.13,
+      },
+    ]
+  )
+  hist = pd.DataFrame(
+    {
+      'season': [2025, 2026],
+      'bracket_n': [12, 12],
+      'bracket_median': [61.3e6, 50.6e6],
+    }
+  )
+  summary = {
+    'q80': 50.4e6,
+    'bracket_median': 50.6e6,
+    'bracket_top_fifth': 6,
+    'bracket_n': 12,
+  }
+  path = plots.cfp_bracket_chart(field, r1, hist, summary, 2026)
+  assert path is not None and (_figures_dir / 'cfp_bracket_2026.png').exists()
+  assert (
+    plots.cfp_bracket_chart(pd.DataFrame(), r1, hist, summary, 2026) is None
+  )
+
+  wall = pd.DataFrame(
+    {
+      'school': ['Seed 1', 'AutoBid 12', 'Displaced 12', 'Unranked G6'],
+      'football_expenses': [71e6, 25.8e6, 74e6, 15e6],
+      'wins': [12, 11, 9, 11],
+      'cfp_rank': [1, float('nan'), 12, float('nan')],
+      'in_top12': [True, False, True, False],
+      'in_top25': [True, False, True, False],
+      'in_bracket': [True, True, False, False],
+      'is_autobid': [False, True, False, False],
+      'is_displaced': [False, False, True, False],
+    }
+  )
+  wpath = plots.postseason_money_edge_chart(None, wall, 2026, includes_ccg=True)
+  assert (
+    wpath is not None and (_figures_dir / 'postseason_money_edge.png').exists()
+  )

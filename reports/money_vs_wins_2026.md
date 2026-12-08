@@ -1,34 +1,36 @@
 # Money vs winning: the 2026 college football season
 
-_Generated 2026-12-03 22:10. Season 2026, through week 13 of 13._
+_Generated 2026-12-07 17:11. Season 2026, through championship week (week 14; 13-week regular season)._
 
 > [!WARNING]
-> In-progress season: teams have played 11-13 games. The regular season is complete, so the 2026 numbers are close to final, but completed seasons (2023-25) still carry the weight.
+> In-progress season: teams have played 11-13 games. Conference championships are complete and bowl/playoff games remain, so the 2026 numbers are nearly final, but completed seasons (2023-25) still carry the weight.
 
 ## Summary
 
-**Since week 12**
+**Since week 13**
 
-| 2026 against completed seasons, same point | Week 12 | Week 13 | Verdict |
+| 2026 against completed seasons, same point | Week 13 | Week 14 | Verdict |
 | --- | ---: | ---: | --- |
-| Money correlation, r to date | +0.42 | +0.41 | in line with past seasons, as before |
-| Projected final r | +0.40 | +0.41 | held |
-| Richer side wins, conference games | 56.8% vs 61.2% (p = 0.097) | 57.8% vs 61.0% (p = 0.19) | within noise, was suggestive |
-| Upsets in budget mismatches | 8.6% vs 16.0% (p = 0.05) | 8.3% vs 16.6% (p = 0.03) | suggestive, steady |
-| One-loss teams from the richest fifth | 50.0% vs 59.4% (p = 0.70) | 42.9% vs 58.6% (p = 0.67) | within noise both weeks |
+| Money correlation, r to date | +0.41 | +0.41 | in line with past seasons, as before |
+| Projected final r | +0.41 | +0.41 | held |
+| Richer side wins, conference games | 57.8% vs 61.0% (p = 0.19) | 57.8% vs 61.1% (p = 0.18) | within noise both weeks |
+| Upsets in budget mismatches | 8.3% vs 16.6% (p = 0.03) | 9.1% vs 16.5% (p = 0.04) | suggestive, steady |
+| One-loss teams from the richest fifth | 42.9% vs 58.6% (p = 0.67) | 50.0% vs 66.7% (p = 0.60) | within noise both weeks |
 
-_p < 0.01 is clear, below 0.1 suggestive, otherwise within noise. Week 12 is replayed with today's method, so it can differ from what was printed then._
+_p < 0.01 is clear, below 0.1 suggestive, otherwise within noise. Week 13 is replayed with today's method, so it can differ from what was printed then._
 
-- **1 team left the one-loss group:** UCLA.
-- **Week 13 ranked upsets:** Auburn over #6 Alabama, USC over #9 UCLA, Washington over #12 Oregon and 1 more (none a 2x budget mismatch).
+- **3 teams left the one-loss group:** Miami, Liberty and Texas Tech.
+- **1 new upset in a budget mismatch:** Wake Forest over Miami.
+- **Championship weekend:** richer finalists went 6-4 (60.0%; 2-2 in Power 4; 6 decided by one score).
+- **Week 14 ranked upset:** Wake Forest over #6 Miami (a 2x budget mismatch).
 
 **What 2026 is showing**
 
 - **2026 is a normal money season.** r = +0.41 is in line with 2023-25 at the same point.
 - **No headline test is clear.** 1 of 3 is suggestive: fewer upsets.
-- **Cheapest CFP Top 12 of 2023-26:** median $56.1M (7 of 12 from the richest fifth), yet zero Group of Six teams made the Top 25.
-- **Furthest ahead of forecast:** Liberty, Wake Forest and Georgia Southern. **Furthest behind:** Georgia Tech, Vanderbilt and UTEP.
-- **Bowl surplus:** 88 FBS teams are bowl-eligible (+1 pending) for 84 postseason spots.
+- **Cheapest 12-team CFP bracket yet (2024-26):** median $50.6M (6 of 12 from the richest fifth); auto-bid put Boise State in over USC despite zero G6 teams in the Top 25.
+- **Furthest ahead of forecast:** Liberty, Georgia Southern and Wake Forest. **Furthest behind:** Georgia Tech, Vanderbilt and UTEP.
+- **Bowl field locked:** 88 FBS teams qualified for 84 postseason spots; absent: Ohio State, Michigan, South Florida and UAB.
 
 **Does money buy wins?**
 
@@ -37,7 +39,7 @@ _p < 0.01 is clear, below 0.1 suggestive, otherwise within noise. Week 12 is rep
 - **Out-spending your own conference pays as much as raw dollars** (r = +0.41 within leagues, +0.43 nationally).
 - **The return is concentrated at the top.** The richest fifth of FBS wins 66.7% of its games, the next fifth 56.5%.
 - **No November surge.** The richer side wins conference games at the same rate late in the season as early.
-- **Non-playoff bowls are coin flips for money.** The bigger budget won 52.4% of 103 bowls in 2023-25 against 64.0% in CFP games.
+- **Non-playoff bowls are coin flips for money.** The bigger budget won 52.4% of 103 bowls in 2023-25 (48.0% in 2x+ bowl mismatches vs 83.5% in regular season, p < 0.01), against 87.5% in CFP First Round (64.0% across all CFP games).
 
 **What else makes a good team?**
 
@@ -45,20 +47,20 @@ _p < 0.01 is clear, below 0.1 suggestive, otherwise within noise. Week 12 is rep
 - **Beating your budget is repeatable** (r = +0.43 year to year). James Madison, Toledo, Oregon and Notre Dame did it every year.
 - **Quarterback play is the clearest on-field marker.** Passer rating tracks margin at r = +0.73 and spending at +0.34.
 - **No single spending line stands out**, head coach pay included: none adds signal once total spending is known.
-- **14 coaches were fired or resigned in 2026**, led by ~$123.8M in Power 4 buyouts; nearly all missed their budget (median -8.0 pts/g behind forecast, p < 0.01).
+- **15 coaches were fired or resigned in 2026**, led by ~$148.6M in Power 4 buyouts; 14 of 15 missed their budget (median -8.1 pts/g vs forecast, p < 0.01).
 - **Getting richer has not paid off quickly.** Budget changes between 2023 and 2025 correlate r = -0.05 with margin changes.
 
 **Luck, close games and crowds**
 
-- **Money decides blowouts, not close games.** The bigger budget wins 75.1% of games decided by 17+ points and 54.9% of one-score games.
-- **Money buys no luck and luck does not last** (luck against budget r = -0.14; first-half against second-half luck r = +0.04). Stanford, UTSA and Marshall have outrun their scoring most in 2026.
+- **Money decides blowouts, not close games.** The bigger budget wins 75.0% of games decided by 17+ points and 54.9% of one-score games.
+- **Money buys no luck and luck does not last** (luck against budget r = -0.14; first-half against second-half luck r = +0.04). UTSA, Stanford and Marshall have outrun their scoring most in 2026.
 - **Money does not buy a home-field edge** (r = -0.03 between budget and the home-minus-away margin).
-- **Crowd size is the budget, measured live** (r = +0.89). Same-point crowds are down 1.6% on 2025 at the median school.
+- **Crowd size is the budget, measured live** (r = +0.89). Same-point crowds are down 1.3% on 2025 at the median school.
 
 **Realignment and travel**
 
 - **Realignment moved money without anyone playing a down.** Pac-12 leavers: +8.3% median football revenue; Oregon State and Washington State: -31.6%.
-- **No clear road tax for long-haul movers.** Across 10 schools the away margin moved -3.5 points against the home margin (within noise, p = 0.35).
+- **No clear road tax for long-haul movers.** Across 10 schools the away margin moved -3.5 points against the home margin (within noise, p = 0.36).
 
 ## Contents
 
@@ -79,25 +81,25 @@ _p < 0.01 is clear, below 0.1 suggestive, otherwise within noise. Week 12 is rep
 Money always looks strongest in September, when schedules are full of mismatches, so each season is read at the same point, next to where it finished.
 
 > [!NOTE]
-> Seasons are lined up on games played, not week number: a second bye week leaves some seasons a game behind. Week 13 of 2026 is read against week 13 of 2023 and week 14 of 2024 and 2025.
+> Once the regular season finishes, seasons line up by stage past its end: championship week (week 14) of 2026 is read against week 14 of 2023 and week 15 of 2024 and 2025.
 
 | Season | Through week | Games per team | r to date | Final r | Richer team wins, conf games | Final |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 2023 | 13 | 12.0 | +0.42 | +0.42 | 63.6% (516) | 63.9% |
-| 2024 | 14 | 12.0 | +0.48 | +0.48 | 60.6% (507) | 60.6% |
-| 2025 | 14 | 12.0 | +0.43 | +0.43 | 58.9% (525) | 58.8% |
-| 2026 (in progress) | 13 | 12.0 | +0.41 | - | 57.8% (552) | - |
+| 2023 | 14 | 12.2 | +0.42 | +0.42 | 63.9% (525) | 63.9% |
+| 2024 | 15 | 12.1 | +0.48 | +0.48 | 60.6% (515) | 60.6% |
+| 2025 | 15 | 12.1 | +0.43 | +0.43 | 58.8% (534) | 58.8% |
+| 2026 (in progress) | 14 | 12.1 | +0.41 | - | 57.8% (562) | - |
 
 - **r = +0.41**, in line with 2023-25 at the same point (+0.42 to +0.48).
 - **Projected final r = +0.41**, applying the average fade of 2023-25 from this point.
-- **Conference games:** the richer side has won 57.8% against 61.0% in 2023-25. Within noise (Fisher exact p = 0.19).
+- **Conference games:** the richer side has won 57.8% against 61.1% in 2023-25. Within noise (Fisher exact p = 0.18).
 
 **What the forecast said each week** (projected final r for 2026)
 
-| Week | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| r to date | +0.60 | +0.54 | +0.52 | +0.52 | +0.49 | +0.48 | +0.45 | +0.44 | +0.42 | +0.41 |
-| Projected final | +0.43 | +0.40 | +0.40 | +0.43 | +0.43 | +0.43 | +0.42 | +0.42 | +0.40 | +0.41 |
+| Week | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| r to date | +0.60 | +0.54 | +0.52 | +0.52 | +0.49 | +0.48 | +0.45 | +0.44 | +0.42 | +0.41 | +0.41 |
+| Projected final | +0.43 | +0.40 | +0.40 | +0.43 | +0.43 | +0.43 | +0.42 | +0.42 | +0.40 | +0.41 | +0.41 |
 
 - **The projection has held.** It has stayed within 0.03 since week 4 while the live r drifted down to +0.41.
 
@@ -111,27 +113,27 @@ The forecast uses only last season's margin and this season's budget, fitted on 
 
 | Program | Conf | Football exp | Last season | FBS games | Forecast | Actual | Gap |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Liberty | Conference USA | $23.0M | -0.9 | 11 | -2.1 | +21.5 | **+23.5** |
-| Wake Forest | ACC | $39.4M | +5.3 | 11 | +2.9 | +23.4 | **+20.5** |
-| Georgia Southern | Sun Belt | $11.2M | -6.3 | 11 | -7.3 | +11.3 | **+18.5** |
-| UCLA | Big Ten | $55.2M | -15.2 | 12 | -6.1 | +12.2 | **+18.2** |
-| Georgia | SEC | $71.1M | +16.0 | 11 | +10.2 | +27.5 | **+17.3** |
-| New Mexico | Mountain West | $14.7M | +5.4 | 11 | -0.5 | +16.0 | **+16.5** |
-| Oklahoma State | Big 12 | $32.8M | -19.2 | 11 | -9.8 | +6.5 | **+16.2** |
-| Oregon State | Pac-12 | $23.8M | -11.2 | 11 | -7.0 | +8.6 | **+15.7** |
+| Liberty | Conference USA | $23.0M | -0.9 | 12 | -2.2 | +19.4 | **+21.6** |
+| Georgia Southern | Sun Belt | $11.2M | -6.3 | 12 | -7.3 | +12.3 | **+19.6** |
+| Wake Forest | ACC | $39.4M | +5.3 | 12 | +2.7 | +21.7 | **+19.0** |
+| Georgia | SEC | $71.1M | +16.0 | 12 | +9.9 | +26.6 | **+16.7** |
+| UCLA | Big Ten | $55.2M | -15.2 | 13 | -5.9 | +10.5 | **+16.3** |
+| Oklahoma State | Big 12 | $32.8M | -19.2 | 11 | -9.6 | +6.5 | **+16.0** |
+| New Mexico | Mountain West | $14.7M | +5.4 | 12 | -0.8 | +14.9 | **+15.7** |
+| Oregon State | Pac-12 | $23.8M | -11.2 | 11 | -7.0 | +8.6 | **+15.6** |
 
 **Behind forecast**
 
 | Program | Conf | Football exp | Last season | FBS games | Forecast | Actual | Gap |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Georgia Tech | ACC | $42.7M | +8.1 | 11 | +4.5 | -16.2 | **-20.7** |
-| Vanderbilt | SEC | $44.1M | +17.5 | 11 | +9.3 | -10.3 | **-19.5** |
-| UTEP | Mountain West | $11.1M | -7.1 | 11 | -7.7 | -26.5 | **-18.8** |
-| Old Dominion | Sun Belt | $14.8M | +13.4 | 11 | +3.4 | -12.4 | **-15.8** |
+| Georgia Tech | ACC | $42.7M | +8.1 | 11 | +4.3 | -16.2 | **-20.5** |
+| Vanderbilt | SEC | $44.1M | +17.5 | 11 | +8.9 | -10.3 | **-19.2** |
+| UTEP | Mountain West | $11.1M | -7.1 | 11 | -7.7 | -26.5 | **-18.7** |
+| Old Dominion | Sun Belt | $14.8M | +13.4 | 11 | +3.1 | -12.4 | **-15.4** |
 | Rutgers | Big Ten | $75.9M | -3.2 | 11 | +1.0 | -13.2 | **-14.2** |
-| California | ACC | $46.7M | -1.7 | 11 | +0.0 | -13.6 | **-13.7** |
-| Western Kentucky | Conference USA | $11.0M | +6.3 | 11 | -1.1 | -14.4 | **-13.3** |
-| San Diego State | Pac-12 | $22.3M | +12.1 | 11 | +4.2 | -8.3 | **-12.5** |
+| California | ACC | $46.7M | -1.7 | 11 | -0.0 | -13.6 | **-13.6** |
+| Western Kentucky | Conference USA | $11.0M | +6.3 | 11 | -1.3 | -14.4 | **-13.0** |
+| San Diego State | Pac-12 | $22.3M | +12.1 | 12 | +3.9 | -8.5 | **-12.4** |
 
 ### Upsets: when the smaller budget wins
 
@@ -139,12 +141,12 @@ A mismatch is a game against an FBS opponent with at least twice the football bu
 
 | Season | Mismatch games | Upsets | Upset rate |
 | --- | ---: | ---: | ---: |
-| 2023 | 154 | 26 | 16.9% |
+| 2023 | 156 | 26 | 16.7% |
 | 2024 | 130 | 18 | 13.8% |
 | 2025 | 131 | 25 | 19.1% |
-| 2026 (in progress) | 120 | 10 | 8.3% |
+| 2026 (in progress) | 121 | 11 | 9.1% |
 
-- **Fewer upsets than usual:** 8.3% of mismatches against 16.6% in 2023-25. Suggestive, not settled (Fisher exact p = 0.03).
+- **Fewer upsets than usual:** 9.1% of mismatches against 16.5% in 2023-25. Suggestive, not settled (Fisher exact p = 0.04).
 
 **Biggest 2026 upsets by budget gap**
 
@@ -153,70 +155,90 @@ A mismatch is a game against an FBS opponent with at least twice the football bu
 | 1 | Massachusetts | $13.4M | Rutgers | $75.9M | 5.7x | 37-21 |
 | 6 | Louisville | $30.7M | Florida State | $83.3M | 2.7x | 44-20 |
 | 5 | UNLV | $20.9M | California | $46.7M | 2.2x | 39-31 |
+| 14 | Wake Forest | $39.4M | Miami | $88.1M | 2.2x | 34-31 |
 | 8 | Virginia Tech | $37.8M | Clemson | $81.1M | 2.1x | 20-16 |
 | 7 | BYU | $44.6M | Notre Dame | $93.3M | 2.1x | 28-24 |
-| 3 | Toledo | $12.6M | Temple | $26.3M | 2.1x | 49-48 |
 
-**Week 13 ranked upsets (CFP poll entering the week)**
+**Week 14 ranked upsets (CFP poll entering the week)**
 
 | Winner | Budget | Beat | Budget | Score |
 | --- | ---: | --- | ---: | :---: |
-| Auburn | $58.7M | #6 Alabama | $81.5M | 30-23 |
-| #15 USC | $74.0M | #9 UCLA | $55.2M | 45-10 |
-| #24 Washington | $68.9M | #12 Oregon | $60.8M | 33-27 |
-| Kentucky | $43.3M | #19 Louisville | $30.7M | 24-21 |
+| #7 Wake Forest | $39.4M | #6 Miami | $88.1M | 34-31 |
 
-- **Rank upsets were not budget upsets:** 3 of 4 were won by the bigger budget, and none crossed the 2x mismatch bar.
+- **The lone ranked upset also crossed the 2x budget mismatch bar** (won by the smaller budget).
 
 ### Playoff picture, championship week and the CFP budget wall
 
-Penultimate CFP committee rankings right after the regular season, paired with each program's football budget:
+Final Selection Sunday CFP committee rankings paired with each program's football budget:
 
 | Season | Top 12 from richest fifth | Top 12 median budget | Cheapest Top 12 | G6 in Top 25 |
 | --- | ---: | ---: | --- | ---: |
 | 2023 | 11 of 12 | $63.8M | Missouri ($52.2M) | 6 |
-| 2024 | 9 of 12 | $70.8M | Boise State ($25.8M) | 4 |
+| 2024 | 8 of 12 | $65.8M | Boise State ($25.8M) | 4 |
 | 2025 | 9 of 12 | $66.5M | Texas Tech ($39.7M) | 3 |
 | 2026 (in progress) | 7 of 12 | $56.1M | Wake Forest ($39.4M) | 0 |
 
-- **2026 has the cheapest Top 12 of 2023-26** at $56.1M median (7 of 12 from the richest fifth), before the guaranteed Group of Six champion bid displaces #12.
-- **Dropped out since week 12:** UCLA (10-2, was +16.5/g).
-- **The CFP budget wall is league-level (clear):** among teams with <=3 losses across 2023-26, ranked programs spend a median $55.9M against $14.8M for unranked ones (Mann-Whitney p < 0.01; OLS controlling for losses and margin t = +11.8, p < 0.01). Inside Power 4 plus Notre Dame, budget adds no signal once losses and margin are held fixed (p = 0.82).
-- **Zero G6 teams ranked in 2026:** 6 teams with <=2 losses sit outside the Top 25 — led by Liberty 11-1 ($23.0M), New Mexico 10-2 ($14.7M), North Dakota State 10-2 ($8.4M) and Boise State 10-2 ($25.8M) — while 9 four-loss Power 4 programs (median $60.8M) hold spots #15-#25.
+- **2026 has the cheapest Top 12 of 2023-26** at $56.1M median (7 of 12 from the richest fifth).
+- **The CFP budget wall is league-level (clear):** among teams with <=3 losses across 2023-26, ranked programs spend a median $56.5M against $14.8M for unranked ones (Mann-Whitney p < 0.01; OLS controlling for losses and margin t = +11.4, p < 0.01). Inside Power 4 plus Notre Dame, budget adds no signal once losses and margin are held fixed (p = 0.86).
+- **Zero G6 teams ranked in 2026:** 5 teams with <=2 losses sit outside the Top 25 — led by New Mexico 11-2 ($14.7M), Liberty 11-2 ($23.0M), Boise State 11-2 ($25.8M) and Toledo 11-2 ($12.6M) — while 9 four-loss Power 4 programs (median $60.8M) hold spots #14-#25.
 
-**2026 penultimate CFP Top 12**
+**How automatic bids reshape the 12-team CFP field**
 
-| CFP | Program | Conf | Record | Football exp | Budget rank | Margin/g |
-| ---: | --- | --- | :---: | ---: | ---: | ---: |
-| 1 | Georgia | SEC | 11-1 | $71.1M | 11 | +30.2 |
-| 2 | Utah | Big 12 | 12-0 | $41.4M | 45 | +19.8 |
-| 3 | Texas | SEC | 10-2 | $70.4M | 13 | +14.7 |
-| 4 | Notre Dame | FBS Independents | 11-1 | $93.3M | 1 | +26.1 |
-| 5 | Tennessee | SEC | 10-2 | $61.2M | 17 | +16.6 |
-| 6 | Miami | ACC | 11-1 | $88.1M | 3 | +23.8 |
-| 7 | Wake Forest | ACC | 11-1 | $39.4M | 51 | +27.8 |
-| 8 | BYU | Big 12 | 10-2 | $44.6M | 39 | +13.0 |
-| 9 | Texas Tech | Big 12 | 11-1 | $39.7M | 50 | +14.7 |
-| 10 | Iowa | Big Ten | 10-2 | $50.9M | 26 | +16.8 |
-| 11 | Indiana | Big Ten | 10-2 | $50.2M | 29 | +18.2 |
-| 12 | USC | Big Ten | 9-3 | $74.0M | 9 | +9.1 |
+| Season | Poll Top 12 median | Actual bracket median | Bracket richest fifth | Cheapest in bracket | Auto-bid swap |
+| --- | ---: | ---: | ---: | --- | --- |
+| 2024 | $65.8M | $65.8M | 8 of 12 | Boise State ($25.8M) | Clemson in for Alabama |
+| 2025 | $66.5M | $61.3M | 8 of 12 | James Madison ($16.9M) | James Madison, Tulane in for BYU, Notre Dame |
+| 2026 (in progress) | $56.1M | $50.6M | 6 of 12 | Boise State ($25.8M) | Boise State in for USC |
 
-**2026 championship weekend matchups**
+- **Actual 2026 CFP field (cheapest 12-team bracket of 2024-26):** median $50.6M (6 of 12 from the richest fifth). Automatic-bid rules put Boise State in over USC ($48.3M cheaper).
+- **Byes vs First-Round hosts:** top-4 bye seeds spend a median $56.3M — cheaper than the #5-#8 campus hosts ($65.8M), ahead of #9-#12 visitors ($45.0M).
 
-| Conference | Richer finalist | Budget | Opponent | Budget | Gap |
-| --- | --- | ---: | --- | ---: | ---: |
-| ACC | #6 Miami (11-1) | $88.1M | #7 Wake Forest (11-1) | $39.4M | 2.24x |
-| Big Ten | #14 UCLA (10-2) | $55.2M | #11 Indiana (10-2) | $50.2M | 1.10x |
-| Big 12 | #2 Utah (12-0) | $41.4M | #9 Texas Tech (11-1) | $39.7M | 1.04x |
-| SEC | #1 Georgia (11-1) | $71.1M | #3 Texas (10-2) | $70.4M | 1.01x |
-| Mountain West | New Mexico (10-2) | $14.7M | North Dakota State (10-2) | $8.4M | 1.76x |
-| Conference USA | Liberty (11-1) | $23.0M | Jacksonville State (9-3) | $15.0M | 1.53x |
-| American | UTSA (10-2) | $17.9M | North Texas (8-4) | $15.4M | 1.16x |
-| Pac-12 | Boise State (10-2) | $25.8M | San Diego State (6-6) | $22.3M | 1.16x |
-| MAC | Buffalo (9-3) | $14.1M | Toledo (10-2) | $12.6M | 1.12x |
-| Sun Belt | Georgia Southern (8-4) | $11.2M | Louisiana Tech (9-3) | $11.1M | 1.01x |
+**2026 12-team CFP bracket (seeds #1-#12)**
 
-- **Title games favor the richer finalist 66.7%** (18 of 27 in 2023-25). Only 1 of 10 2026 title games crosses the 2x budget-mismatch line.
+| Seed | Program | Conf | Record | Football exp | Budget rank | Margin/g | Role |
+| ---: | --- | --- | :---: | ---: | ---: | ---: | --- |
+| 1 | Georgia | SEC | 12-1 | $71.1M | 11 | +29.2 | First-round bye |
+| 2 | Utah | Big 12 | 13-0 | $41.4M | 45 | +18.4 | First-round bye |
+| 3 | Notre Dame | FBS Independents | 11-1 | $93.3M | 1 | +26.1 | First-round bye |
+| 4 | Wake Forest | ACC | 12-1 | $39.4M | 51 | +25.9 | First-round bye |
+| 5 | Texas | SEC | 10-3 | $70.4M | 13 | +12.2 | First-round host |
+| 6 | Tennessee | SEC | 10-2 | $61.2M | 17 | +16.6 | First-round host |
+| 7 | Miami | ACC | 11-2 | $88.1M | 3 | +21.7 | First-round host |
+| 8 | BYU | Big 12 | 10-2 | $44.6M | 39 | +13.0 | First-round host |
+| 9 | Indiana | Big Ten | 11-2 | $50.2M | 29 | +17.5 | First-round visitor |
+| 10 | Texas Tech | Big 12 | 11-2 | $39.7M | 50 | +13.5 | First-round visitor |
+| 11 | Iowa | Big Ten | 10-2 | $50.9M | 26 | +16.8 | First-round visitor |
+| 12 | Boise State | Pac-12 | 11-2 | $25.8M | 70 | +12.2 | First-round visitor (auto-bid) |
+
+**2026 CFP First-Round campus matchups**
+
+| Host (higher seed) | Budget | Visitor (lower seed) | Budget | Gap | Budget edge |
+| --- | ---: | --- | ---: | ---: | --- |
+| #5 Texas (10-3) | $70.4M | #12 Boise State (11-2) | $25.8M | 2.73x | 2x+ mismatch (Texas) |
+| #6 Tennessee (10-2) | $61.2M | #11 Iowa (10-2) | $50.9M | 1.20x | Peer (Tennessee) |
+| #7 Miami (11-2) | $88.1M | #10 Texas Tech (11-2) | $39.7M | 2.22x | 2x+ mismatch (Miami) |
+| #8 BYU (10-2) | $44.6M | #9 Indiana (11-2) | $50.2M | 1.13x | Visitor richer (Indiana) |
+
+- **First-Round setup:** 2 of 4 campus matchups cross the 2x budget-mismatch bar; the richer side went 7 of 8 (87.5%) in prior CFP First-Round campus games and 3-0 in 2x+ CFP mismatches.
+
+![cfp bracket 2026](figures/cfp_bracket_2026.png)
+
+**2026 championship weekend results**
+
+| Conference | Winner | Budget | Defeated | Budget | Score | Gap | Richer won? |
+| --- | --- | ---: | --- | ---: | :---: | ---: | :---: |
+| ACC | #7 Wake Forest | $39.4M | #6 Miami | $88.1M | 34-31 | 2.24x | No |
+| Big Ten | #11 Indiana | $50.2M | #14 UCLA | $55.2M | 31-21 | 1.10x | No |
+| Big 12 | #2 Utah | $41.4M | #9 Texas Tech | $39.7M | 34-33 | 1.04x | Yes |
+| SEC | #1 Georgia | $71.1M | #3 Texas | $70.4M | 34-17 | 1.01x | Yes |
+| Mountain West | New Mexico | $14.7M | North Dakota State | $8.4M | 30-27 | 1.76x | Yes |
+| Conference USA | Jacksonville State | $15.0M | Liberty | $23.0M | 20-17 | 1.53x | No |
+| American | UTSA | $17.9M | North Texas | $15.4M | 39-38 | 1.16x | Yes |
+| Pac-12 | Boise State | $25.8M | San Diego State | $22.3M | 28-17 | 1.16x | Yes |
+| MAC | Toledo | $12.6M | Buffalo | $14.1M | 17-16 | 1.12x | No |
+| Sun Belt | Georgia Southern | $11.2M | Louisiana Tech | $11.1M | 41-17 | 1.01x | Yes |
+
+- **Championship weekend went 6-4 (60.0%) to the richer finalist** (2-2 in Power 4; 6 decided by one score), in line with 66.7% (18 of 27) in 2023-25; pooled 24 of 37, 64.9%. Upset in a 2x+ title-game mismatch: Wake Forest over Miami (34-31, 2.24x).
 
 ## 2. Does money buy wins?
 
@@ -226,16 +248,16 @@ Revenue is partly a *reward* for winning (tickets, donations, playoff payouts); 
 
 | Money metric | n | Margin/g | Win% | Pts/g | Allowed/g |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 247 team talent composite | 19 | +0.59** | +0.38 | +0.47* | -0.55* |
-| Head coach total pay | 99 | +0.44*** | +0.34*** | +0.35*** | -0.36*** |
-| Football non-operating spend | 135 | +0.42*** | +0.34*** | +0.32*** | -0.36*** |
+| 247 team talent composite | 19 | +0.59** | +0.38 | +0.46* | -0.53* |
+| Head coach total pay | 99 | +0.45*** | +0.35*** | +0.35*** | -0.36*** |
 | Football revenue | 135 | +0.42*** | +0.34*** | +0.30*** | -0.37*** |
-| Athletics dept revenue | 135 | +0.41*** | +0.33*** | +0.30*** | -0.36*** |
-| Football expenses | 135 | +0.41*** | +0.33*** | +0.32*** | -0.34*** |
-| Men's coaching payroll | 135 | +0.40*** | +0.33*** | +0.30*** | -0.35*** |
-| Athletics dept expenses | 135 | +0.40*** | +0.32*** | +0.30*** | -0.35*** |
+| Football non-operating spend | 135 | +0.42*** | +0.34*** | +0.32*** | -0.36*** |
+| Athletics dept revenue | 135 | +0.42*** | +0.33*** | +0.30*** | -0.37*** |
+| Football expenses | 135 | +0.41*** | +0.34*** | +0.32*** | -0.34*** |
+| Men's coaching payroll | 135 | +0.41*** | +0.34*** | +0.31*** | -0.35*** |
+| Athletics dept expenses | 135 | +0.41*** | +0.32*** | +0.30*** | -0.35*** |
 | Men's recruiting spend | 135 | +0.40*** | +0.35*** | +0.30*** | -0.34*** |
-| Football spend per player | 135 | +0.39*** | +0.32*** | +0.30*** | -0.32*** |
+| Football spend per player | 135 | +0.40*** | +0.32*** | +0.30*** | -0.33*** |
 | Avg men's head coach salary | 135 | +0.39*** | +0.32*** | +0.31*** | -0.31*** |
 
 Money columns are log-scaled except the talent composite. `*` p<0.05, `**` p<0.01, `***` p<0.001.
@@ -248,11 +270,11 @@ Teams are ranked into fifths by budget within each season, so tier 1 is always t
 
 | Tier | Median budget | Win% (completed) | Margin/g (completed) | Win% (2026) | Margin/g (2026) | Team-seasons |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 (poorest fifth) | $11.0M | 43.9% | -3.7 | 41.5% | -3.0 | 80 |
-| 2 (second fifth) | $15.2M | 48.4% | -0.5 | 52.2% | +0.6 | 78 |
-| 3 (middle fifth) | $30.4M | 49.6% | +0.7 | 52.8% | +3.0 | 79 |
-| 4 (fourth fifth) | $43.3M | 56.5% | +3.8 | 55.9% | +4.1 | 78 |
-| 5 (richest fifth) | $62.0M | 66.7% | +10.8 | 64.5% | +9.4 | 79 |
+| 1 (poorest fifth) | $11.0M | 43.9% | -3.7 | 41.2% | -3.2 | 80 |
+| 2 (second fifth) | $15.2M | 48.4% | -0.5 | 51.9% | +0.5 | 78 |
+| 3 (middle fifth) | $30.4M | 49.6% | +0.7 | 52.4% | +2.9 | 79 |
+| 4 (fourth fifth) | $43.3M | 56.5% | +3.8 | 55.7% | +3.9 | 78 |
+| 5 (richest fifth) | $62.0M | 66.7% | +10.8 | 63.8% | +9.2 | 79 |
 
 - **The richest fifth wins 66.7% of its games, the poorest 43.9%**: a 15-point swing in margin per game.
 - **Convex:** the tiers in between sit within 4.3 points of each other, while the richest is +7.0 clear of the next. Money buys most at the very top.
@@ -267,7 +289,7 @@ Teams are ranked into fifths by budget within each season, so tier 1 is always t
 | 4 (fourth) | 67.1% | 70.4% (19 of 27) |
 | 5 (richest) | 81.2% | 81.5% (22 of 27) |
 
-- **Bowl surplus in 2026:** 88 of 138 FBS teams are bowl-eligible (86 of 135 with EADA filings; up to 89 if a 5-win team wins its final game) for 84 postseason spots, leaving at least 4 eligible teams home. The NCAA one-FCS-win cap removes 1 six-win team.
+- **Bowl field locked in 2026:** 88 of 138 FBS teams reached 6+ countable wins for 84 postseason slots (12 CFP + 72 in 36 bowls). Eligible programs absent from the postseason (4): Ohio State (8-4, $92.4M), Michigan (6-6, $61.7M), South Florida (7-5, $33.4M) and UAB (6-6, $13.2M). The NCAA one-FCS-win cap excluded 1 six-win team.
 - **No fifth is clearly off its usual share.** The widest gap is the middle fifth (66.7% against 53.8%), within noise once all 5 fifths are tested (adjusted p = 1.00).
 
 **2026 bowl extremes: richest staying home and cheapest going bowling**
@@ -279,11 +301,11 @@ Teams are ranked into fifths by budget within each season, so tier 1 is always t
 | Missed bowl | Texas A&M | SEC | $60.2M | 19 | 4-8 | +1.8 |
 | Missed bowl | TCU | Big 12 | $59.6M | 20 | 5-7 | +3.3 |
 | Missed bowl | Arkansas | SEC | $57.4M | 22 | 4-8 | -8.0 |
-| Bowl eligible | North Dakota State | Mountain West | $8.4M | 131 | 10-2 | +13.9 |
+| Bowl eligible | North Dakota State | Mountain West | $8.4M | 131 | 10-3 | +12.6 |
 | Bowl eligible | Delaware | Conference USA | $10.1M | 128 | 6-6 | +1.4 |
 | Bowl eligible | Ohio | MAC | $10.8M | 125 | 8-4 | +4.8 |
 | Bowl eligible | Miami (OH) | MAC | $11.0M | 123 | 8-4 | +3.8 |
-| Bowl eligible | Louisiana Tech | Sun Belt | $11.1M | 118 | 9-3 | +13.1 |
+| Bowl eligible | Louisiana Tech | Sun Belt | $11.1M | 118 | 9-4 | +10.2 |
 
 ![budget tiers](figures/budget_tiers.png)
 
@@ -296,7 +318,7 @@ The national correlation blends two contests: **non-conference** games (often Po
 | 2023 | 202 | 71.8% | 541 | 63.9% | +0.15 | +0.35 |
 | 2024 | 212 | 78.2% | 540 | 60.6% | +0.16 | +0.41 |
 | 2025 | 203 | 74.2% | 559 | 58.8% | +0.12 | +0.34 |
-| 2026 (in progress) | 188 | 78.7% | 576 | 57.8% | +0.11 | +0.31 |
+| 2026 (in progress) | 188 | 78.7% | 586 | 57.8% | +0.12 | +0.31 |
 
 - **The bigger budget wins 74.7% of non-conference FBS games and 61.1% of conference games** (completed seasons).
 - **Inside a league, margin tracks spending relative to the league median (r = +0.36) more than raw dollars (r = +0.14).**
@@ -313,10 +335,10 @@ If money buys depth, the richer side should win more conference games late in th
 | 2023 | 60.8% (51) | 68.9% (189) | 59.8% (219) | 65.9% (66) |
 | 2024 | 56.4% (39) | 57.8% (173) | 65.9% (185) | 57.6% (118) |
 | 2025 | 51.4% (37) | 61.5% (182) | 57.7% (196) | 58.8% (119) |
-| 2026 (in progress) | 58.8% (51) | 51.7% (207) | 60.9% (235) | 66.1% (59) |
+| 2026 (in progress) | 58.8% (51) | 51.7% (207) | 60.9% (235) | 65.2% (69) |
 
 - **No November surge.** In 2023-25 the richer side won 60.7% of conference games from week 9 on against 61.7% before it. Within noise (Fisher exact p = 0.71).
-- **2026 so far:** 61.9% from week 9 on against 53.1% before it. Suggestive, not settled (Fisher exact p = 0.04).
+- **2026 so far:** 61.8% from week 9 on against 53.1% before it. Suggestive, not settled (Fisher exact p = 0.04).
 
 ![late season edge](figures/late_season_edge.png)
 
@@ -330,8 +352,31 @@ Every completed FBS-vs-FBS bowl and playoff game in 2023-25, split into non-play
 | 2024 | 33 | 51.5% (17) | 11 | 81.8% (9) |
 | 2025 | 33 | 51.5% (17) | 11 | 54.5% (6) |
 
-- **Non-playoff bowls are a coin flip for money:** 52.4% across 103 games (binomial p = 0.69; lower than conference play, suggestive at Fisher exact p = 0.096). Record-matched pairings plus December opt-outs and staff turnover flatten the budget edge.
-- **CFP games lean richer (64.0%, 16 of 25, within noise).** Richer teams are 3-0 in 2x+ CFP mismatches, though mid-tier spender Indiana still beat three richer programs to win the 2025 title.
+- **Non-playoff bowls are a coin flip for money:** 52.4% across 103 games (binomial p = 0.69; lower than conference play, suggestive at Fisher exact p = 0.096).
+- **Even 2x+ budget mismatches collapse in non-playoff bowls (clear):** the richer side won 48.0% (12 of 25, binomial p = 1.00) against 83.5% (348 of 417) in regular-season mismatches (Fisher exact p < 0.01). Opt-outs, portal exits and coaching turnover wipe out the regular-season mismatch edge.
+- **CFP games lean richer (64.0%, 16 of 25, within noise).** First-Round campus games went 87.5% (7 of 8); 2x+ CFP mismatches are 3-0.
+
+**CFP money edge by playoff round (2023-25)**
+
+| CFP round | Games | Richer wins | Richer win% | Median budget gap | Mean margin |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| First Round | 8 | 7 | 87.5% | 1.61x | 17.8 |
+| Quarterfinal | 8 | 5 | 62.5% | 1.46x | 16.4 |
+| Semifinal | 6 | 4 | 66.7% | 1.27x | 11.3 |
+| National Championship | 3 | 0 | 0.0% | 1.05x | 12.7 |
+
+**2026 non-playoff bowl slate: biggest budget gaps**
+
+Across 34 priced 2026 bowls, the median budget gap is **1.33x** and only **5 of 34** (14.7%) cross 2x — a live test of the historical coin flip in December bowl mismatches:
+
+| Bowl | Richer team | Budget | Opponent | Budget | Gap |
+| --- | --- | ---: | --- | ---: | ---: |
+| JLab Birmingham Bowl | South Carolina (6-6) | $55.9M | East Carolina (7-5) | $16.5M | 3.39x |
+| Wasabi Fenway Bowl | Pittsburgh (6-6) | $47.1M | James Madison (9-3) | $16.9M | 2.80x |
+| Union Home Mortgage Gasparilla Bowl | Alabama (9-3) | $81.5M | Cincinnati (6-6) | $30.4M | 2.68x |
+| Valero Alamo Bowl | Oregon (8-4) | $60.8M | Houston (9-3) | $23.3M | 2.61x |
+| Pop-Tarts Bowl | Clemson (8-4) | $81.1M | Oklahoma State (8-4) | $32.8M | 2.47x |
+| SERVPRO First Responder Bowl | Memphis (8-4) | $22.0M | Louisiana Tech (9-4) | $11.1M | 1.98x |
 
 ![postseason money edge](figures/postseason_money_edge.png)
 
@@ -344,7 +389,7 @@ Spending as a multiple of the conference median, against margin relative to the 
 | 2023 | 127 | +0.40 | +0.42 | <0.01 |
 | 2024 | 128 | +0.46 | +0.45 | <0.01 |
 | 2025 | 131 | +0.42 | +0.36 | <0.01 |
-| 2026 (in progress) | 133 | +0.39 | +0.32 | <0.01 |
+| 2026 (in progress) | 133 | +0.40 | +0.32 | <0.01 |
 
 - **Out-spending your conference predicts margin about as well as raw dollars do nationally** (r = +0.41 against +0.43 over completed seasons).
 
@@ -352,7 +397,7 @@ Spending as a multiple of the conference median, against margin relative to the 
 
 | Program | Conf | Football exp | x league median | Record | Margin/g |
 | --- | --- | ---: | ---: | :---: | ---: |
-| Miami | ACC | $88.1M | 2.06x | 11-1 | +23.8 |
+| Miami | ACC | $88.1M | 2.06x | 11-2 | +21.7 |
 | Florida State | ACC | $83.3M | 1.95x | 5-7 | -0.6 |
 | Clemson | ACC | $81.1M | 1.90x | 8-4 | +1.5 |
 | Ohio State | Big Ten | $92.4M | 1.74x | 8-4 | +17.2 |
@@ -370,7 +415,7 @@ Spending as a multiple of the conference median, against margin relative to the 
 | Kansas State | Big 12 | $27.1M | 0.71x | 4-8 | +0.5 |
 | Northwestern | Big Ten | $37.9M | 0.71x | 7-5 | +8.9 |
 
-- **Doubling the budget inside a conference is worth +17.7 points of win rate** (OLS with 10 conference fixed effects, t = +3.76, p < 0.01, n = 135).
+- **Doubling the budget inside a conference is worth +17.1 points of win rate** (OLS with 10 conference fixed effects, t = +3.72, p < 0.01, n = 135).
 
 ## 3. What separates good teams from bad
 
@@ -404,27 +449,27 @@ Each team gets a seasonal residual: actual point margin minus the margin expecte
 
 | Program | Conf | Football exp | 2023 | 2024 | 2025 | Average | 2026 to date |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| James Madison | Sun Belt | $16.9M | +17.7 | +14.6 | +22.2 | **+18.2** | +20.2 |
-| Toledo | MAC | $12.6M | +15.8 | +9.1 | +22.2 | **+15.7** | +13.6 |
-| Oregon | Big Ten | $60.8M | +20.1 | +10.0 | +15.2 | **+15.1** | +6.0 |
-| Notre Dame | FBS Independents | $93.3M | +14.2 | +14.9 | +13.3 | **+14.1** | +15.9 |
-| Ohio State | Big Ten | $92.4M | +12.7 | +13.3 | +15.7 | **+13.9** | +7.1 |
-| SMU | ACC | $45.3M | +19.8 | +11.8 | +6.1 | **+12.6** | -0.7 |
-| Ohio | MAC | $10.8M | +10.7 | +16.7 | +9.6 | **+12.3** | +7.1 |
-| Memphis | American | $22.0M | +9.6 | +12.0 | +11.0 | **+10.9** | +9.0 |
+| James Madison | Sun Belt | $16.9M | +17.7 | +14.6 | +22.2 | **+18.2** | +20.4 |
+| Toledo | MAC | $12.6M | +15.8 | +9.1 | +22.2 | **+15.7** | +12.8 |
+| Oregon | Big Ten | $60.8M | +20.1 | +10.0 | +15.2 | **+15.1** | +6.2 |
+| Notre Dame | FBS Independents | $93.3M | +14.2 | +14.9 | +13.3 | **+14.1** | +16.2 |
+| Ohio State | Big Ten | $92.4M | +12.7 | +13.3 | +15.7 | **+13.9** | +7.4 |
+| SMU | ACC | $45.3M | +19.8 | +11.8 | +6.1 | **+12.6** | -0.5 |
+| Ohio | MAC | $10.8M | +10.7 | +16.7 | +9.6 | **+12.3** | +7.3 |
+| Memphis | American | $22.0M | +9.6 | +12.0 | +11.0 | **+10.9** | +9.2 |
 
 **Consistently missing their budget (points per game)**
 
 | Program | Conf | Football exp | 2023 | 2024 | 2025 | Average | 2026 to date |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Purdue | Big Ten | $37.2M | -9.8 | -28.6 | -17.8 | **-18.7** | -13.6 |
-| Stanford | ACC | $36.0M | -20.8 | -15.0 | -14.8 | **-16.9** | -14.4 |
-| Kent State | MAC | $10.4M | -15.8 | -25.0 | -8.2 | **-16.3** | -11.8 |
-| Massachusetts | MAC | $13.4M | -11.6 | -9.7 | -25.1 | **-15.5** | +3.0 |
-| Michigan State | Big Ten | $48.2M | -19.5 | -13.1 | -11.9 | **-14.8** | -12.9 |
-| Charlotte | American | $15.6M | -9.4 | -9.3 | -20.7 | **-13.1** | -16.3 |
-| Temple | American | $26.3M | -16.7 | -17.6 | -4.2 | **-12.8** | -7.5 |
-| Oklahoma State | Big 12 | $32.8M | -3.3 | -11.9 | -23.0 | **-12.8** | +6.8 |
+| Purdue | Big Ten | $37.2M | -9.8 | -28.6 | -17.8 | **-18.7** | -13.5 |
+| Stanford | ACC | $36.0M | -20.8 | -15.0 | -14.8 | **-16.9** | -14.3 |
+| Kent State | MAC | $10.4M | -15.8 | -25.0 | -8.2 | **-16.3** | -11.7 |
+| Massachusetts | MAC | $13.4M | -11.6 | -9.7 | -25.1 | **-15.5** | +3.1 |
+| Michigan State | Big Ten | $48.2M | -19.5 | -13.1 | -11.9 | **-14.8** | -12.7 |
+| Charlotte | American | $15.6M | -9.4 | -9.3 | -20.7 | **-13.1** | -16.2 |
+| Temple | American | $26.3M | -16.7 | -17.6 | -4.2 | **-12.8** | -7.4 |
+| Oklahoma State | Big 12 | $32.8M | -3.3 | -11.9 | -23.0 | **-12.8** | +6.9 |
 
 - Over-performers span budgets from Ohio and Toledo ($12.6M or less) to Notre Dame and Ohio State ($92.4M or more).
 
@@ -460,12 +505,12 @@ Each spending line is added to a regression that already controls for total foot
 
 | Spending line | n | Corr. with total budget | r with margin alone | Added coef (pts per SD) | t | R² gain |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Men's coaching payroll | 135 | 0.94 | +0.40 | +1.8 | +0.8 | +0.004 |
-| Avg men's head coach salary | 135 | 0.84 | +0.39 | +1.5 | +1.0 | +0.007 |
-| Avg men's assistant coach salary | 135 | 0.90 | +0.39 | +1.4 | +0.8 | +0.004 |
-| Men's recruiting spend | 135 | 0.92 | +0.40 | +1.3 | +0.7 | +0.003 |
-| Football game-day operations | 135 | 0.84 | +0.30 | -1.6 | -1.1 | +0.007 |
-| Head coach total pay | 99 | 0.95 | +0.44 | +5.5 | +1.9 | +0.030 |
+| Men's coaching payroll | 135 | 0.94 | +0.41 | +1.8 | +0.8 | +0.004 |
+| Avg men's head coach salary | 135 | 0.84 | +0.39 | +1.5 | +1.0 | +0.006 |
+| Avg men's assistant coach salary | 135 | 0.90 | +0.40 | +1.3 | +0.7 | +0.003 |
+| Men's recruiting spend | 135 | 0.92 | +0.40 | +1.2 | +0.6 | +0.002 |
+| Football game-day operations | 135 | 0.84 | +0.31 | -1.5 | -1.0 | +0.006 |
+| Head coach total pay | 99 | 0.95 | +0.45 | +5.3 | +1.9 | +0.029 |
 
 - **No line adds signal once total budget is held fixed** (largest |t| = 1.9, Head coach total pay). Every line correlates 0.84 or higher with the total, so scale drives the result, not any one item.
 
@@ -473,42 +518,43 @@ Each spending line is added to a regression that already controls for total foot
 
 Verified total pay is on file for **99 of 138 teams**: public universities under open-records laws (USA TODAY Dec 2026 database). Private schools (USC, Notre Dame, Stanford, Miami and others) are exempt and left blank rather than estimated.
 
-- **Coach pay tracks margin at r = +0.44** (p < 0.01, n = 99), above total spending (+0.41). Sample spans Power 4 (53%) and Group of Six public programs.
+- **Coach pay tracks margin at r = +0.45** (p < 0.01, n = 99), above total spending (+0.41). Sample spans Power 4 (53%) and Group of Six public programs.
 
 | Coach | School | Total pay | Buyout | Win% | Point margin |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Curt Cignetti | Indiana | $13.0M | $92.6M | 83.3% | +18.2 |
-| Kirby Smart | Georgia | $13.0M | $92.1M | 91.7% | +30.2 |
+| Curt Cignetti | Indiana | $13.0M | $92.6M | 84.6% | +17.5 |
+| Kirby Smart | Georgia | $13.0M | $92.1M | 92.3% | +29.2 |
 | Lane Kiffin | LSU | $13.0M | $64.1M | 58.3% | +14.6 |
 | Kalen DeBoer | Alabama | $12.5M | $69.4M | 75.0% | +17.4 |
 | Ryan Day | Ohio State | $12.5M | $59.4M | 66.7% | +17.2 |
 | Dabo Swinney | Clemson | $11.2M | $57.0M | 66.7% | +1.5 |
-| Steve Sarkisian | Texas | $11.1M | $50.9M | 83.3% | +14.7 |
+| Steve Sarkisian | Texas | $11.1M | $50.9M | 76.9% | +12.2 |
 | Brent Venables | Oklahoma | $11.0M | $51.7M | 66.7% | +4.8 |
 | Mike Elko | Texas A&M | $10.8M | $56.4M | 33.3% | +1.8 |
 | Dan Lanning | Oregon | $10.6M | $57.8M | 66.7% | +13.7 |
 
-![coaching carousel 2026](figures/coaching_carousel_2026.png)
-
 #### The 2026 coaching carousel: buyouts and budget misses
 
-- **Schools fired coaches who missed their budget (clear):** the 14 fired or resigned coaches ran a median -8.0 pts/g against preseason forecast (retained: -0.1, Mann-Whitney p < 0.01) and -6.4 pts/g against budget (retained: +0.2, clear, p < 0.01); 13 of 14 finished below their budget line.
-- **Power Four buyout bill: ~$123.8M across 7 firings** (plus 7 Group of Six departures and 3 Group of Six coaches poached up to Power 4 jobs).
+- **Schools fired coaches who missed their budget (clear):** the 15 fired or resigned coaches ran a median -8.1 pts/g against preseason forecast (retained: +0.0, Mann-Whitney p < 0.01) and -7.2 pts/g against budget (retained: +0.3, clear, p < 0.01); 14 of 15 finished below their budget line.
+- **Power Four buyout bill: ~$148.6M across 8 firings** (plus 7 Group of Six departures and 4 coaches poached by other programs).
 
 **2026 Power Four coaching changes and buyouts**
 
 | School | Outgoing | Buyout | Record | vs forecast | Hired |
 | --- | --- | ---: | :---: | ---: | --- |
-| Florida State | Mike Norvell | $51.0M | 5-7 | -11.4 | Glenn Schumann |
-| TCU | Sonny Dykes | $20.0M | 5-7 | -5.9 | Jason Eck |
-| California | Tosh Lupoi | $14.8M | 4-8 | -13.7 | Ron Rivera |
-| Baylor | Dave Aranda | $12.0M | 6-6 | +5.7 | Jeff Traylor |
-| NC State | Dave Doeren | $10.3M | 5-7 | -7.8 | Philip Rivers |
+| Florida State | Mike Norvell | $51.0M | 5-7 | -11.2 | Glenn Schumann |
+| Michigan | Kyle Whittingham | $24.8M | 6-6 | -9.1 | TBD |
+| TCU | Sonny Dykes | $20.0M | 5-7 | -5.7 | Jason Eck |
+| California | Tosh Lupoi | $14.8M | 4-8 | -13.6 | Ron Rivera |
+| Baylor | Dave Aranda | $12.0M | 6-6 | +5.8 | Jeff Traylor |
+| NC State | Dave Doeren | $10.3M | 5-7 | -7.7 | Philip Rivers |
 | Maryland | Mike Locksley | $9.9M | 4-8 | -8.1 | Lance Taylor |
-| Cincinnati | Scott Satterfield | $5.8M | 6-6 | -9.4 | Jay Hill |
+| Cincinnati | Scott Satterfield | $5.8M | 6-6 | -9.2 | Jay Hill |
 
-- **Poached up from Group of Six:** Jeff Traylor (UTSA to Baylor), Jason Eck (New Mexico to TCU) and Lance Taylor (Western Michigan to Maryland).
+- **Poached by another program (4):** Zach Kittley (Florida Atlantic to UTSA), Jeff Traylor (UTSA to Baylor), Jason Eck (New Mexico to TCU) and Lance Taylor (Western Michigan to Maryland).
 - **Group of Six openings (7):** Colorado State, New Mexico State, Arkansas State, Eastern Michigan, UTEP, Sam Houston and Akron (Colorado State dismissed Jim Mora Jr. for cause).
+
+![coaching carousel 2026](figures/coaching_carousel_2026.png)
 
 ### Does getting richer help?
 
@@ -526,7 +572,7 @@ The Pythagorean expectation turns points for and against into an expected win pe
 | 2023 | 130 | +0.92 | -0.04 | 0.63 |
 | 2024 | 131 | +0.90 | -0.13 | 0.15 |
 | 2025 | 133 | +0.91 | -0.25 | <0.01 |
-| 2026 (in progress) | 135 | +0.89 | -0.13 | 0.13 |
+| 2026 (in progress) | 135 | +0.89 | -0.14 | 0.12 |
 
 - **Money buys no luck: richer teams run slightly behind their scoring** (pooled r = -0.14 with log spending over completed seasons, p < 0.01).
 - **Luck does not carry over:** first-half luck is unrelated to second-half luck (r = +0.04, p = 0.45, n = 403 completed team-seasons), so the records below should drift back toward the scoring.
@@ -535,11 +581,11 @@ The Pythagorean expectation turns points for and against into an expected win pe
 
 | Group | Program | Conf | Football exp | Record | Expected win% | Actual | Wins above expectation |
 | --- | --- | --- | ---: | :---: | ---: | ---: | ---: |
+| Lucky | UTSA | American | $17.9M | 11-2 | 58.6% | 84.6% | **+3.4** |
 | Lucky | Stanford | ACC | $36.0M | 7-5 | 31.4% | 58.3% | **+3.2** |
-| Lucky | UTSA | American | $17.9M | 10-2 | 59.4% | 83.3% | **+2.9** |
 | Lucky | Marshall | Sun Belt | $13.6M | 7-5 | 35.3% | 58.3% | **+2.8** |
-| Lucky | Buffalo | MAC | $14.1M | 9-3 | 56.0% | 75.0% | **+2.3** |
-| Lucky | Utah | Big 12 | $41.4M | 12-0 | 84.3% | 100.0% | **+1.9** |
+| Lucky | Utah | Big 12 | $41.4M | 13-0 | 82.2% | 100.0% | **+2.3** |
+| Lucky | Buffalo | MAC | $14.1M | 9-4 | 55.5% | 69.2% | **+1.8** |
 | Unlucky | Kansas | Big 12 | $34.5M | 4-8 | 60.3% | 33.3% | **-3.2** |
 | Unlucky | LSU | SEC | $50.7M | 7-5 | 80.2% | 58.3% | **-2.6** |
 | Unlucky | Texas A&M | SEC | $60.2M | 4-8 | 55.1% | 33.3% | **-2.6** |
@@ -554,12 +600,12 @@ Every FBS-vs-FBS game is split by its final margin: one-score (8 points or fewer
 
 | Season | FBS games | Richer team wins | One-score games | Richer wins (one-score) | Blowouts | Richer wins (blowouts) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 2023 | 705 | 65.8% | 265 (37.6%) | 59.8% | 299 | 75.5% |
-| 2024 | 713 | 65.6% | 281 (39.4%) | 55.2% | 298 | 75.8% |
-| 2025 | 723 | 63.1% | 262 (36.2%) | 49.6% | 332 | 74.1% |
-| 2026 (in progress) | 735 | 63.0% | 291 (39.6%) | 55.3% | 304 | 70.4% |
+| 2023 | 715 | 66.0% | 267 (37.3%) | 60.1% | 303 | 75.6% |
+| 2024 | 721 | 65.6% | 284 (39.4%) | 55.3% | 302 | 75.5% |
+| 2025 | 732 | 63.0% | 265 (36.2%) | 49.4% | 336 | 73.8% |
+| 2026 (in progress) | 745 | 63.0% | 297 (39.9%) | 55.2% | 306 | 70.6% |
 
-- **The bigger budget wins 75.1% of blowouts but 54.9% of one-score games** (completed seasons). Money turns close games into comfortable ones; it barely decides the ones that stay close.
+- **The bigger budget wins 75.0% of blowouts but 54.9% of one-score games** (completed seasons). Money turns close games into comfortable ones; it barely decides the ones that stay close.
 
 ![close games](figures/close_games.png)
 
@@ -569,12 +615,12 @@ Home advantage is measured within each team (home margin minus away margin again
 
 | Season | Home games | Home win rate | Home margin | Within-team home edge | r, home edge vs log budget | p |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 2023 | 694 | 58.4% | +4.1 | +7.5 | +0.17 | 0.06 |
-| 2024 | 702 | 59.4% | +5.4 | +9.5 | -0.17 | 0.06 |
-| 2025 | 714 | 59.7% | +5.2 | +9.8 | -0.09 | 0.28 |
-| 2026 (in progress) | 726 | 59.6% | +5.2 | +9.7 | -0.03 | 0.73 |
+| 2023 | 697 | 58.2% | +4.1 | +7.5 | +0.17 | 0.06 |
+| 2024 | 705 | 59.4% | +5.4 | +9.5 | -0.17 | 0.06 |
+| 2025 | 718 | 59.7% | +5.3 | +9.9 | -0.10 | 0.25 |
+| 2026 (in progress) | 731 | 59.8% | +5.2 | +9.7 | -0.03 | 0.73 |
 
-- **Teams are about 9 points better at home, and that edge is unrelated to budget** (pooled r = -0.03, p = 0.53, sign flipping year to year).
+- **Teams are about 9 points better at home, and that edge is unrelated to budget** (pooled r = -0.03, p = 0.50, sign flipping year to year).
 
 ### Crowds: the live money signal
 
@@ -585,11 +631,11 @@ Attendance is the one scale metric that arrives live each week instead of two ye
 | 2023 | 130 | 40,959 | 35,961 | +0.89 | +0.49 |
 | 2024 | 131 | 40,657 | 34,623 | +0.89 | +0.51 |
 | 2025 | 133 | 40,593 | 32,215 | +0.88 | +0.48 |
-| 2026 (in progress) | 135 | 39,317 | 32,346 | +0.89 | +0.46 |
+| 2026 (in progress) | 135 | 39,330 | 32,346 | +0.89 | +0.46 |
 
 - **Log crowd and log budget correlate at r = +0.89**: gate receipts, donor bases and media value all scale with attendance.
 - **Last season's crowd predicts margin about as well as the budget** (r = +0.44 against +0.45, 2024-25); in a joint model the budget keeps the edge.
-- **Crowds are down 1.6% on 2025 at the median school**, at the same point.
+- **Crowds are down 1.3% on 2025 at the median school**, at the same point.
 
 **Biggest crowd gains versus 2025**
 
@@ -599,8 +645,8 @@ Attendance is the one scale metric that arrives live each week instead of two ye
 | Northwestern | 7 | 15,898 | 24,222 | **+52%** |
 | Massachusetts | 6 | 8,788 | 12,286 | **+40%** |
 | Miami (OH) | 6 | 11,658 | 14,678 | **+26%** |
+| New Mexico | 7 | 25,252 | 29,844 | **+18%** |
 | Oregon State | 6 | 30,145 | 35,377 | **+17%** |
-| New Mexico | 6 | 25,252 | 29,625 | **+17%** |
 
 **Biggest crowd losses versus 2025**
 
@@ -636,16 +682,16 @@ Of the 12 schools in the Pac-12 before the breakup, 10 left and 2 stayed behind.
 | Colorado | left | $64.7M | $69.3M | +7.2% | +6.1 |
 | Oregon | left | $109.2M | $119.6M | +9.5% | -8.5 |
 | Stanford | left | $33.7M | $36.0M | +6.7% | +6.7 |
-| UCLA | left | $45.8M | $55.2M | +20.6% | -11.0 |
+| UCLA | left | $45.8M | $55.2M | +20.6% | -11.5 |
 | USC | left | $74.9M | $74.0M | -1.1% | +2.9 |
-| Utah | left | $72.8M | $95.9M | +31.8% | +10.3 |
+| Utah | left | $72.8M | $95.9M | +31.8% | +9.8 |
 | Washington | left | $127.8M | $121.0M | -5.3% | -7.9 |
 | Oregon State | stayed behind | $47.4M | $32.6M | -31.2% | -14.4 |
 | Washington State | stayed behind | $57.0M | $38.8M | -31.9% | -1.1 |
-| Boise State | joined new Pac-12 | $41.1M | - | n/a | +1.1 |
+| Boise State | joined new Pac-12 | $41.1M | - | n/a | +1.0 |
 | Colorado State | joined new Pac-12 | $19.6M | - | n/a | -9.5 |
 | Fresno State | joined new Pac-12 | $18.3M | - | n/a | -1.8 |
-| San Diego State | joined new Pac-12 | $27.5M | - | n/a | -4.0 |
+| San Diego State | joined new Pac-12 | $27.5M | - | n/a | -4.5 |
 | Texas State | joined new Pac-12 | $18.0M | - | n/a | +1.0 |
 | Utah State | joined new Pac-12 | $17.4M | - | n/a | -3.6 |
 
@@ -671,9 +717,9 @@ Several leavers show modest gains because they joined on reduced media shares wh
 | Army | FBS Independents to American | 2024 | not yet filed | +8.0 |
 | Oklahoma | Big 12 to SEC | 2024 | +1.1% | -14.2 |
 | SMU | American to ACC | 2024 | +41.8% | -11.5 |
-| Texas | Big 12 to SEC | 2024 | -14.4% | -3.4 |
+| Texas | Big 12 to SEC | 2024 | -14.4% | -4.2 |
 | Massachusetts | FBS Independents to MAC | 2025 | not yet filed | +1.0 |
-| Louisiana Tech | Conference USA to Sun Belt | 2026 | not yet filed | +12.9 |
+| Louisiana Tech | Conference USA to Sun Belt | 2026 | not yet filed | +10.1 |
 | Northern Illinois | MAC to Mountain West | 2026 | not yet filed | -17.7 |
 | UTEP | Conference USA to Mountain West | 2026 | not yet filed | -11.3 |
 
@@ -696,11 +742,11 @@ Mean time zones crossed per away game, before and after the move. Home margin is
 | UCLA | Pac-12 to Big Ten | +0.33 | +1.59 | -9.2 | -12.6 | +3.4 |
 | Oregon | Pac-12 to Big Ten | +0.80 | +1.87 | -4.7 | -15.5 | +10.7 |
 | Arizona | Pac-12 to Big 12 | -0.33 | +0.73 | -14.8 | -3.6 | -11.2 |
-| Utah | Pac-12 to Big 12 | -0.40 | +0.65 | +18.2 | +5.4 | +12.8 |
+| Utah | Pac-12 to Big 12 | -0.40 | +0.65 | +18.2 | +4.5 | +13.7 |
 | Washington | Pac-12 to Big Ten | +0.80 | +1.80 | -13.5 | -3.6 | -9.9 |
 | USC | Pac-12 to Big Ten | +1.00 | +1.93 | +3.1 | +3.2 | -0.1 |
 
-- **No clear road tax:** across these 10 schools the away margin moved -3.5 points against the home margin, within noise (t-test p = 0.35); 6 of 10 gaps are negative. Few games per school and new opponents each year keep the estimate rough.
+- **No clear road tax:** across these 10 schools the away margin moved -3.5 points against the home margin, within noise (t-test p = 0.36); 6 of 10 gaps are negative. Few games per school and new opponents each year keep the estimate rough.
 
 ## 6. Roster economics: NIL, revenue sharing and the portal
 
@@ -725,7 +771,7 @@ Under the *House v. NCAA* settlement, schools may share up to ~$20.5M in athleti
 
 The cap is the same for everyone, so nearly every Power 4 program will max out the same ~$16M football share. The edge shifts to NIL collectives and to uncapped coaching, recruiting and support budgets.
 
-Talent composites are on file for **19 elite programs** only. Among them talent tracks scoring (r = +0.47 with points per game, p = 0.04): a hint from a small, top-heavy sample, not a result.
+Talent composites are on file for **19 elite programs** only. Among them talent tracks scoring (r = +0.46 with points per game, p = 0.05): a hint from a small, top-heavy sample, not a result.
 
 ## 7. Reference tables
 
@@ -735,11 +781,11 @@ Talent composites are on file for **19 elite programs** only. Among them talent 
 | ---: | --- | --- | ---: | ---: | ---: | :---: | ---: | ---: |
 | 1 | Notre Dame | FBS Independents | $195.7M | $93.3M | $289.6M | 11-1 | 91.7% | +26.1 |
 | 2 | Michigan | Big Ten | $175.3M | $61.7M | $236.4M | 6-6 | 50.0% | -3.1 |
-| 3 | Texas | SEC | $171.9M | $70.4M | $343.1M | 10-2 | 83.3% | +14.7 |
+| 3 | Texas | SEC | $171.9M | $70.4M | $343.1M | 10-3 | 76.9% | +12.2 |
 | 4 | Tennessee | SEC | $162.5M | $61.2M | $285.4M | 10-2 | 83.3% | +16.6 |
 | 5 | Ohio State | Big Ten | $160.5M | $92.4M | $295.3M | 8-4 | 66.7% | +17.2 |
 | 6 | Penn State | Big Ten | $150.3M | $77.4M | $254.4M | 7-5 | 58.3% | +9.5 |
-| 7 | Georgia | SEC | $149.3M | $71.1M | $233.5M | 11-1 | 91.7% | +30.2 |
+| 7 | Georgia | SEC | $149.3M | $71.1M | $233.5M | 12-1 | 92.3% | +29.2 |
 | 8 | Alabama | SEC | $146.3M | $81.5M | $244.6M | 9-3 | 75.0% | +17.4 |
 | 9 | Oklahoma | SEC | $126.2M | $71.2M | $234.4M | 8-4 | 66.7% | +4.8 |
 | 10 | Nebraska | Big Ten | $122.3M | $70.6M | $205.8M | 7-5 | 58.3% | +11.1 |
@@ -753,17 +799,17 @@ Talent composites are on file for **19 elite programs** only. Among them talent 
 
 | Conference | Teams | Median football exp | Median football rev | Median dept rev | Mean win% | Mean margin |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| SEC | 16 | $58.0M | $110.9M | $204.9M | 60.9% | +7.1 |
+| SEC | 16 | $58.0M | $110.9M | $204.9M | 60.6% | +6.9 |
 | FBS Independents | 2 | $56.9M | $108.1M | $193.3M | 75.0% | +17.0 |
-| Big Ten | 18 | $53.0M | $94.8M | $176.5M | 57.4% | +5.6 |
-| ACC | 17 | $42.7M | $64.0M | $151.6M | 54.4% | +3.6 |
-| Big 12 | 16 | $38.2M | $49.0M | $130.7M | 58.3% | +5.9 |
-| Pac-12 | 8 | $21.9M | $23.1M | $72.8M | 49.0% | +0.9 |
-| American | 14 | $19.5M | $19.5M | $62.8M | 50.6% | +1.0 |
-| Mountain West | 10 | $13.1M | $13.2M | $50.4M | 49.7% | +0.0 |
-| Sun Belt | 14 | $12.8M | $12.9M | $39.9M | 49.4% | +0.8 |
-| Conference USA | 10 | $11.6M | $11.6M | $38.5M | 46.7% | -0.5 |
-| MAC | 13 | $11.0M | $11.0M | $38.9M | 46.8% | -2.8 |
+| Big Ten | 18 | $53.0M | $94.8M | $176.5M | 57.1% | +5.5 |
+| ACC | 17 | $42.7M | $64.0M | $151.6M | 54.0% | +3.4 |
+| Big 12 | 16 | $38.2M | $49.0M | $130.7M | 57.9% | +5.8 |
+| Pac-12 | 8 | $21.9M | $23.1M | $72.8M | 48.6% | +0.9 |
+| American | 14 | $19.5M | $19.5M | $62.8M | 50.3% | +0.9 |
+| Mountain West | 10 | $13.1M | $13.2M | $50.4M | 49.2% | -0.2 |
+| Sun Belt | 14 | $12.8M | $12.9M | $39.9M | 49.2% | +0.6 |
+| Conference USA | 10 | $11.6M | $11.6M | $38.5M | 46.2% | -0.7 |
+| MAC | 13 | $11.0M | $11.0M | $38.9M | 46.4% | -2.9 |
 
 ![football expenses by conference 2026](figures/football_expenses_by_conference_2026.png)
 

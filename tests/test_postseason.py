@@ -492,3 +492,422 @@ def test_rivalry_week_upsets_and_coaching_carousel_analysis():
   assert summary['p4_buyout_total'] == pytest.approx(70e6)
   assert summary['forecast_dismissed_med'] < summary['forecast_retained_med']
   assert summary['forecast_p'] < 0.05
+
+
+def test_championship_weekend_completed_tracks_results_and_pooled_rate():
+  """Completed title games populate winner, score, richer_won and pooled rate."""
+  panel = pd.concat(
+    [
+      _synthetic_panel(),
+      _synthetic_panel().query('season == 2025').assign(season=2024),
+    ],
+    ignore_index=True,
+  )
+  confs = (
+    panel[panel['season'] == 2026].set_index('school')['conference'].to_dict()
+  )
+  schools = list(confs)
+  g24, g25, g26 = [], [], []
+  for i in range(0, len(schools), 2):
+    g24 += _pair_game(2024, 1, schools[i], schools[i + 1], 28, 14, confs)
+    g25 += _pair_game(2025, 1, schools[i], schools[i + 1], 28, 14, confs)
+    g26 += _pair_game(2026, 1, schools[i], schools[i + 1], 28, 14, confs)
+  # 3 CCGs per past season (6/16 = 37.5% < 40%): 5 richer wins of 6
+  for pair, rw in (
+    (('Power A', 'Power E'), True),
+    (('Power B', 'Power F'), True),
+    (('Power C', 'Power G'), True),
+  ):
+    pa, pb = (30, 10) if rw else (10, 30)
+    g24 += _pair_game(2024, 2, pair[0], pair[1], pa, pb, confs)
+  for pair, rw in (
+    (('Power D', 'Power H'), True),
+    (('Small A', 'Small B'), True),
+    (('Small C', 'Small D'), False),
+  ):
+    pa, pb = (30, 10) if rw else (10, 30)
+    g25 += _pair_game(2025, 2, pair[0], pair[1], pa, pb, confs)
+  # 2026: 2 completed CCGs — 1 richer win, 1 one-score upset by poorer team
+  g26 += _pair_game(2026, 2, 'Power A', 'Power E', 34, 17, confs)
+  g26 += _pair_game(2026, 2, 'Power C', 'Power G', 31, 34, confs)
+  ranks = {
+    2026: pd.DataFrame(
+      {
+        'cfp_rank': [1, 3, 6, 7],
+        'school': ['Power A', 'Power E', 'Power C', 'Power G'],
+      }
+    )
+  }
+  matchups, hist = postseason.championship_weekend(
+    panel,
+    {2024: pd.DataFrame(g24), 2025: pd.DataFrame(g25), 2026: pd.DataFrame(g26)},
+    ranks,
+    2026,
+  )
+  assert len(matchups) == 2
+  assert bool(matchups['completed'].all())
+  assert hist['current_games'] == 2.0
+  assert hist['current_wins'] == 1.0
+  assert hist['current_one_score'] == 1.0
+  assert hist['pooled_games'] == 8.0
+  assert hist['pooled_wins'] == 6.0
+  acc_row = matchups[matchups['conference'] == 'ACC'].iloc[0]
+  assert acc_row['winner'] == 'Power G'
+  assert acc_row['score'] == '34-31'
+  assert bool(acc_row['richer_won']) is False
+
+
+def test_cfp_budget_wall_cuts_games_at_poll_week_and_tags_autobids():
+  """Final poll (week = reg_end + 2) counts championship games and tags auto-bid."""
+  panel = _synthetic_panel()
+  confs = (
+    panel[panel['season'] == 2026].set_index('school')['conference'].to_dict()
+  )
+  rows = []
+  # 8-week regular season + week 9 CCG for Small A (wins 9th game!)
+  for wk in range(1, 9):
+    for team in confs:
+      won = team.startswith('Power') or team in (
+        'Small A',
+        'Small B',
+        'Small C',
+      )
+      rows.append(
+        {
+          'season': 2026,
+          'week': wk,
+          'completed': True,
+          'school': team,
+          'conference': confs[team],
+          'opponent': 'Small H' if team != 'Small H' else 'Small G',
+          'points_for': 35.0 if won else 10.0,
+          'points_against': 14.0 if won else 28.0,
+        }
+      )
+  rows += _pair_game(2026, 9, 'Small A', 'Small B', 28, 17, confs)
+  # Final Selection Sunday poll is week 10 (reg_end + 2): Small A unranked
+  ranks = {
+    2026: pd.DataFrame(
+      {
+        'season': 2026,
+        'week': 10,
+        'cfp_rank': list(range(1, 9)),
+        'school': [f'Power {c}' for c in 'ABCDEFGH'],
+      }
+    )
+  }
+  summary, _, _, plot_df = postseason.cfp_budget_wall(
+    panel,
+    {2026: pd.DataFrame(rows)},
+    ranks,
+    2026,
+    bracket_teams={'Power A', 'Power B', 'Small A'},
+  )
+  assert summary['includes_ccg'] == 1.0
+  small_a = plot_df[plot_df['school'] == 'Small A'].iloc[0]
+  assert small_a['wins'] == 9
+  assert bool(small_a['is_autobid']) is True
+  power_c = plot_df[plot_df['school'] == 'Power C'].iloc[0]
+  assert bool(power_c['is_displaced']) is True
+
+
+def test_postseason_money_edge_round_breakdown_and_bowl_mismatch_collapse():
+  """Tests CFP round breakdown, completed-only filtering and 2x bowl Fisher test."""
+  panel = _synthetic_panel()
+  post_rows = []
+  # 6 completed 2x+ non-playoff bowl mismatches where richer wins only 2 of 6
+  for i in range(6):
+    rich_won = i < 2
+    post_rows.append(
+      {
+        'season': 2025,
+        'bowl_name': f'Bowl {i}',
+        'is_cfp': False,
+        'completed': True,
+        'winner': 'Power A' if rich_won else 'Small H',
+        'loser': 'Small H' if rich_won else 'Power A',
+        'margin': 7.0,
+      }
+    )
+  # 5 completed CFP First Round games (4 richer wins) + 1 Quarterfinal
+  for i in range(5):
+    rich_won = i < 4
+    post_rows.append(
+      {
+        'season': 2025,
+        'bowl_name': 'College Football Playoff First Round Game',
+        'cfp_round': 'First Round',
+        'is_cfp': True,
+        'completed': True,
+        'winner': 'Power A' if rich_won else 'Small A',
+        'loser': 'Small A' if rich_won else 'Power A',
+        'margin': 18.0,
+      }
+    )
+  post_rows.append(
+    {
+      'season': 2025,
+      'bowl_name': 'CFP Quarterfinal at Peach Bowl',
+      'cfp_round': 'Quarterfinal',
+      'is_cfp': True,
+      'completed': True,
+      'winner': 'Power B',
+      'loser': 'Power A',
+      'margin': 6.0,
+    }
+  )
+  # Scheduled 2026 game must be ignored by historical stats
+  post_2026 = pd.DataFrame(
+    [
+      {
+        'season': 2026,
+        'bowl_name': 'Future Bowl',
+        'is_cfp': False,
+        'completed': False,
+        'team_a': 'Power A',
+        'team_b': 'Small A',
+        'winner': '',
+        'loser': '',
+        'margin': np.nan,
+      }
+    ]
+  )
+  split = pd.DataFrame(
+    {
+      'season': [2025],
+      'nonconf_fbs_games': [100],
+      'nonconf_fbs_richer_win': [0.75],
+      'conference_games': [200],
+      'conference_richer_win': [0.60],
+    }
+  )
+  reg_mis = pd.DataFrame(
+    {
+      'season': [2025],
+      'mismatches': [200],
+      'upsets': [30],
+      'upset_rate': [0.15],
+    }
+  )
+  post_map = {2025: pd.DataFrame(post_rows), 2026: post_2026}
+  by_s, summary, context = postseason.postseason_money_edge(
+    panel, post_map, split, season=2026, reg_mismatch_summary=reg_mis
+  )
+  assert list(by_s['season']) == [2025]
+  assert summary['bowl_mismatch_games'] == 6.0
+  assert summary['bowl_mismatch_wins'] == 2.0
+  assert summary['bowl_vs_reg_mismatch_p'] < 0.05
+  assert summary['cfp_first_round_games'] == 5.0
+  assert 'Bowls (2x+ gap)' in set(context['context'])
+  assert 'CFP First Round' in set(context['context'])
+
+  rounds = postseason.cfp_round_breakdown(panel, post_map).set_index('round')
+  assert rounds.loc['First Round', 'games'] == 5
+  assert rounds.loc['First Round', 'richer_wins'] == 4
+  assert rounds.loc['Quarterfinal', 'richer_wins'] == 0
+
+
+def test_cfp_bracket_analysis_and_bowl_selection_audit():
+  """Bracket analysis captures auto-bid swap; bowl audit catches absent teams."""
+  panel = _synthetic_panel()
+  merged = panel[panel['season'] == 2026].copy()
+  merged['wins'] = [12, 11, 11, 10, 10, 10, 10, 9, 11, 8, 7, 6, 3, 2, 2, 1]
+  merged['losses'] = 12 - merged['wins']
+  # Poll Top 12 includes all 8 Power + Small B/C/D/E (Small A unranked!)
+  ranks = {
+    2026: pd.DataFrame(
+      {
+        'season': 2026,
+        'week': 15,
+        'cfp_rank': list(range(1, 13)),
+        'school': [
+          'Power A',
+          'Power B',
+          'Power C',
+          'Power D',
+          'Power E',
+          'Power F',
+          'Power G',
+          'Power H',
+          'Small B',
+          'Small C',
+          'Small D',
+          'Small E',
+        ],
+      }
+    )
+  }
+  # Bracket has 4 byes (#1-#4) + 4 first-round games (Small A is #12 auto-bid
+  # displacing Small E!) + 1 scheduled bowl (Small C vs Small D; Power H & Small B absent)
+  post_26 = pd.DataFrame(
+    [
+      {
+        'season': 2026,
+        'date': '2026-12-31',
+        'bowl_name': 'CFP Quarterfinal 1',
+        'is_cfp': True,
+        'cfp_round': 'Quarterfinal',
+        'completed': False,
+        'team_a': 'Power A',
+        'team_b': 'TBD',
+        'seed_a': 1.0,
+        'seed_b': np.nan,
+        'score_a': np.nan,
+        'score_b': np.nan,
+        'winner': '',
+        'loser': '',
+      },
+      {
+        'season': 2026,
+        'date': '2026-12-31',
+        'bowl_name': 'CFP Quarterfinal 2',
+        'is_cfp': True,
+        'cfp_round': 'Quarterfinal',
+        'completed': False,
+        'team_a': 'Power B',
+        'team_b': 'TBD',
+        'seed_a': 2.0,
+        'seed_b': np.nan,
+        'score_a': np.nan,
+        'score_b': np.nan,
+        'winner': '',
+        'loser': '',
+      },
+      {
+        'season': 2026,
+        'date': '2027-01-01',
+        'bowl_name': 'CFP Quarterfinal 3',
+        'is_cfp': True,
+        'cfp_round': 'Quarterfinal',
+        'completed': False,
+        'team_a': 'Power C',
+        'team_b': 'TBD',
+        'seed_a': 3.0,
+        'seed_b': np.nan,
+        'score_a': np.nan,
+        'score_b': np.nan,
+        'winner': '',
+        'loser': '',
+      },
+      {
+        'season': 2026,
+        'date': '2027-01-01',
+        'bowl_name': 'CFP Quarterfinal 4',
+        'is_cfp': True,
+        'cfp_round': 'Quarterfinal',
+        'completed': False,
+        'team_a': 'Power D',
+        'team_b': 'TBD',
+        'seed_a': 4.0,
+        'seed_b': np.nan,
+        'score_a': np.nan,
+        'score_b': np.nan,
+        'winner': '',
+        'loser': '',
+      },
+      {
+        'season': 2026,
+        'date': '2026-12-19',
+        'bowl_name': 'CFP First Round Game',
+        'is_cfp': True,
+        'cfp_round': 'First Round',
+        'completed': False,
+        'team_a': 'Power E',
+        'team_b': 'Small A',
+        'seed_a': 5.0,
+        'seed_b': 12.0,
+        'score_a': np.nan,
+        'score_b': np.nan,
+        'winner': '',
+        'loser': '',
+      },
+      {
+        'season': 2026,
+        'date': '2026-12-19',
+        'bowl_name': 'CFP First Round Game',
+        'is_cfp': True,
+        'cfp_round': 'First Round',
+        'completed': False,
+        'team_a': 'Power F',
+        'team_b': 'Small D',
+        'seed_a': 6.0,
+        'seed_b': 11.0,
+        'score_a': np.nan,
+        'score_b': np.nan,
+        'winner': '',
+        'loser': '',
+      },
+      {
+        'season': 2026,
+        'date': '2026-12-19',
+        'bowl_name': 'CFP First Round Game',
+        'is_cfp': True,
+        'cfp_round': 'First Round',
+        'completed': False,
+        'team_a': 'Power G',
+        'team_b': 'Small C',
+        'seed_a': 7.0,
+        'seed_b': 10.0,
+        'score_a': np.nan,
+        'score_b': np.nan,
+        'winner': '',
+        'loser': '',
+      },
+      {
+        'season': 2026,
+        'date': '2026-12-20',
+        'bowl_name': 'CFP First Round Game',
+        'is_cfp': True,
+        'cfp_round': 'First Round',
+        'completed': False,
+        'team_a': 'Small B',
+        'team_b': 'Power H',
+        'seed_a': 8.0,
+        'seed_b': 9.0,
+        'score_a': np.nan,
+        'score_b': np.nan,
+        'winner': '',
+        'loser': '',
+      },
+      {
+        'season': 2026,
+        'date': '2026-12-22',
+        'bowl_name': 'Test Bowl',
+        'is_cfp': False,
+        'cfp_round': '',
+        'completed': False,
+        'team_a': 'Small E',
+        'team_b': 'Small F',
+        'seed_a': np.nan,
+        'seed_b': np.nan,
+        'score_a': np.nan,
+        'score_b': np.nan,
+        'winner': '',
+        'loser': '',
+      },
+    ]
+  )
+  hist, field, r1, summary = postseason.cfp_bracket_analysis(
+    panel, merged, ranks, {2026: post_26}, 2026
+  )
+  assert len(field) == 12
+  assert len(r1) == 4
+  assert summary['autobid_schools'] == ['Small A']
+  assert summary['displaced_schools'] == ['Small E']
+  assert hist.iloc[0]['autobid_in'] == 'Small A'
+  # Seed #8 Small B ($16M) vs #9 Power H ($40M) -> visitor richer!
+  m89 = r1[r1['higher_seed'] == 8].iloc[0]
+  assert bool(m89['higher_is_richer']) is False
+
+  # Build synthetic game log giving Small G 6 FBS wins (eligible, absent from post_26)
+  confs = merged.set_index('school')['conference'].to_dict()
+  g_rows = []
+  for wk in range(1, 7):
+    g_rows += _pair_game(2026, wk, 'Small G', 'Small H', 28, 14, confs)
+  left_out, mismatches, slate = postseason.bowl_selection_audit(
+    merged, pd.DataFrame(g_rows), post_26, ranks[2026]
+  )
+  assert list(left_out['school']) == ['Small G']
+  assert len(mismatches) == 1
+  assert slate['bowl_games'] == 1.0
+  assert slate['cfp_teams'] == 12.0

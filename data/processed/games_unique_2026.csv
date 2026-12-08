@@ -158,7 +158,7 @@ season,game_id,date,week,team_id,school,conference,opponent_id,opponent,home_awa
 2026,401860914,2026-11-14 23:00:00+00:00,11,68,Boise State,Pac-12,204,Oregon State,home,False,True,True,STATUS_FINAL,46.0,41.0,True,35084,Albertsons Stadium,conference
 2026,401860925,2026-11-22 02:30:00+00:00,12,68,Boise State,Pac-12,21,San Diego State,home,False,True,True,STATUS_FINAL,20.0,22.0,False,34430,Albertsons Stadium,conference
 2026,401860926,2026-11-28 23:00:00+00:00,13,68,Boise State,Pac-12,36,Colorado State,away,False,True,True,STATUS_FINAL,49.0,28.0,True,22915,Canvas Stadium,conference
-2026,401869542,2026-12-05 01:00:00+00:00,14,68,Boise State,Pac-12,21,San Diego State,home,False,True,False,STATUS_SCHEDULED,,,,0,Albertsons Stadium,conference
+2026,401869542,2026-12-05 01:00:00+00:00,14,68,Boise State,Pac-12,21,San Diego State,home,False,True,True,STATUS_FINAL,28.0,17.0,True,34460,Albertsons Stadium,conference
 2026,401856777,2026-09-05 19:30:00+00:00,1,103,Boston College,ACC,2132,Cincinnati,away,False,False,True,STATUS_FINAL,15.0,34.0,False,37097,Nippert Stadium,nonconf_fbs
 2026,401858214,2026-09-11 23:30:00+00:00,2,103,Boston College,ACC,164,Rutgers,home,False,False,True,STATUS_FINAL,28.0,21.0,True,40611,"Alumni Stadium (Chestnut Hill, MA)",nonconf_fbs
 2026,401858227,2026-09-19 18:00:00+00:00,3,103,Boston College,ACC,311,Maine,home,False,False,True,STATUS_FINAL,22.0,16.0,True,35605,"Alumni Stadium (Chestnut Hill, MA)",nonconf_fcs
@@ -191,7 +191,7 @@ season,game_id,date,week,team_id,school,conference,opponent_id,opponent,home_awa
 2026,401866442,2026-10-17 17:00:00+00:00,7,2084,Buffalo,MAC,113,Massachusetts,home,False,True,True,STATUS_FINAL,25.0,18.0,True,6037,Broadview Stadium,conference
 2026,401866454,2026-11-04 01:00:00+00:00,10,2084,Buffalo,MAC,193,Miami (OH),away,False,True,True,STATUS_FINAL,34.0,31.0,True,10618,Yager Stadium,conference
 2026,401866469,2026-11-19 00:30:00+00:00,12,2084,Buffalo,MAC,2117,Central Michigan,home,False,True,True,STATUS_FINAL,40.0,21.0,True,5452,Broadview Stadium,conference
-2026,401869536,2026-12-05 17:00:00+00:00,14,2084,Buffalo,MAC,2649,Toledo,home,True,True,False,STATUS_SCHEDULED,,,,0,Ford Field,conference
+2026,401869536,2026-12-05 17:00:00+00:00,14,2084,Buffalo,MAC,2649,Toledo,home,True,True,True,STATUS_FINAL,16.0,17.0,False,21285,Ford Field,conference
 2026,401858210,2026-09-06 02:30:00+00:00,1,25,California,ACC,26,UCLA,home,False,False,True,STATUS_FINAL,24.0,45.0,False,54283,California Memorial Stadium,nonconf_fbs
 2026,401858216,2026-09-12 19:30:00+00:00,2,25,California,ACC,183,Syracuse,away,False,True,True,STATUS_FINAL,21.0,18.0,True,36031,JMA Wireless Dome,conference
 2026,401858233,2026-09-19 19:30:00+00:00,3,25,California,ACC,2681,Wagner,home,False,False,True,STATUS_FINAL,49.0,7.0,True,35586,California Memorial Stadium,nonconf_fcs
@@ -366,7 +366,7 @@ season,game_id,date,week,team_id,school,conference,opponent_id,opponent,home_awa
 2026,401856883,2026-11-14 20:30:00+00:00,11,61,Georgia,SEC,142,Missouri,home,False,True,True,STATUS_FINAL,48.0,21.0,True,93033,Sanford Stadium,conference
 2026,401856753,2026-11-22 00:30:00+00:00,12,61,Georgia,SEC,2579,South Carolina,away,False,True,True,STATUS_FINAL,34.0,6.0,True,79105,Williams-Brice Stadium,conference
 2026,401856760,2026-11-28 20:30:00+00:00,13,61,Georgia,SEC,59,Georgia Tech,home,False,False,True,STATUS_FINAL,63.0,0.0,True,93033,Sanford Stadium,nonconf_fbs
-2026,401869545,2026-12-05 21:00:00+00:00,14,61,Georgia,SEC,251,Texas,home,True,True,False,STATUS_SCHEDULED,,,,0,Mercedes-Benz Stadium,conference
+2026,401869545,2026-12-05 21:00:00+00:00,14,61,Georgia,SEC,251,Texas,home,True,True,True,STATUS_FINAL,34.0,17.0,True,78443,Mercedes-Benz Stadium,conference
 2026,401868170,2026-09-05 23:00:00+00:00,1,290,Georgia Southern,Sun Belt,2127,Charleston Southern,home,False,False,True,STATUS_FINAL,31.0,0.0,True,22426,Allen E. Paulson Stadium,nonconf_fcs
 2026,401869948,2026-09-19 23:00:00+00:00,3,290,Georgia Southern,Sun Belt,55,Jacksonville State,away,False,False,True,STATUS_FINAL,27.0,31.0,False,16142,AmFirst Stadium,nonconf_fbs
 2026,401856806,2026-09-26 20:00:00+00:00,4,290,Georgia Southern,Sun Belt,248,Houston,home,False,False,True,STATUS_FINAL,28.0,42.0,False,24112,Allen E. Paulson Stadium,nonconf_fbs
@@ -376,7 +376,7 @@ season,game_id,date,week,team_id,school,conference,opponent_id,opponent,home_awa
 2026,401869952,2026-11-14 20:30:00+00:00,11,290,Georgia Southern,Sun Belt,2247,Georgia State,away,False,True,True,STATUS_FINAL,34.0,17.0,True,19452,Center Parc Stadium,conference
 2026,401869953,2026-11-21 21:00:00+00:00,12,290,Georgia Southern,Sun Belt,2653,Troy,away,False,True,True,STATUS_FINAL,45.0,7.0,True,18977,Veterans Memorial Stadium (AL),conference
 2026,401869954,2026-11-28 17:00:00+00:00,13,290,Georgia Southern,Sun Belt,2348,Louisiana Tech,home,False,True,True,STATUS_FINAL,41.0,3.0,True,21514,Allen E. Paulson Stadium,conference
-2026,401869546,2026-12-05 00:00:00+00:00,14,290,Georgia Southern,Sun Belt,2348,Louisiana Tech,home,False,True,False,STATUS_SCHEDULED,,,,0,Allen E. Paulson Stadium,conference
+2026,401869546,2026-12-05 00:00:00+00:00,14,290,Georgia Southern,Sun Belt,2348,Louisiana Tech,home,False,True,True,STATUS_FINAL,41.0,17.0,True,26236,Allen E. Paulson Stadium,conference
 2026,401866623,2026-09-04 23:00:00+00:00,1,2247,Georgia State,Sun Belt,2448,North Carolina A&T,home,False,False,True,STATUS_FINAL,59.0,10.0,True,16703,Center Parc Stadium,nonconf_fcs
 2026,401869955,2026-09-12 23:00:00+00:00,2,2247,Georgia State,Sun Belt,338,Kennesaw State,away,False,False,True,STATUS_FINAL,31.0,17.0,True,11040,Walens Family Field at Fifth Third Stadium,nonconf_fbs
 2026,401856800,2026-09-19 23:00:00+00:00,3,2247,Georgia State,Sun Belt,2116,UCF,away,False,False,True,STATUS_FINAL,30.0,44.0,False,44620,Acrisure Bounce House,nonconf_fbs
@@ -434,7 +434,7 @@ season,game_id,date,week,team_id,school,conference,opponent_id,opponent,home_awa
 2026,401858518,2026-11-14 20:30:00+00:00,11,84,Indiana,Big Ten,30,USC,home,False,True,True,STATUS_FINAL,27.0,13.0,True,54336,"Memorial Stadium (Bloomington, IN)",conference
 2026,401858535,2026-11-21 20:30:00+00:00,12,84,Indiana,Big Ten,264,Washington,away,False,True,True,STATUS_FINAL,24.0,27.0,False,64614,Husky Stadium,conference
 2026,401858538,2026-11-29 00:00:00+00:00,13,84,Indiana,Big Ten,2509,Purdue,home,False,True,True,STATUS_FINAL,41.0,14.0,True,55313,"Memorial Stadium (Bloomington, IN)",conference
-2026,401869534,2026-12-06 01:00:00+00:00,14,84,Indiana,Big Ten,26,UCLA,home,True,True,False,STATUS_SCHEDULED,,,,0,Lucas Oil Stadium,conference
+2026,401869534,2026-12-06 01:00:00+00:00,14,84,Indiana,Big Ten,26,UCLA,home,True,True,True,STATUS_FINAL,31.0,21.0,True,68032,Lucas Oil Stadium,conference
 2026,401858426,2026-09-05 20:15:00+00:00,1,2294,Iowa,Big Ten,2459,Northern Illinois,home,False,False,True,STATUS_FINAL,40.0,0.0,True,69250,Kinnick Stadium,nonconf_fbs
 2026,401856788,2026-09-12 23:30:00+00:00,2,2294,Iowa,Big Ten,66,Iowa State,home,False,False,True,STATUS_FINAL,16.0,13.0,True,69250,Kinnick Stadium,nonconf_fbs
 2026,401858471,2026-09-19 20:00:00+00:00,3,2294,Iowa,Big Ten,2460,Northern Iowa,home,False,False,True,STATUS_FINAL,55.0,0.0,True,69250,Kinnick Stadium,nonconf_fcs
@@ -461,7 +461,7 @@ season,game_id,date,week,team_id,school,conference,opponent_id,opponent,home_awa
 2026,401871075,2026-11-08 00:00:00+00:00,10,55,Jacksonville State,Conference USA,2534,Sam Houston,home,False,True,True,STATUS_FINAL,47.0,14.0,True,20476,AmFirst Stadium,conference
 2026,401870752,2026-11-14 20:30:00+00:00,11,55,Jacksonville State,Conference USA,98,Western Kentucky,away,False,True,True,STATUS_FINAL,24.0,34.0,False,10112,Houchens Industries-L.T. Smith Stadium,conference
 2026,401871079,2026-11-21 19:00:00+00:00,12,55,Jacksonville State,Conference USA,2623,Missouri State,home,False,True,True,STATUS_FINAL,25.0,20.0,True,16307,AmFirst Stadium,conference
-2026,401869535,2026-12-04 23:00:00+00:00,14,55,Jacksonville State,Conference USA,2335,Liberty,away,False,True,False,STATUS_SCHEDULED,,,,0,Williams Stadium (VA),conference
+2026,401869535,2026-12-04 23:00:00+00:00,14,55,Jacksonville State,Conference USA,2335,Liberty,away,False,True,True,STATUS_FINAL,20.0,17.0,True,17051,Williams Stadium (VA),conference
 2026,401869960,2026-09-05 16:00:00+00:00,1,256,James Madison,Sun Belt,2335,Liberty,home,False,False,True,STATUS_FINAL,20.0,13.0,True,25035,Bridgeforth Stadium,nonconf_fbs
 2026,401867929,2026-09-12 16:00:00+00:00,2,256,James Madison,Sun Belt,2681,Wagner,home,False,False,True,STATUS_FINAL,87.0,3.0,True,25028,Bridgeforth Stadium,nonconf_fcs
 2026,401860887,2026-09-20 02:00:00+00:00,3,256,James Madison,Sun Belt,21,San Diego State,away,False,False,True,STATUS_FINAL,26.0,13.0,True,26487,Snapdragon Stadium,nonconf_fbs
@@ -584,7 +584,7 @@ season,game_id,date,week,team_id,school,conference,opponent_id,opponent,home_awa
 2026,401858282,2026-10-31 23:30:00+00:00,9,2390,Miami,ACC,153,North Carolina,away,False,True,True,STATUS_FINAL,38.0,35.0,True,44257,Kenan Stadium,conference
 2026,401858291,2026-11-08 00:30:00+00:00,10,2390,Miami,ACC,87,Notre Dame,away,False,False,True,STATUS_FINAL,24.0,31.0,False,77622,Notre Dame Stadium,nonconf_fbs
 2026,401858302,2026-11-22 00:00:00+00:00,12,2390,Miami,ACC,259,Virginia Tech,home,False,True,True,STATUS_FINAL,28.0,20.0,True,66790,Hard Rock Stadium,conference
-2026,401858318,2026-12-05 17:00:00+00:00,14,2390,Miami,ACC,154,Wake Forest,home,True,True,False,STATUS_SCHEDULED,,,,0,Bank of America Stadium,conference
+2026,401858318,2026-12-05 17:00:00+00:00,14,2390,Miami,ACC,154,Wake Forest,home,True,True,True,STATUS_FINAL,31.0,34.0,False,50328,Bank of America Stadium,conference
 2026,401858207,2026-09-05 16:30:00+00:00,1,193,Miami (OH),MAC,221,Pittsburgh,away,False,False,True,STATUS_FINAL,14.0,59.0,False,43929,Acrisure Stadium,nonconf_fbs
 2026,401866417,2026-09-12 17:00:00+00:00,2,193,Miami (OH),MAC,107,Holy Cross,home,False,False,True,STATUS_FINAL,45.0,7.0,True,11126,Yager Stadium,nonconf_fcs
 2026,401861970,2026-09-26 19:30:00+00:00,4,193,Miami (OH),MAC,41,UConn,home,False,False,True,STATUS_FINAL,24.0,21.0,True,18180,Yager Stadium,nonconf_fbs
@@ -679,7 +679,7 @@ season,game_id,date,week,team_id,school,conference,opponent_id,opponent,home_awa
 2026,401864529,2026-10-31 20:00:00+00:00,9,167,New Mexico,Mountain West,23,San José State,away,False,True,True,STATUS_FINAL,21.0,16.0,True,9291,CEFCU Stadium,conference
 2026,401864539,2026-11-15 00:30:00+00:00,11,167,New Mexico,Mountain West,2439,UNLV,home,False,True,True,STATUS_FINAL,17.0,21.0,False,37440,University Stadium (NM),conference
 2026,401864542,2026-11-21 02:00:00+00:00,12,167,New Mexico,Mountain West,2751,Wyoming,away,False,True,True,STATUS_FINAL,24.0,17.0,True,22002,War Memorial Stadium,conference
-2026,401874049,2026-12-05 02:00:00+00:00,14,167,New Mexico,Mountain West,2449,North Dakota State,home,False,True,False,STATUS_SCHEDULED,,,,0,University Stadium (NM),conference
+2026,401874049,2026-12-05 02:00:00+00:00,14,167,New Mexico,Mountain West,2449,North Dakota State,home,False,True,True,STATUS_FINAL,30.0,27.0,True,31155,University Stadium (NM),conference
 2026,401870790,2026-09-06 01:00:00+00:00,1,166,New Mexico State,Conference USA,2385,Mercyhurst,home,False,False,True,STATUS_FINAL,51.0,14.0,True,9189,Aggie Memorial Stadium,nonconf_fcs
 2026,401871049,2026-10-02 00:00:00+00:00,5,166,New Mexico State,Conference USA,98,Western Kentucky,home,False,True,True,STATUS_FINAL,34.0,13.0,True,5513,Aggie Memorial Stadium,conference
 2026,401871070,2026-10-22 00:00:00+00:00,8,166,New Mexico State,Conference USA,2534,Sam Houston,away,False,True,True,STATUS_FINAL,30.0,24.0,True,8577,Elliott T. Bowers Stadium,conference
@@ -705,7 +705,7 @@ season,game_id,date,week,team_id,school,conference,opponent_id,opponent,home_awa
 2026,401862827,2026-11-15 02:00:00+00:00,11,249,North Texas,American,2636,UTSA,away,False,True,True,STATUS_FINAL,16.0,35.0,False,25151,Alamodome,conference
 2026,401862835,2026-11-21 17:00:00+00:00,12,249,North Texas,American,2655,Tulane,away,False,True,True,STATUS_FINAL,24.0,28.0,False,16203,Yulman Stadium,conference
 2026,401862843,2026-11-28 21:00:00+00:00,13,249,North Texas,American,5,UAB,home,False,True,True,STATUS_FINAL,23.0,8.0,True,21351,DATCU Stadium,conference
-2026,401869532,2026-12-06 01:00:00+00:00,14,249,North Texas,American,2636,UTSA,away,False,True,False,STATUS_SCHEDULED,,,,0,Alamodome,conference
+2026,401869532,2026-12-06 01:00:00+00:00,14,249,North Texas,American,2636,UTSA,away,False,True,True,STATUS_FINAL,38.0,39.0,False,27725,Alamodome,conference
 2026,401864503,2026-09-12 23:00:00+00:00,2,2459,Northern Illinois,Mountain West,2287,Illinois State,home,False,False,True,STATUS_FINAL,24.0,28.0,False,17582,Huskie Stadium,nonconf_fcs
 2026,401864522,2026-10-17 19:30:00+00:00,7,2459,Northern Illinois,Mountain West,2751,Wyoming,away,False,True,True,STATUS_FINAL,23.0,41.0,False,20065,War Memorial Stadium,conference
 2026,401864530,2026-11-01 02:30:00+00:00,9,2459,Northern Illinois,Mountain West,2439,UNLV,away,False,True,True,STATUS_FINAL,24.0,31.0,False,22382,Allegiant Stadium,conference
@@ -855,7 +855,7 @@ season,game_id,date,week,team_id,school,conference,opponent_id,opponent,home_awa
 2026,401860928,2026-11-29 02:30:00+00:00,13,326,Texas State,Pac-12,328,Utah State,away,False,True,True,STATUS_FINAL,31.0,37.0,False,13719,Maverik Stadium,conference
 2026,401856770,2026-09-05 23:00:00+00:00,1,2641,Texas Tech,Big 12,2000,Abilene Christian,home,False,False,True,STATUS_FINAL,33.0,10.0,True,60229,Galaxy Stadium,nonconf_fcs
 2026,401856856,2026-11-08 02:30:00+00:00,10,2641,Texas Tech,Big 12,277,West Virginia,home,False,True,True,STATUS_FINAL,53.0,48.0,True,60229,Galaxy Stadium,conference
-2026,401869533,2026-12-05 01:00:00+00:00,14,2641,Texas Tech,Big 12,254,Utah,away,True,True,False,STATUS_SCHEDULED,,,,0,AT&T Stadium,conference
+2026,401869533,2026-12-05 01:00:00+00:00,14,2641,Texas Tech,Big 12,254,Utah,away,True,True,True,STATUS_FINAL,33.0,34.0,False,63416,AT&T Stadium,conference
 2026,401866419,2026-09-12 19:30:00+00:00,2,2649,Toledo,MAC,2115,Central Connecticut,home,False,False,True,STATUS_FINAL,63.0,10.0,True,18435,Glass Bowl,nonconf_fcs
 2026,401866450,2026-10-24 16:00:00+00:00,8,2649,Toledo,MAC,2711,Western Michigan,home,False,True,True,STATUS_FINAL,45.0,38.0,True,23836,Glass Bowl,conference
 2026,401868326,2026-09-12 20:00:00+00:00,2,2653,Troy,Sun Belt,2011,Alabama State,home,False,False,True,STATUS_FINAL,34.0,17.0,True,26634,Veterans Memorial Stadium (AL),nonconf_fcs

@@ -1,5 +1,6 @@
 school,espn_school,outgoing_coach,departure_type,departure_date,buyout_usd,incoming_coach,previous_role,source_url,retrieved_date
 Florida State,Florida State,Mike Norvell,fired,2026-11-01,51000000,Glenn Schumann,Georgia DC,https://www.si.com/college-football/2026-coaching-buyouts,2026-12-03
+Michigan,Michigan,Kyle Whittingham,fired,2026-12-06,24750000,TBD,Ron Bellamy interim,https://frontofficesports.com/michigan-fires-kyle-whittingham/,2026-12-07
 TCU,TCU,Sonny Dykes,fired,2026-11-22,20000000,Jason Eck,New Mexico HC,https://www.si.com/college-football/2026-coaching-buyouts,2026-12-03
 California,California,Tosh Lupoi,fired,2026-11-29,14800000,Ron Rivera,California GM,https://www.si.com/college-football/2026-coaching-buyouts,2026-12-03
 Baylor,Baylor,Dave Aranda,fired,2026-10-25,12000000,Jeff Traylor,UTSA HC,https://www.si.com/college-football/2026-coaching-buyouts,2026-12-03
@@ -14,5 +15,6 @@ Arkansas State,Arkansas State,Butch Jones,fired,2026-11-17,,,,https://sports.bet
 UTEP,UTEP,Scotty Walden,fired,2026-11-16,,,,https://sports.betmgm.com/en/blog/college-football/coaching-changes-tracker/,2026-12-03
 Sam Houston,Sam Houston,Phil Longo,fired,2026-10-28,,,,https://sports.betmgm.com/en/blog/college-football/coaching-changes-tracker/,2026-12-03
 New Mexico,New Mexico,Jason Eck,poached,2026-12-01,,,Hired by TCU,https://www.foxsports.com/stories/college-football/2026-coaching-carousel-tracker,2026-12-03
-UTSA,UTSA,Jeff Traylor,poached,2026-11-29,,,Hired by Baylor,https://www.foxsports.com/stories/college-football/2026-coaching-carousel-tracker,2026-12-03
+UTSA,UTSA,Jeff Traylor,poached,2026-11-29,,Zach Kittley,Hired by Baylor,https://www.foxsports.com/stories/college-football/2026-coaching-carousel-tracker,2026-12-07
+Florida Atlantic,Florida Atlantic,Zach Kittley,poached,2026-12-06,,,Hired by UTSA,https://goutsa.com/news/2026/12/6/football-utsa-names-zach-kittley-head-coach,2026-12-07
 Western Michigan,Western Michigan,Lance Taylor,poached,2026-12-02,,,Hired by Maryland,https://www.foxsports.com/stories/college-football/2026-coaching-carousel-tracker,2026-12-03
