@@ -980,6 +980,7 @@ def _trend_lines(
   trajectory: list[str] | None = None,
   postseason: dict[str, object] | None = None,
   cfp_bracket_fig: list[str] | None = None,
+  forecast_fig: list[str] | None = None,
 ) -> list[str]:
   """Renders the in-season trends part.
 
@@ -998,6 +999,8 @@ def _trend_lines(
       weekend and ranked upsets once available.
     cfp_bracket_fig (list[str] | None): Markdown lines embedding the CFP
       bracket figure inside the playoff section.
+    forecast_fig (list[str] | None): Markdown lines embedding the preseason
+      forecast-vs-reality scatter chart.
 
   Returns:
     list[str]: Markdown lines with ``##`` section headings.
@@ -1007,6 +1010,7 @@ def _trend_lines(
   comparison = trends.get('comparison')
   week = trends.get('week')
   regular = trends.get('regular_weeks')
+  past_regular = bool(regular and week and week > regular)
   if isinstance(comparison, pd.DataFrame) and not comparison.empty and week:
     current = comparison[comparison['season'] == season]
     done = comparison[comparison['season'] < season]
@@ -1038,15 +1042,18 @@ def _trend_lines(
     if not current.empty and not done.empty:
       now = current.iloc[0]
       past = _span(done['season'])
-      projected = trends_module.projected_final_r(comparison, season)
       low, high = done['r_at_week'].min(), done['r_at_week'].max()
-      lines += [
+      lines.append(
         f'- **r = {now.r_at_week:+.2f}**, '
         f'{_range_verdict(now.r_at_week, low, high)} {past} at the same '
-        f'point ({low:+.2f} to {high:+.2f}).',
-        f'- **Projected final r = {projected:+.2f}**, applying the average '
-        f'fade of {past} from this point.',
-      ]
+        f'point ({low:+.2f} to {high:+.2f}).'
+      )
+      if not past_regular:
+        projected = trends_module.projected_final_r(comparison, season)
+        lines.append(
+          f'- **Projected final r = {projected:+.2f}**, applying the average '
+          f'fade of {past} from this point.'
+        )
       test = trends.get('conf_test') or trends_module.conf_rate_test(
         comparison, season
       )
@@ -1057,8 +1064,11 @@ def _trend_lines(
           f'{past}. {_EVIDENCE_SENTENCES[_evidence(test["p"])]} (Fisher '
           f'exact {_p_text(test["p"])}).'
         )
+      if past_regular:
+        lines += _projection_summary_bullet(trends.get('projection_track'))
       lines.append('')
-    lines += _projection_track_lines(trends.get('projection_track'), season)
+    if not past_regular:
+      lines += _projection_track_lines(trends.get('projection_track'), season)
     lines += trajectory or []
     trajectory = None
   better = trends.get('better')
@@ -1100,13 +1110,35 @@ def _trend_lines(
           f'**{row.surprise:+.1f}** |'
         )
       lines.append('')
+    lines += forecast_fig or []
+  ccg_matchups = post.get('championship_matchups')
+  rivalry_upsets = post.get('rivalry_upsets')
+  if (
+    isinstance(rivalry_upsets, pd.DataFrame)
+    and not rivalry_upsets.empty
+    and isinstance(ccg_matchups, pd.DataFrame)
+    and not ccg_matchups.empty
+    and 'completed' in ccg_matchups.columns
+    and ccg_matchups['completed'].fillna(False).astype(bool).any()
+  ):
+    ccg_pairs = {
+      tuple(sorted((str(r.richer_team), str(r.poorer_team))))
+      for r in ccg_matchups[
+        ccg_matchups['completed'].fillna(False).astype(bool)
+      ].itertuples()
+    }
+    keep_mask = [
+      tuple(sorted((str(r.winner), str(r.loser)))) not in ccg_pairs
+      for r in rivalry_upsets.itertuples()
+    ]
+    rivalry_upsets = rivalry_upsets[keep_mask].reset_index(drop=True)
   lines += _upset_lines(
     trends.get('upset_summary'),
     trends.get('upsets'),
     trends.get('upset_test') or {},
     season,
     week,
-    post.get('rivalry_upsets'),
+    rivalry_upsets,
   )
   cfp_lines = _cfp_section(
     post,
@@ -1272,6 +1304,27 @@ def _rivalry_upsets_lines(upsets: pd.DataFrame, week: int) -> list[str]:
         )
     lines += [verdict, '']
   return lines
+
+
+def _projection_summary_bullet(track: pd.DataFrame | None) -> list[str]:
+  """Collapses the weekly fade track into one post-regular-season bullet."""
+  if not isinstance(track, pd.DataFrame) or len(track) < MIN_TRACK_WEEKS:
+    return []
+  spread = track['projected_final'].max() - track['projected_final'].min()
+  first, latest = track.iloc[0], track.iloc[-1]
+  drift = 'down' if latest.r_at_week < first.r_at_week else 'up'
+  if spread <= PROJECTION_RANGE:
+    return [
+      f'- **The fade forecast held all season:** live r drifted {drift} from '
+      f'{first.r_at_week:+.2f} in week {int(first.week)} to '
+      f'{latest.r_at_week:+.2f} while the projection stayed within '
+      f'{spread:.2f}.'
+    ]
+  return [
+    f'- **The fade forecast shifted by {spread:.2f}** between week '
+    f'{int(first.week)} and week {int(latest.week)} (live r ended at '
+    f'{latest.r_at_week:+.2f}).'
+  ]
 
 
 def _projection_track_lines(
@@ -1595,8 +1648,16 @@ def _cfp_section(
     isinstance(bracket_field, pd.DataFrame) and not bracket_field.empty
   )
 
+  has_hist_bracket = (
+    has_bracket
+    and isinstance(bracket_hist, pd.DataFrame)
+    and not bracket_hist.empty
+  )
   intro = (
-    'Final Selection Sunday CFP committee rankings paired with each '
+    'Final Selection Sunday CFP rankings and actual playoff brackets paired '
+    "with each program's football budget:"
+    if is_final and has_hist_bracket
+    else 'Final Selection Sunday CFP committee rankings paired with each '
     "program's football budget:"
     if is_final
     else 'Penultimate CFP committee rankings right after the regular season, '
@@ -1607,24 +1668,64 @@ def _cfp_section(
     '',
     intro,
     '',
-    '| Season | Top 12 from richest fifth | Top 12 median budget | '
-    'Cheapest Top 12 | G6 in Top 25 |',
-    '| --- | ---: | ---: | --- | ---: |',
   ]
-  for row in profile.itertuples():
-    lines.append(
-      f'| {_season_label(row.season, season)} | '
-      f'{int(row.top12_top_fifth)} of {int(row.top12_n)} | '
-      f'{_usd_millions(row.top12_median)} | '
-      f'{row.cheapest_top12} ({_usd_millions(row.cheapest_top12_budget)}) | '
-      f'{int(row.g6_in_top25)} |'
-    )
-  lines.append('')
+  if has_hist_bracket:
+    bh_map = bracket_hist.set_index('season')
+    lines += [
+      '| Season | Poll Top 12 median | Actual bracket median | '
+      'Bracket richest fifth | Cheapest in bracket | G6 in Top 25 | '
+      'Auto-bid swap |',
+      '| --- | ---: | ---: | ---: | --- | ---: | --- |',
+    ]
+    for row in profile.itertuples():
+      yr = int(row.season)
+      if yr in bh_map.index:
+        b = bh_map.loc[yr]
+        bn = int(b['bracket_n'])
+        b_med = _usd_millions(b['bracket_median'])
+        if bn < postseason_module.CFP_FIELD_SIZE:
+          b_med += f' ({bn}-team)'
+        b_top5 = f'{int(b["bracket_top_fifth"])} of {bn}'
+        cheapest = (
+          f'{b["cheapest_bracket"]} '
+          f'({_usd_millions(b["cheapest_bracket_budget"])})'
+        )
+        ain = str(b['autobid_in'] or '')
+        aout = str(b['autobid_out'] or '')
+        swap = f'{ain} in for {aout}' if ain and aout else '-'
+      else:
+        b_med = '-'
+        b_top5 = f'{int(row.top12_top_fifth)} of {int(row.top12_n)}'
+        cheapest = (
+          f'{row.cheapest_top12} ({_usd_millions(row.cheapest_top12_budget)})'
+        )
+        swap = '-'
+      lines.append(
+        f'| {_season_label(yr, season)} | '
+        f'{_usd_millions(row.top12_median)} | {b_med} | {b_top5} | '
+        f'{cheapest} | {int(row.g6_in_top25)} | {swap} |'
+      )
+    lines.append('')
+  else:
+    lines += [
+      '| Season | Top 12 from richest fifth | Top 12 median budget | '
+      'Cheapest Top 12 | G6 in Top 25 |',
+      '| --- | ---: | ---: | --- | ---: |',
+    ]
+    for row in profile.itertuples():
+      lines.append(
+        f'| {_season_label(row.season, season)} | '
+        f'{int(row.top12_top_fifth)} of {int(row.top12_n)} | '
+        f'{_usd_millions(row.top12_median)} | '
+        f'{row.cheapest_top12} ({_usd_millions(row.cheapest_top12_budget)}) | '
+        f'{int(row.g6_in_top25)} |'
+      )
+    lines.append('')
 
   now = profile[profile['season'] == season]
   done = profile[profile['season'] < season]
   g6_now = int(now.iloc[0].g6_in_top25) if not now.empty else None
-  if not now.empty and not done.empty:
+  if not now.empty and not done.empty and not has_hist_bracket:
     cur = now.iloc[0]
     past = _span(done['season'])
     full_span = _span(profile['season'])
@@ -1634,16 +1735,73 @@ def _cfp_section(
       lead_text = f'{season} has the richest Top 12 of {full_span}'
     else:
       lead_text = f"{season}'s Top 12 sits in line with {past}"
-    suffix = (
-      ''
-      if has_bracket
-      else ', before the guaranteed Group of Six champion bid displaces #12'
-    )
     lines.append(
       f'- **{lead_text}** at {_usd_millions(cur.top12_median)} '
       f'median ({int(cur.top12_top_fifth)} of {int(cur.top12_n)} from the '
-      f'richest fifth){suffix}.'
+      'richest fifth), before the guaranteed Group of Six champion bid '
+      'displaces #12.'
     )
+  elif has_hist_bracket:
+    expanded = bracket_hist[
+      bracket_hist['bracket_n'] >= postseason_module.CFP_FIELD_SIZE
+    ]
+    cur_b = expanded[expanded['season'] == season]
+    prev_b = expanded[expanded['season'] < season]
+    if not cur_b.empty:
+      cb = cur_b.iloc[0]
+      era_span = _span(expanded['season'])
+      if (
+        not prev_b.empty and cb.bracket_median < prev_b['bracket_median'].min()
+      ):
+        era_note = f'cheapest 12-team bracket of {era_span}'
+      elif (
+        not prev_b.empty and cb.bracket_median > prev_b['bracket_median'].max()
+      ):
+        era_note = f'richest 12-team bracket of {era_span}'
+      else:
+        era_note = f'within the {era_span} bracket range'
+      autobids = bracket_sum.get('autobid_schools') or []
+      displaced = bracket_sum.get('displaced_schools') or []
+      delta = bracket_sum.get('autobid_budget_delta')
+      swap_text = ''
+      if autobids and displaced:
+        d_str = (
+          f' ({_usd_millions(abs(float(delta)))} cheaper)'
+          if isinstance(delta, int | float) and not pd.isna(delta) and delta < 0
+          else ''
+        )
+        swap_text = (
+          f' Automatic-bid rules put {_join(autobids)} in over '
+          f'{_join(displaced)}{d_str}.'
+        )
+      lines.append(
+        f'- **Actual {season} CFP field ({era_note}):** median '
+        f'{_usd_millions(cb.bracket_median)} ({int(cb.bracket_top_fifth)} '
+        f'of {int(cb.bracket_n)} from the richest fifth; poll Top 12 median '
+        f'{_usd_millions(cb.poll_top12_median)}).{swap_text}'
+      )
+    bye_m = bracket_sum.get('bye_median')
+    host_m = bracket_sum.get('host_median')
+    vis_m = bracket_sum.get('visitor_median')
+    if (
+      isinstance(bye_m, int | float)
+      and isinstance(host_m, int | float)
+      and isinstance(vis_m, int | float)
+      and not any(pd.isna(v) for v in (bye_m, host_m, vis_m))
+    ):
+      cmp_word = (
+        'cheaper than'
+        if bye_m < host_m
+        else 'richer than'
+        if bye_m > host_m
+        else 'even with'
+      )
+      lines.append(
+        f'- **Byes vs First-Round hosts:** top-4 bye seeds spend a median '
+        f'{_usd_millions(bye_m)} — {cmp_word} the #5-#8 campus hosts '
+        f'({_usd_millions(host_m)}), ahead of #9-#12 visitors '
+        f'({_usd_millions(vis_m)}).'
+      )
   if not has_bracket:
     lines += _dropout_lines(
       dropouts, since_week or (week - 1 if week else None)
@@ -1752,96 +1910,9 @@ def _cfp_bracket_lines(
   season: int,
   cfp_bracket_fig: list[str] | None = None,
 ) -> list[str]:
-  """Renders the 12-team CFP bracket economics and First-Round matchups."""
+  """Renders the 12-team CFP bracket table and First-Round matchups."""
+  del bracket_hist
   lines: list[str] = []
-  if isinstance(bracket_hist, pd.DataFrame) and not bracket_hist.empty:
-    expanded = bracket_hist[
-      bracket_hist['bracket_n'] >= postseason_module.CFP_FIELD_SIZE
-    ]
-    if not expanded.empty:
-      lines += [
-        '**How automatic bids reshape the 12-team CFP field**',
-        '',
-        '| Season | Poll Top 12 median | Actual bracket median | '
-        'Bracket richest fifth | Cheapest in bracket | Auto-bid swap |',
-        '| --- | ---: | ---: | ---: | --- | --- |',
-      ]
-      for row in expanded.itertuples():
-        swap = (
-          f'{row.autobid_in} in for {row.autobid_out}'
-          if row.autobid_in and row.autobid_out
-          else 'none'
-        )
-        lines.append(
-          f'| {_season_label(row.season, season)} | '
-          f'{_usd_millions(row.poll_top12_median)} | '
-          f'{_usd_millions(row.bracket_median)} | '
-          f'{int(row.bracket_top_fifth)} of {int(row.bracket_n)} | '
-          f'{row.cheapest_bracket} ({_usd_millions(row.cheapest_bracket_budget)}) | '
-          f'{swap} |'
-        )
-      lines.append('')
-      cur_b = expanded[expanded['season'] == season]
-      prev_b = expanded[expanded['season'] < season]
-      if not cur_b.empty:
-        cb = cur_b.iloc[0]
-        era_span = _span(expanded['season'])
-        if (
-          not prev_b.empty
-          and cb.bracket_median < prev_b['bracket_median'].min()
-        ):
-          era_note = f'cheapest 12-team bracket of {era_span}'
-        elif (
-          not prev_b.empty
-          and cb.bracket_median > prev_b['bracket_median'].max()
-        ):
-          era_note = f'richest 12-team bracket of {era_span}'
-        else:
-          era_note = f'within the {era_span} bracket range'
-        autobids = bracket_sum.get('autobid_schools') or []
-        displaced = bracket_sum.get('displaced_schools') or []
-        delta = bracket_sum.get('autobid_budget_delta')
-        swap_text = ''
-        if autobids and displaced:
-          d_str = (
-            f' ({_usd_millions(abs(float(delta)))} cheaper)'
-            if isinstance(delta, int | float)
-            and not pd.isna(delta)
-            and delta < 0
-            else ''
-          )
-          swap_text = (
-            f' Automatic-bid rules put {_join(autobids)} in over '
-            f'{_join(displaced)}{d_str}.'
-          )
-        lines.append(
-          f'- **Actual {season} CFP field ({era_note}):** median '
-          f'{_usd_millions(cb.bracket_median)} ({int(cb.bracket_top_fifth)} '
-          f'of {int(cb.bracket_n)} from the richest fifth).{swap_text}'
-        )
-      bye_m = bracket_sum.get('bye_median')
-      host_m = bracket_sum.get('host_median')
-      vis_m = bracket_sum.get('visitor_median')
-      if (
-        isinstance(bye_m, int | float)
-        and isinstance(host_m, int | float)
-        and isinstance(vis_m, int | float)
-        and not any(pd.isna(v) for v in (bye_m, host_m, vis_m))
-      ):
-        cmp_word = (
-          'cheaper than'
-          if bye_m < host_m
-          else 'richer than'
-          if bye_m > host_m
-          else 'even with'
-        )
-        lines.append(
-          f'- **Byes vs First-Round hosts:** top-4 bye seeds spend a median '
-          f'{_usd_millions(bye_m)} — {cmp_word} the #5-#8 campus hosts '
-          f'({_usd_millions(host_m)}), ahead of #9-#12 visitors '
-          f'({_usd_millions(vis_m)}).'
-        )
-      lines.append('')
 
   lines += [
     f'**{season} 12-team CFP bracket (seeds #1-#{len(bracket_field)})**',
@@ -2871,11 +2942,34 @@ def _card_verdict(claim: str, now: pd.Series, before: pd.Series | None) -> str:
   return f'{word}, steady'
 
 
+def _inactive_scorecard_claims(
+  trends: dict[str, object],
+  postseason: dict[str, object] | None = None,
+) -> set[str]:
+  """Returns scorecard claims superseded by post-regular-season data.
+
+  Past the regular season the fade ratio is 1.000 (making ``projected_r``
+  redundant with ``money_r``), and once the CFP bracket is locked the
+  ``<=1``-loss proxy (``contender_share``) is replaced by the real field.
+  """
+  skip: set[str] = set()
+  week = trends.get('week')
+  regular = trends.get('regular_weeks')
+  if regular and week and week > regular:
+    skip.add('projected_r')
+  post = postseason or {}
+  bf = post.get('cfp_bracket_field')
+  if isinstance(bf, pd.DataFrame) and not bf.empty:
+    skip.add('contender_share')
+  return skip
+
+
 def _scorecard_lines(
   card: pd.DataFrame | None,
   season: int,
   since_week: int | None,
   week: int | None,
+  skip_claims: set[str] | None = None,
 ) -> list[str]:
   """Renders the headline tests at the previous report and now.
 
@@ -2885,6 +2979,7 @@ def _scorecard_lines(
     season (int): The in-progress season.
     since_week (int | None): Week of the previous report.
     week (int | None): Latest completed week.
+    skip_claims (set[str] | None): Claims superseded by later-season data.
 
   Returns:
     list[str]: A table and a one-line key, empty without data.
@@ -2906,8 +3001,9 @@ def _scorecard_lines(
   header += f' Week {week} | Verdict |'
   divider += ' ---: | --- |'
   lines = [header, divider]
+  hidden = skip_claims or set()
   for claim, label in _SCORECARD_LABELS.items():
-    if claim not in now.index:
+    if claim in hidden or claim not in now.index:
       continue
     row = now.loc[claim]
     before = then.loc[claim] if has_then and claim in then.index else None
@@ -2949,21 +3045,37 @@ def _since_lines(
     contenders that dropped out, fresh budget upsets and ranked upsets.
     Empty without any of them.
   """
+  post = postseason or {}
   week = trends.get('week')
   since = trends.get('since_week')
-  table = _scorecard_lines(trends.get('scorecard'), season, since, week)
+  skip_claims = _inactive_scorecard_claims(trends, post)
+  has_bracket = (
+    isinstance(post.get('cfp_bracket_field'), pd.DataFrame)
+    and not post['cfp_bracket_field'].empty
+  )
+  table = _scorecard_lines(
+    trends.get('scorecard'), season, since, week, skip_claims=skip_claims
+  )
   bullets = []
   dropouts = trends.get('dropouts')
-  if isinstance(dropouts, pd.DataFrame) and not dropouts.empty:
+  if (
+    not has_bracket
+    and isinstance(dropouts, pd.DataFrame)
+    and not dropouts.empty
+  ):
     count = len(dropouts)
     bullets.append(
       f'**{count} team{"s" if count != 1 else ""} left the one-loss '
       f'group:** {_join(dropouts["school"])}.'
     )
+  fresh_pairs: set[tuple[str, str]] = set()
   upsets = trends.get('upsets')
   if isinstance(upsets, pd.DataFrame) and not upsets.empty and since:
     fresh = upsets[(upsets['season'] == season) & (upsets['week'] > since)]
     if not fresh.empty:
+      fresh_pairs = {
+        tuple(sorted((str(r.winner), str(r.loser)))) for r in fresh.itertuples()
+      }
       names = _join_capped(
         (f'{r.winner} over {r.loser}' for r in fresh.itertuples()),
         SUMMARY_NAMES,
@@ -2972,7 +3084,7 @@ def _since_lines(
         f'**{len(fresh)} new upset{"s" if len(fresh) != 1 else ""} in a '
         f'budget mismatch:** {names}.'
       )
-  ccg_hist = (postseason or {}).get('championship_history') or {}
+  ccg_hist = post.get('championship_history') or {}
   if ccg_hist.get('current_games'):
     cw = int(ccg_hist['current_wins'])
     cg = int(ccg_hist['current_games'])
@@ -2989,37 +3101,48 @@ def _since_lines(
       f'**Championship weekend:** richer finalists went {cw}-{cg - cw} '
       f'({_pct(cw / cg)}{detail}).'
     )
-  rivalry = (postseason or {}).get('rivalry_upsets')
+  rivalry = post.get('rivalry_upsets')
   if isinstance(rivalry, pd.DataFrame) and not rivalry.empty and week:
-    names = _join_capped(
-      (
-        f'{r.winner} over #{int(r.loser_rank)} {r.loser}'
-        for r in rivalry.itertuples()
-      ),
-      SUMMARY_NAMES,
+    extra_rivalry = (
+      rivalry[
+        [
+          tuple(sorted((str(r.winner), str(r.loser)))) not in fresh_pairs
+          for r in rivalry.itertuples()
+        ]
+      ]
+      if ccg_hist.get('current_games') and fresh_pairs
+      else rivalry
     )
-    valid = rivalry.dropna(subset=['winner_spend', 'loser_spend'])
-    underdog_2x = int(
-      (
-        (valid['winner_spend'] > 0)
-        & (
-          valid['loser_spend'] / valid['winner_spend']
-          >= postseason_module.MISMATCH_RATIO
-        )
-      ).sum()
-    )
-    if valid.empty:
-      mismatch_note = ''
-    elif underdog_2x == 0:
-      mismatch_note = ' (none a 2x budget mismatch)'
-    elif underdog_2x == 1 and len(rivalry) == 1:
-      mismatch_note = ' (a 2x budget mismatch)'
-    elif underdog_2x == 1:
-      mismatch_note = ' (1 a 2x budget mismatch)'
-    else:
-      mismatch_note = f' ({underdog_2x} were 2x budget mismatches)'
-    label = 'ranked upset' if len(rivalry) == 1 else 'ranked upsets'
-    bullets.append(f'**Week {week} {label}:** {names}{mismatch_note}.')
+    if not extra_rivalry.empty:
+      names = _join_capped(
+        (
+          f'{r.winner} over #{int(r.loser_rank)} {r.loser}'
+          for r in extra_rivalry.itertuples()
+        ),
+        SUMMARY_NAMES,
+      )
+      valid = extra_rivalry.dropna(subset=['winner_spend', 'loser_spend'])
+      underdog_2x = int(
+        (
+          (valid['winner_spend'] > 0)
+          & (
+            valid['loser_spend'] / valid['winner_spend']
+            >= postseason_module.MISMATCH_RATIO
+          )
+        ).sum()
+      )
+      if valid.empty:
+        mismatch_note = ''
+      elif underdog_2x == 0:
+        mismatch_note = ' (none a 2x budget mismatch)'
+      elif underdog_2x == 1 and len(extra_rivalry) == 1:
+        mismatch_note = ' (a 2x budget mismatch)'
+      elif underdog_2x == 1:
+        mismatch_note = ' (1 a 2x budget mismatch)'
+      else:
+        mismatch_note = f' ({underdog_2x} were 2x budget mismatches)'
+      label = 'ranked upset' if len(extra_rivalry) == 1 else 'ranked upsets'
+      bullets.append(f'**Week {week} {label}:** {names}{mismatch_note}.')
   if not table and not bullets:
     return []
   title = f'Since week {since}' if since else 'Since the last report'
@@ -3069,8 +3192,13 @@ def _season_findings(
         f'{_span(done["season"])} at the same point.'
       )
   card = trends.get('scorecard')
+  skip_claims = _inactive_scorecard_claims(trends, post)
   if isinstance(card, pd.DataFrame) and not card.empty and week:
-    tested = card[(card['week'] == week) & card['p'].notna()]
+    tested = card[
+      (card['week'] == week)
+      & card['p'].notna()
+      & (~card['claim'].isin(skip_claims))
+    ]
     if not tested.empty:
       grades = [_evidence(p) for p in tested['p']]
       total = len(grades)
@@ -4427,6 +4555,7 @@ def build_report(
     _figure(pool, 'season_trajectory', figure_prefix),
     post_data,
     cfp_bracket_fig=_figure(pool, 'cfp_bracket', figure_prefix),
+    forecast_fig=_figure(pool, 'forecast_surprises', figure_prefix),
   )
   if len(current) > 1:
     done_reg = regular is not None and week is not None and week >= regular
@@ -4484,6 +4613,7 @@ def build_report(
     money += ['## Bowls versus playoffs: does money win in December?', '']
     money += post_edge
     money += _figure(pool, 'postseason_money_edge', figure_prefix)
+    money += _figure(pool, 'cfp_rounds_and_bowl_parity', figure_prefix)
   relative_lines = _relative_section(
     relative_summary, relative_extremes, relative_by_season
   )

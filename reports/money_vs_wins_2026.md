@@ -1,6 +1,6 @@
 # Money vs winning: the 2026 college football season
 
-_Generated 2026-12-07 17:11. Season 2026, through championship week (week 14; 13-week regular season)._
+_Generated 2026-12-07 17:26. Season 2026, through championship week (week 14; 13-week regular season)._
 
 > [!WARNING]
 > In-progress season: teams have played 11-13 games. Conference championships are complete and bowl/playoff games remain, so the 2026 numbers are nearly final, but completed seasons (2023-25) still carry the weight.
@@ -12,22 +12,18 @@ _Generated 2026-12-07 17:11. Season 2026, through championship week (week 14; 13
 | 2026 against completed seasons, same point | Week 13 | Week 14 | Verdict |
 | --- | ---: | ---: | --- |
 | Money correlation, r to date | +0.41 | +0.41 | in line with past seasons, as before |
-| Projected final r | +0.41 | +0.41 | held |
 | Richer side wins, conference games | 57.8% vs 61.0% (p = 0.19) | 57.8% vs 61.1% (p = 0.18) | within noise both weeks |
 | Upsets in budget mismatches | 8.3% vs 16.6% (p = 0.03) | 9.1% vs 16.5% (p = 0.04) | suggestive, steady |
-| One-loss teams from the richest fifth | 42.9% vs 58.6% (p = 0.67) | 50.0% vs 66.7% (p = 0.60) | within noise both weeks |
 
 _p < 0.01 is clear, below 0.1 suggestive, otherwise within noise. Week 13 is replayed with today's method, so it can differ from what was printed then._
 
-- **3 teams left the one-loss group:** Miami, Liberty and Texas Tech.
 - **1 new upset in a budget mismatch:** Wake Forest over Miami.
 - **Championship weekend:** richer finalists went 6-4 (60.0%; 2-2 in Power 4; 6 decided by one score).
-- **Week 14 ranked upset:** Wake Forest over #6 Miami (a 2x budget mismatch).
 
 **What 2026 is showing**
 
 - **2026 is a normal money season.** r = +0.41 is in line with 2023-25 at the same point.
-- **No headline test is clear.** 1 of 3 is suggestive: fewer upsets.
+- **No headline test is clear.** 1 of 2 is suggestive: fewer upsets.
 - **Cheapest 12-team CFP bracket yet (2024-26):** median $50.6M (6 of 12 from the richest fifth); auto-bid put Boise State in over USC despite zero G6 teams in the Top 25.
 - **Furthest ahead of forecast:** Liberty, Georgia Southern and Wake Forest. **Furthest behind:** Georgia Tech, Vanderbilt and UTEP.
 - **Bowl field locked:** 88 FBS teams qualified for 84 postseason spots; absent: Ohio State, Michigan, South Florida and UAB.
@@ -91,17 +87,8 @@ Money always looks strongest in September, when schedules are full of mismatches
 | 2026 (in progress) | 14 | 12.1 | +0.41 | - | 57.8% (562) | - |
 
 - **r = +0.41**, in line with 2023-25 at the same point (+0.42 to +0.48).
-- **Projected final r = +0.41**, applying the average fade of 2023-25 from this point.
 - **Conference games:** the richer side has won 57.8% against 61.1% in 2023-25. Within noise (Fisher exact p = 0.18).
-
-**What the forecast said each week** (projected final r for 2026)
-
-| Week | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| r to date | +0.60 | +0.54 | +0.52 | +0.52 | +0.49 | +0.48 | +0.45 | +0.44 | +0.42 | +0.41 | +0.41 |
-| Projected final | +0.43 | +0.40 | +0.40 | +0.43 | +0.43 | +0.43 | +0.42 | +0.42 | +0.40 | +0.41 | +0.41 |
-
-- **The projection has held.** It has stayed within 0.03 since week 4 while the live r drifted down to +0.41.
+- **The fade forecast held all season:** live r drifted down from +0.60 in week 4 to +0.41 while the projection stayed within 0.03.
 
 ![season trajectory](figures/season_trajectory.png)
 
@@ -135,6 +122,8 @@ The forecast uses only last season's margin and this season's budget, fitted on 
 | Western Kentucky | Conference USA | $11.0M | +6.3 | 11 | -1.3 | -14.4 | **-13.0** |
 | San Diego State | Pac-12 | $22.3M | +12.1 | 12 | +3.9 | -8.5 | **-12.4** |
 
+![forecast surprises 2026](figures/forecast_surprises_2026.png)
+
 ### Upsets: when the smaller budget wins
 
 A mismatch is a game against an FBS opponent with at least twice the football budget. Each season at the same point:
@@ -159,39 +148,21 @@ A mismatch is a game against an FBS opponent with at least twice the football bu
 | 8 | Virginia Tech | $37.8M | Clemson | $81.1M | 2.1x | 20-16 |
 | 7 | BYU | $44.6M | Notre Dame | $93.3M | 2.1x | 28-24 |
 
-**Week 14 ranked upsets (CFP poll entering the week)**
-
-| Winner | Budget | Beat | Budget | Score |
-| --- | ---: | --- | ---: | :---: |
-| #7 Wake Forest | $39.4M | #6 Miami | $88.1M | 34-31 |
-
-- **The lone ranked upset also crossed the 2x budget mismatch bar** (won by the smaller budget).
-
 ### Playoff picture, championship week and the CFP budget wall
 
-Final Selection Sunday CFP committee rankings paired with each program's football budget:
+Final Selection Sunday CFP rankings and actual playoff brackets paired with each program's football budget:
 
-| Season | Top 12 from richest fifth | Top 12 median budget | Cheapest Top 12 | G6 in Top 25 |
-| --- | ---: | ---: | --- | ---: |
-| 2023 | 11 of 12 | $63.8M | Missouri ($52.2M) | 6 |
-| 2024 | 8 of 12 | $65.8M | Boise State ($25.8M) | 4 |
-| 2025 | 9 of 12 | $66.5M | Texas Tech ($39.7M) | 3 |
-| 2026 (in progress) | 7 of 12 | $56.1M | Wake Forest ($39.4M) | 0 |
+| Season | Poll Top 12 median | Actual bracket median | Bracket richest fifth | Cheapest in bracket | G6 in Top 25 | Auto-bid swap |
+| --- | ---: | ---: | ---: | --- | ---: | --- |
+| 2023 | $63.8M | $74.1M (4-team) | 4 of 4 | Texas ($61.8M) | 6 | - |
+| 2024 | $65.8M | $65.8M | 8 of 12 | Boise State ($25.8M) | 4 | Clemson in for Alabama |
+| 2025 | $66.5M | $61.3M | 8 of 12 | James Madison ($16.9M) | 3 | James Madison, Tulane in for BYU, Notre Dame |
+| 2026 (in progress) | $56.1M | $50.6M | 6 of 12 | Boise State ($25.8M) | 0 | Boise State in for USC |
 
-- **2026 has the cheapest Top 12 of 2023-26** at $56.1M median (7 of 12 from the richest fifth).
+- **Actual 2026 CFP field (cheapest 12-team bracket of 2024-26):** median $50.6M (6 of 12 from the richest fifth; poll Top 12 median $56.1M). Automatic-bid rules put Boise State in over USC ($48.3M cheaper).
+- **Byes vs First-Round hosts:** top-4 bye seeds spend a median $56.3M — cheaper than the #5-#8 campus hosts ($65.8M), ahead of #9-#12 visitors ($45.0M).
 - **The CFP budget wall is league-level (clear):** among teams with <=3 losses across 2023-26, ranked programs spend a median $56.5M against $14.8M for unranked ones (Mann-Whitney p < 0.01; OLS controlling for losses and margin t = +11.4, p < 0.01). Inside Power 4 plus Notre Dame, budget adds no signal once losses and margin are held fixed (p = 0.86).
 - **Zero G6 teams ranked in 2026:** 5 teams with <=2 losses sit outside the Top 25 — led by New Mexico 11-2 ($14.7M), Liberty 11-2 ($23.0M), Boise State 11-2 ($25.8M) and Toledo 11-2 ($12.6M) — while 9 four-loss Power 4 programs (median $60.8M) hold spots #14-#25.
-
-**How automatic bids reshape the 12-team CFP field**
-
-| Season | Poll Top 12 median | Actual bracket median | Bracket richest fifth | Cheapest in bracket | Auto-bid swap |
-| --- | ---: | ---: | ---: | --- | --- |
-| 2024 | $65.8M | $65.8M | 8 of 12 | Boise State ($25.8M) | Clemson in for Alabama |
-| 2025 | $66.5M | $61.3M | 8 of 12 | James Madison ($16.9M) | James Madison, Tulane in for BYU, Notre Dame |
-| 2026 (in progress) | $56.1M | $50.6M | 6 of 12 | Boise State ($25.8M) | Boise State in for USC |
-
-- **Actual 2026 CFP field (cheapest 12-team bracket of 2024-26):** median $50.6M (6 of 12 from the richest fifth). Automatic-bid rules put Boise State in over USC ($48.3M cheaper).
-- **Byes vs First-Round hosts:** top-4 bye seeds spend a median $56.3M — cheaper than the #5-#8 campus hosts ($65.8M), ahead of #9-#12 visitors ($45.0M).
 
 **2026 12-team CFP bracket (seeds #1-#12)**
 
@@ -324,8 +295,6 @@ The national correlation blends two contests: **non-conference** games (often Po
 - **Inside a league, margin tracks spending relative to the league median (r = +0.36) more than raw dollars (r = +0.14).**
 - FCS games are excluded; FBS teams won them by +32.1 points on average.
 
-![schedule split](figures/schedule_split.png)
-
 ### Does the budget edge grow in November?
 
 If money buys depth, the richer side should win more conference games late in the year. Each cell is its win rate in the conference games of that stage (not cumulative; games in brackets).
@@ -379,6 +348,8 @@ Across 34 priced 2026 bowls, the median budget gap is **1.33x** and only **5 of 
 | SERVPRO First Responder Bowl | Memphis (8-4) | $22.0M | Louisiana Tech (9-4) | $11.1M | 1.98x |
 
 ![postseason money edge](figures/postseason_money_edge.png)
+
+![cfp rounds and bowl parity](figures/cfp_rounds_and_bowl_parity.png)
 
 ### Within the league: out-spending your peers
 

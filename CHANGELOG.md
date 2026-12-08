@@ -5,6 +5,45 @@ All notable changes to this project are documented here. Versions use
 season week (`0` for preseason, `2`–`14` for Weeks 2–14), and `Z` is used
 for small point fixes (`0` otherwise). Weeks with no release are skipped.
 
+## [0.14.1] - 2026-12-07
+
+### Added
+- **Preseason forecast vs 2026 reality chart** (`plots.forecast_surprises_chart`,
+  `reports/figures/forecast_surprises_2026.png`): scatters preseason expected
+  margin against actual 2026 FBS point margin (`r = +0.58`, `n = 133`),
+  highlighting the 12-team CFP field and 15 fired/resigned coaches.
+- **CFP round funnel and 2026 bowl parity chart**
+  (`postseason.matchup_budget_ratios`, `plots.cfp_rounds_and_bowl_parity_chart`,
+  `reports/figures/cfp_rounds_and_bowl_parity.png`): pairs the shrinking
+  2023–25 CFP richer-team win rate (`87.5%` -> `0.0%`) and median budget gap
+  (`1.61x` -> `1.05x`) against 2026 matchup budget-ratio distributions across
+  non-conference FBS (`2.06x`, `51% >= 2x`), CFP First Round (`1.71x`,
+  `50% >= 2x`), non-playoff bowls (`1.33x`, `15% >= 2x`), and conference play
+  (`1.24x`, `5% >= 2x`).
+
+### Changed
+- **End-of-season report polish and de-duplication** (`src/cfbmoney/report.py`):
+  - Retires the degenerate `Projected final r` scorecard row and collapses the
+    11-column weekly forecast tracking table into a single wrap-up bullet once
+    `week > regular_weeks`.
+  - Retires the `One-loss teams from the richest fifth` scorecard row and
+    one-loss dropout bullet once the actual 12-team CFP bracket is locked
+    (`1 of 2` active headline tests suggestive).
+  - Eliminates duplicate Week 14 ranked-upset summary bullet and 1-row
+    sub-table when all ranked upsets are already covered by completed
+    championship games and fresh 2x budget-mismatch upsets.
+  - Consolidates the two overlapping 2023–26 CFP poll and bracket tables in
+    Part 1 into one unified multi-season table.
+- **Scatter label leader-line avoidance** (`plots._pick_label_offset`):
+  penalizes leader lines that cross neighboring data points so point callouts
+  never slice across another team's marker.
+
+### Removed
+- Redundant `reports/figures/schedule_split.png` chart (the underlying
+  `data/processed/schedule_split.csv` table and report section remain; its
+  non-conference vs conference visual contrast is now carried by
+  `postseason_money_edge.png` and `cfp_rounds_and_bowl_parity.png`).
+
 ## [0.14.0] - 2026-12-07
 
 ### Added
@@ -375,6 +414,7 @@ Initial release (Week 2 of the 2026 season).
 - CLI, automated figure pruning and markdown report generator.
 - README, metric glossary and research notes.
 
+[0.14.1]: https://github.com/jake-g/college-football-money/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/jake-g/college-football-money/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/jake-g/college-football-money/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/jake-g/college-football-money/compare/v0.10.0...v0.12.0

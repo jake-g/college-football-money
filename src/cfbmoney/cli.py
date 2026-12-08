@@ -401,9 +401,6 @@ def _trend_inputs(
   schedule = insights.schedule_split(panel, games_by_season)
   if not schedule.empty:
     schedule.to_csv(config.PROCESSED_DIR / 'schedule_split.csv', index=False)
-    split_chart = plots.schedule_split_chart(schedule)
-    if split_chart:
-      figures.append(split_chart)
   out['schedule_split'] = schedule
 
   weekly = trends_module.week_by_week(panel, games_by_season)
@@ -672,6 +669,12 @@ def _postseason_inputs(
     )
   )
   cfp_rounds = postseason_module.cfp_round_breakdown(panel, post_games)
+  ratio_frame = postseason_module.matchup_budget_ratios(
+    panel,
+    games_by_season.get(season, pd.DataFrame()),
+    post_games.get(season),
+    season,
+  )
 
   bracket_chart = plots.cfp_bracket_chart(
     bracket_field, cfp_first_round, bracket_history, bracket_summary, season
@@ -687,6 +690,12 @@ def _postseason_inputs(
   )
   if post_chart:
     figures.append(post_chart)
+
+  parity_chart = plots.cfp_rounds_and_bowl_parity_chart(
+    cfp_rounds, ratio_frame, season
+  )
+  if parity_chart:
+    figures.append(parity_chart)
 
   cfp_top12 = pd.DataFrame()
   cur_ranks = rankings.get(season)
@@ -764,6 +773,11 @@ def _postseason_inputs(
   carousel_chart = plots.coaching_carousel_chart(merged, changes, season)
   if carousel_chart:
     figures.append(carousel_chart)
+  forecast_chart = plots.forecast_surprises_chart(
+    forecast_all, bracket_teams, changes, season
+  )
+  if forecast_chart:
+    figures.append(forecast_chart)
 
   return {
     'cfp_profile': cfp_profile,

@@ -911,3 +911,14 @@ def test_cfp_bracket_analysis_and_bowl_selection_audit():
   assert len(mismatches) == 1
   assert slate['bowl_games'] == 1.0
   assert slate['cfp_teams'] == 12.0
+
+  ratios = postseason.matchup_budget_ratios(
+    panel, pd.DataFrame(g_rows), post_26, 2026
+  )
+  assert set(ratios['setting']) == {
+    'Conference play',
+    'CFP First Round',
+    'Non-playoff bowls',
+  }
+  assert len(ratios[ratios['setting'] == 'CFP First Round']) == 4
+  assert len(ratios[ratios['setting'] == 'Non-playoff bowls']) == 1

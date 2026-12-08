@@ -492,3 +492,84 @@ def test_cfp_bracket_chart_and_autobid_wall_render(_figures_dir):
   assert (
     wpath is not None and (_figures_dir / 'postseason_money_edge.png').exists()
   )
+
+
+def test_forecast_surprises_and_bowl_parity_charts_render(_figures_dir):
+  """Preseason forecast scatter and CFP-round/bowl-parity figure render."""
+  forecast = pd.DataFrame(
+    {
+      'school': [f'Team {i}' for i in range(12)],
+      'expected': [-8, -5, -2, 0, 2, 4, 6, 8, 10, 12, 14, 16],
+      'fbs_margin': [-18, 12, -10, 8, 22, -12, 15, 25, 4, 18, -5, 26],
+      'surprise': [-10, 17, -8, 8, 20, -16, 9, 17, -6, 6, -19, 10],
+      'football_expenses': [
+        15e6,
+        20e6,
+        50e6,
+        35e6,
+        40e6,
+        80e6,
+        55e6,
+        70e6,
+        60e6,
+        65e6,
+        75e6,
+        90e6,
+      ],
+    }
+  )
+  changes = pd.DataFrame(
+    {
+      'espn_school': ['Team 5', 'Team 10'],
+      'departure_type': ['fired', 'fired'],
+    }
+  )
+  fp = plots.forecast_surprises_chart(
+    forecast, {'Team 4', 'Team 7', 'Team 11'}, changes, 2026
+  )
+  assert (
+    fp is not None and (_figures_dir / 'forecast_surprises_2026.png').exists()
+  )
+  assert (
+    plots.forecast_surprises_chart(forecast.head(3), set(), None, 2026) is None
+  )
+
+  rounds = pd.DataFrame(
+    [
+      {
+        'round': 'First Round',
+        'games': 8,
+        'richer_wins': 7,
+        'richer_rate': 0.875,
+        'median_ratio': 1.61,
+      },
+      {
+        'round': 'National Championship',
+        'games': 3,
+        'richer_wins': 0,
+        'richer_rate': 0.0,
+        'median_ratio': 1.05,
+      },
+    ]
+  )
+  ratios = pd.DataFrame(
+    [
+      {'setting': 'Non-conf FBS', 'ratio': 2.5},
+      {'setting': 'Non-conf FBS', 'ratio': 1.8},
+      {'setting': 'CFP First Round', 'ratio': 2.7},
+      {'setting': 'CFP First Round', 'ratio': 1.2},
+      {'setting': 'Non-playoff bowls', 'ratio': 1.3},
+      {'setting': 'Non-playoff bowls', 'ratio': 1.4},
+      {'setting': 'Conference play', 'ratio': 1.2},
+      {'setting': 'Conference play', 'ratio': 1.1},
+    ]
+  )
+  pp = plots.cfp_rounds_and_bowl_parity_chart(rounds, ratios, 2026)
+  assert (
+    pp is not None
+    and (_figures_dir / 'cfp_rounds_and_bowl_parity.png').exists()
+  )
+  assert (
+    plots.cfp_rounds_and_bowl_parity_chart(pd.DataFrame(), pd.DataFrame(), 2026)
+    is None
+  )

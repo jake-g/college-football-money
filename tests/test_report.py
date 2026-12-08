@@ -1193,6 +1193,60 @@ def test_week_past_regular_season_header_and_final_cfp_sections():
     },
   }
 
+  card = pd.DataFrame(
+    [
+      {
+        'week': 13,
+        'claim': 'money_r',
+        'value': 0.41,
+        'baseline': 0.44,
+        'low': 0.42,
+        'high': 0.48,
+        'p': np.nan,
+        'n': 135,
+      },
+      {
+        'week': 14,
+        'claim': 'money_r',
+        'value': 0.41,
+        'baseline': 0.44,
+        'low': 0.42,
+        'high': 0.48,
+        'p': np.nan,
+        'n': 135,
+      },
+      {
+        'week': 14,
+        'claim': 'projected_r',
+        'value': 0.41,
+        'baseline': 0.44,
+        'low': np.nan,
+        'high': np.nan,
+        'p': np.nan,
+        'n': 135,
+      },
+      {
+        'week': 14,
+        'claim': 'contender_share',
+        'value': 0.50,
+        'baseline': 0.67,
+        'low': np.nan,
+        'high': np.nan,
+        'p': 0.60,
+        'n': 4,
+      },
+      {
+        'week': 14,
+        'claim': 'upset_rate',
+        'value': 0.09,
+        'baseline': 0.165,
+        'low': np.nan,
+        'high': np.nan,
+        'p': 0.04,
+        'n': 121,
+      },
+    ]
+  )
   text = report.build_report(
     merged,
     pd.DataFrame(),
@@ -1200,14 +1254,25 @@ def test_week_past_regular_season_header_and_final_cfp_sections():
     pd.DataFrame(),
     season=2026,
     week=14,
-    trends={'week': 14, 'regular_weeks': 13, 'comparison': comp},
+    trends={
+      'week': 14,
+      'since_week': 13,
+      'regular_weeks': 13,
+      'comparison': comp,
+      'scorecard': card,
+      'dropouts': pd.DataFrame({'school': ['Rich ACC']}),
+    },
     postseason=post,
   )
   assert 'through week 14 of 13' not in text
   assert 'through championship week (week 14; 13-week regular season)' in text
   assert 'Conference championships are complete' in text
   assert 'has the in line with' not in text
-  assert "2026's Top 12 sits in line with 2024-25" in text
+  assert 'Projected final r' not in text
+  assert 'One-loss teams from the richest fifth' not in text
+  assert 'left the one-loss group' not in text
+  assert 'How automatic bids reshape' not in text
+  assert '| Season | Poll Top 12 median | Actual bracket median |' in text
   assert 'Zero G6 teams ranked' not in text
   assert 'Unranked contenders in 2026' in text
   assert '2026 championship weekend results' in text
