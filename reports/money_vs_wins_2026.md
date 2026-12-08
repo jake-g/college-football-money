@@ -1,6 +1,6 @@
 # Money vs winning: the 2026 college football season
 
-_Generated 2026-12-07 17:26. Season 2026, through championship week (week 14; 13-week regular season)._
+_Generated 2026-12-07 19:16. Season 2026, through championship week (week 14; 13-week regular season)._
 
 > [!WARNING]
 > In-progress season: teams have played 11-13 games. Conference championships are complete and bowl/playoff games remain, so the 2026 numbers are nearly final, but completed seasons (2023-25) still carry the weight.
@@ -118,7 +118,7 @@ The forecast uses only last season's margin and this season's budget, fitted on 
 | UTEP | Mountain West | $11.1M | -7.1 | 11 | -7.7 | -26.5 | **-18.7** |
 | Old Dominion | Sun Belt | $14.8M | +13.4 | 11 | +3.1 | -12.4 | **-15.4** |
 | Rutgers | Big Ten | $75.9M | -3.2 | 11 | +1.0 | -13.2 | **-14.2** |
-| California | ACC | $46.7M | -1.7 | 11 | -0.0 | -13.6 | **-13.6** |
+| California | ACC | $46.7M | -1.7 | 11 | +0.0 | -13.6 | **-13.6** |
 | Western Kentucky | Conference USA | $11.0M | +6.3 | 11 | -1.3 | -14.4 | **-13.0** |
 | San Diego State | Pac-12 | $22.3M | +12.1 | 12 | +3.9 | -8.5 | **-12.4** |
 
@@ -546,9 +546,9 @@ The Pythagorean expectation turns points for and against into an expected win pe
 | 2026 (in progress) | 135 | +0.89 | -0.14 | 0.12 |
 
 - **Money buys no luck: richer teams run slightly behind their scoring** (pooled r = -0.14 with log spending over completed seasons, p < 0.01).
-- **Luck does not carry over:** first-half luck is unrelated to second-half luck (r = +0.04, p = 0.45, n = 403 completed team-seasons), so the records below should drift back toward the scoring.
+- **Luck does not carry over:** first-half luck is unrelated to second-half luck (r = +0.04, p = 0.45, n = 403 completed team-seasons), so the gaps below are unlikely to repeat next season.
 
-**Luckiest and unluckiest records so far in 2026**
+**Luckiest and unluckiest records in 2026**
 
 | Group | Program | Conf | Football exp | Record | Expected win% | Actual | Wins above expectation |
 | --- | --- | --- | ---: | :---: | ---: | ---: | ---: |

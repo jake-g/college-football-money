@@ -290,11 +290,19 @@ def _figure(
   return []
 
 
-def _fmt_r(value: float | None, digits: int = 2) -> str:
-  """Formats a correlation, or ``-`` when missing."""
+def _fmt_signed(value: float | None, digits: int = 1) -> str:
+  """Formats a signed float, normalizing ``-0.0`` to ``+0.0``."""
   if value is None or pd.isna(value):
     return '-'
-  return f'{value:+.{digits}f}'
+  rounded = round(float(value), digits)
+  if rounded == 0:
+    rounded = 0.0
+  return f'{rounded:+.{digits}f}'
+
+
+def _fmt_r(value: float | None, digits: int = 2) -> str:
+  """Formats a correlation, or ``-`` when missing."""
+  return _fmt_signed(value, digits)
 
 
 def _flow_section(
@@ -1105,9 +1113,9 @@ def _trend_lines(
         lines.append(
           f'| {row.school} | {row.conference} | '
           f'{_usd_millions(row.football_expenses)} | '
-          f'{row.prior_margin:+.1f} | {row.fbs_games} | '
-          f'{row.expected:+.1f} | {row.fbs_margin:+.1f} | '
-          f'**{row.surprise:+.1f}** |'
+          f'{_fmt_signed(row.prior_margin)} | {row.fbs_games} | '
+          f'{_fmt_signed(row.expected)} | {_fmt_signed(row.fbs_margin)} | '
+          f'**{_fmt_signed(row.surprise)}** |'
         )
       lines.append('')
     lines += forecast_fig or []
@@ -2609,6 +2617,8 @@ def _luck_lines(
   teams: pd.DataFrame,
   season: int,
   persistence: dict[str, float] | None = None,
+  week: int | None = None,
+  regular_weeks: int | None = None,
 ) -> list[str]:
   """Renders the Pythagorean luck subsection.
 
@@ -2619,6 +2629,8 @@ def _luck_lines(
     season (int): The in-progress season.
     persistence (dict[str, float] | None): Output of
       :func:`cfbmoney.gameday.luck_persistence`.
+    week (int | None): Current completed week of ``season``.
+    regular_weeks (int | None): Regular-season length in weeks.
 
   Returns:
     list[str]: Markdown lines.
@@ -2661,29 +2673,45 @@ def _luck_lines(
         '- **Richer teams are slightly luckier:** their records outrun '
         f'their scoring ({stat}).'
       )
+  post_regular = (
+    week is not None and regular_weeks is not None and week > regular_weeks
+  )
   if persistence:
     stat = (
-      f'r = {persistence["r"]:+.2f}, {_p_text(persistence["p"])}, '
+      f'r = {_fmt_r(persistence["r"])}, {_p_text(persistence["p"])}, '
       f'n = {int(persistence["n"])} completed team-seasons'
     )
     if _evidence(persistence['p']) == 'noise':
+      tail = (
+        'so the gaps below are unlikely to repeat next season.'
+        if post_regular
+        else 'so the records below should drift back toward the scoring.'
+      )
       lines.append(
         '- **Luck does not carry over:** first-half luck is unrelated to '
-        f'second-half luck ({stat}), so the records below should drift '
-        'back toward the scoring.'
+        f'second-half luck ({stat}), {tail}'
       )
     else:
+      tail = (
+        'so part of the gaps below may repeat next season.'
+        if post_regular
+        else 'so not every record below will drift back toward the scoring.'
+      )
       lines.append(
         '- **Some luck carries over:** first-half luck predicts '
-        f'second-half luck ({stat}), so not every record below will drift '
-        'back toward the scoring.'
+        f'second-half luck ({stat}), {tail}'
       )
   lines.append('')
   if not now.empty:
     head = teams.head(LUCK_ROWS)
     tail = teams.tail(LUCK_ROWS).iloc[::-1]
+    luck_heading = (
+      f'**Luckiest and unluckiest records in {season}**'
+      if post_regular
+      else f'**Luckiest and unluckiest records so far in {season}**'
+    )
     lines += [
-      f'**Luckiest and unluckiest records so far in {season}**',
+      luck_heading,
       '',
       '| Group | Program | Conf | Football exp | Record | Expected win% | '
       'Actual | Wins above expectation |',
@@ -2695,7 +2723,7 @@ def _luck_lines(
           f'| {tag} | {row.school} | {row.conference} | '
           f'{_usd_millions(row.football_expenses)} | '
           f'{int(row.wins)}-{int(row.losses)} | {_pct(row.pythagorean_pct)} | '
-          f'{_pct(row.win_pct)} | **{row.luck_wins:+.1f}** |'
+          f'{_pct(row.win_pct)} | **{_fmt_signed(row.luck_wins)}** |'
         )
     lines.append('')
   return lines
@@ -4688,6 +4716,8 @@ def build_report(
     gameday.get('luck_teams', pd.DataFrame()),
     season,
     gameday.get('luck_persistence'),
+    week=week,
+    regular_weeks=regular,
   )
   if luck_lines:
     day += ['## Luck: records that outrun the scoring', '']

@@ -34,6 +34,8 @@ for small point fixes (`0` otherwise). Weeks with no release are skipped.
     championship games and fresh 2x budget-mismatch upsets.
   - Consolidates the two overlapping 2023–26 CFP poll and bracket tables in
     Part 1 into one unified multi-season table.
+  - Normalizes `-0.0` formatting to `+0.0` (`report._fmt_signed`) and switches
+    Pythagorean luck prose to next-season framing once `week > regular_weeks`.
 - **Scatter label leader-line avoidance** (`plots._pick_label_offset`):
   penalizes leader lines that cross neighboring data points so point callouts
   never slice across another team's marker.

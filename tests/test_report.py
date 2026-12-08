@@ -1285,3 +1285,56 @@ def test_week_past_regular_season_header_and_final_cfp_sections():
   assert 'Opt Out U' in text
   assert 'Colorado State' not in text
   assert 'G6 School dismissed Coach G6 for cause' in text
+
+
+def test_fmt_signed_normalizes_negative_zero_and_post_regular_luck_wording():
+  assert report._fmt_signed(-0.04) == '+0.0'
+  assert report._fmt_r(-0.004) == '+0.00'
+  assert report._fmt_signed(None) == '-'
+
+  summary = pd.DataFrame(
+    [
+      {
+        'season': 2025,
+        'n': 20,
+        'r_pythagorean': 0.9,
+        'r_luck_money': -0.1,
+        'p_luck_money': 0.5,
+      },
+      {
+        'season': 2026,
+        'n': 20,
+        'r_pythagorean': 0.9,
+        'r_luck_money': -0.1,
+        'p_luck_money': 0.5,
+      },
+    ]
+  )
+  teams = pd.DataFrame(
+    [
+      {
+        'school': 'Lucky U',
+        'conference': 'Big 12',
+        'football_expenses': 30e6,
+        'wins': 10,
+        'losses': 2,
+        'pythagorean_pct': 0.7,
+        'win_pct': 0.833,
+        'luck_wins': 1.6,
+      }
+    ]
+  )
+  persistence = {'r': 0.04, 'p': 0.45, 'n': 400}
+  post_text = '\n'.join(
+    report._luck_lines(
+      summary, teams, 2026, persistence, week=14, regular_weeks=13
+    )
+  )
+  mid_text = '\n'.join(
+    report._luck_lines(
+      summary, teams, 2026, persistence, week=9, regular_weeks=13
+    )
+  )
+  assert 'unlikely to repeat next season' in post_text
+  assert 'Luckiest and unluckiest records in 2026' in post_text
+  assert 'should drift back toward the scoring' in mid_text

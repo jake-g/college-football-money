@@ -283,7 +283,7 @@ stage). They move week to week; the report is the source of truth.
 | Which spending line matters? | None individually. Coaching, recruiting and operations all correlate `>= 0.84` with the total and none adds signal on top |
 | Does getting richer help quickly? | Not yet visible: 2023-25 budget changes are unrelated to margin changes (`r = -0.05`, `p = 0.59`) |
 | Who gained from the Pac-12 breakup? | Leavers `+8.3%` median football revenue; Oregon State and Washington State `-31.6%` |
-| Does eastward travel hurt? | No clear road tax. Across 10 long-haul movers the away margin moved `-3.5` points against the home margin (6 of 10 negative, `p = 0.35`, within noise) |
+| Does eastward travel hurt? | No clear road tax. Across 10 long-haul movers the away margin moved `-3.5` points against the home margin (6 of 10 negative, `p = 0.36`, within noise) |
 
 ### Considerations and known limitations
 
