@@ -27,18 +27,22 @@ from . import __version__
 from . import analyze
 from . import build
 from . import config
+from . import dimensions as dimensions_module
 from . import drivers as drivers_module
 from . import espn
 from . import finance
 from . import gameday
 from . import insights
+from . import live as live_module
 from . import plots
 from . import postseason as postseason_module
 from . import realignment
 from . import report as report_module
 from . import travel
 from . import trends as trends_module
+from .sources import draft as draft_source
 from .sources import eada
+from .sources import news as news_source
 
 logger = logging.getLogger('cfbmoney')
 
@@ -111,11 +115,15 @@ def command_fetch(args: argparse.Namespace) -> int:
     frames['postseason'] = post
 
   build.write_frames(frames, args.season)
+  try:
+    news_source.fetch_and_merge_news(client, teams['school'], args.season)
+  except espn.EspnError as exc:
+    logger.warning('News intel fetch skipped: %s', exc)
   return 0
 
 
 def command_money(args: argparse.Namespace) -> int:
-  """Downloads and parses federal EADA athletics filings."""
+  """Downloads and parses federal EADA filings and NFL Draft picks."""
   years = args.years
   if not years:
     latest = eada.latest_report_year()
@@ -124,8 +132,36 @@ def command_money(args: argparse.Namespace) -> int:
     years,
     config.FINANCE_DIR / 'raw',
     config.FINANCE_DIR,
-    fbs_only=not args.all_divisions,
+    fbs_only=bool(getattr(args, 'fbs_only', False)),
   )
+  teams_path = config.PROCESSED_DIR / f'teams_{args.season}.csv'
+  if teams_path.exists():
+    try:
+      schools = pd.read_csv(teams_path)['school'].dropna().unique().tolist()
+      draft_source.fetch_and_write(
+        schools, fresh=bool(getattr(args, 'fresh', False))
+      )
+    except draft_source.DraftError as exc:
+      logger.warning('NFL draft refresh skipped: %s', exc)
+  return 0
+
+
+def command_draft(args: argparse.Namespace) -> int:
+  """Downloads and aggregates nflverse NFL Draft picks by FBS school."""
+  teams = build.read_frame('teams', args.season)
+  schools = teams['school'].dropna().unique().tolist()
+  draft_source.fetch_and_write(
+    schools, fresh=bool(getattr(args, 'fresh', False))
+  )
+  return 0
+
+
+def command_news(args: argparse.Namespace) -> int:
+  """Fetches live ESPN CFB news and updates the season intel archive."""
+  use_cache = not (args.no_cache or getattr(args, 'fresh', False))
+  client = espn.EspnClient(season=args.season, use_cache=use_cache)
+  teams = build.read_frame('teams', args.season)
+  news_source.fetch_and_merge_news(client, teams['school'], args.season)
   return 0
 
 
@@ -755,6 +791,13 @@ def _postseason_inputs(
   )
 
   changes = postseason_module.load_coaching_changes(season)
+  drama = postseason_module.load_postseason_drama(season)
+  news_intel = news_source.load_news_intel(season)
+  live_bowls, cfp_quarterfinals, live_summary = (
+    postseason_module.live_postseason_tracker(
+      panel, post_games.get(season), changes, drama, season
+    )
+  )
   forecast_all = pd.DataFrame()
   if cuts:
     forecast_all, _, _ = trends_module.expectation_vs_reality(
@@ -790,6 +833,11 @@ def _postseason_inputs(
     'cfp_bracket_field': bracket_field,
     'cfp_first_round': cfp_first_round,
     'cfp_bracket_summary': bracket_summary,
+    'cfp_quarterfinals': cfp_quarterfinals,
+    'live_bowls': live_bowls,
+    'live_postseason_summary': live_summary,
+    'postseason_drama': drama,
+    'news_intel': news_intel,
     'championship_matchups': matchups,
     'championship_history': ccg_history,
     'postseason_by_season': post_by_season,
@@ -805,6 +853,71 @@ def _postseason_inputs(
     'rivalry_upsets': rivalry,
     'carousel_table': carousel_table,
     'carousel_summary': carousel_summary,
+  }
+
+
+def _dimensions_inputs(
+  panel: pd.DataFrame,
+  season: int,
+  cfp_teams: set[str],
+  figures: list[str],
+) -> dict[str, object]:
+  """Builds NFL Draft, institutional scale and variance-accounting inputs."""
+  draft_picks = draft_source.load_draft_picks()
+  residuals = drivers_module.budget_residuals(panel)
+
+  draft_table, draft_over, draft_under, reload_frame, draft_summary = (
+    dimensions_module.nfl_draft_pipeline(panel, draft_picks, residuals, season)
+  )
+  if not draft_table.empty:
+    draft_table.to_csv(
+      config.PROCESSED_DIR / f'nfl_draft_pipeline_{season}.csv', index=False
+    )
+  draft_chart = plots.nfl_draft_vs_money_chart(
+    draft_table, reload_frame, draft_summary, season
+  )
+  if draft_chart:
+    figures.append(draft_chart)
+
+  sector_table, small_campus, inst_summary = (
+    dimensions_module.institutional_profile(panel, season)
+  )
+  if not sector_table.empty:
+    sector_table.to_csv(
+      config.PROCESSED_DIR / f'institutional_profile_{season}.csv', index=False
+    )
+  inst_chart = plots.university_dimensions_chart(
+    panel, sector_table, cfp_teams, season
+  )
+  if inst_chart:
+    figures.append(inst_chart)
+
+  factors, betas, var_summary = dimensions_module.variance_decomposition(
+    panel, draft_picks, season
+  )
+  if not factors.empty:
+    factors.to_csv(
+      config.PROCESSED_DIR / f'variance_decomposition_{season}.csv',
+      index=False,
+    )
+  var_chart = plots.what_explains_winning_chart(
+    factors, betas, var_summary, season
+  )
+  if var_chart:
+    figures.append(var_chart)
+
+  return {
+    'draft_table': draft_table,
+    'draft_over': draft_over,
+    'draft_under': draft_under,
+    'draft_reload': reload_frame,
+    'draft_summary': draft_summary,
+    'sector_table': sector_table,
+    'small_campus': small_campus,
+    'inst_summary': inst_summary,
+    'variance_factors': factors,
+    'variance_betas': betas,
+    'variance_summary': var_summary,
   }
 
 
@@ -865,7 +978,7 @@ def command_report(args: argparse.Namespace) -> int:
     extras.update(
       _realignment_inputs(panel, games_by_season, args.season, figures)
     )
-    extras['postseason'] = _postseason_inputs(
+    post_out = _postseason_inputs(
       merged,
       panel,
       games_by_season,
@@ -876,6 +989,16 @@ def command_report(args: argparse.Namespace) -> int:
       extras.get('schedule_split'),
       figures,
       upset_summary=(trend_inputs.get('trends') or {}).get('upset_summary'),
+    )
+    extras['postseason'] = post_out
+    bf = post_out.get('cfp_bracket_field')
+    cfp_set = (
+      set(bf['school'])
+      if isinstance(bf, pd.DataFrame) and not bf.empty
+      else set()
+    )
+    extras['dimensions'] = _dimensions_inputs(
+      panel, args.season, cfp_set, figures
     )
   except (ValueError, FileNotFoundError) as exc:
     logger.warning('Multi-season section skipped: %s', exc)
@@ -940,6 +1063,11 @@ def command_refresh(args: argparse.Namespace) -> int:
   if status:
     return status
   return command_report(args)
+
+
+def command_live(args: argparse.Namespace) -> int:
+  """Streams a live terminal broadcast console for college football games."""
+  return live_module.run_live(args)
 
 
 def command_all(args: argparse.Namespace) -> int:
@@ -1019,6 +1147,11 @@ def build_parser() -> argparse.ArgumentParser:
   )
   parser.add_argument('--all-divisions', action='store_true')
   parser.add_argument(
+    '--fbs-only',
+    action='store_true',
+    help='Restrict EADA export to schools classified FBS in that filing year',
+  )
+  parser.add_argument(
     '--seasons',
     type=int,
     nargs='+',
@@ -1028,8 +1161,18 @@ def build_parser() -> argparse.ArgumentParser:
 
   subparsers = parser.add_subparsers(dest='command', required=True)
   for name, handler, help_text in (
-    ('fetch', command_fetch, 'Download results and stats from ESPN'),
-    ('money', command_money, 'Download federal EADA finance filings'),
+    (
+      'fetch',
+      command_fetch,
+      'Download results, bowls, polls and news from ESPN',
+    ),
+    (
+      'money',
+      command_money,
+      'Download federal EADA filings and NFL Draft picks',
+    ),
+    ('draft', command_draft, 'Download nflverse NFL Draft picks by FBS school'),
+    ('news', command_news, 'Fetch live ESPN CFB news intel archive'),
     ('analyze', command_analyze, 'Correlations and regression'),
     ('report', command_report, 'Charts and markdown report'),
     ('panel', command_panel, 'Pool seasons and trend the correlation'),
@@ -1038,6 +1181,77 @@ def build_parser() -> argparse.ArgumentParser:
   ):
     subparser = subparsers.add_parser(name, help=help_text)
     subparser.set_defaults(handler=handler)
+
+  live_parser = subparsers.add_parser(
+    'live',
+    help='Stream a near-realtime Rich terminal broadcast console',
+  )
+  live_parser.add_argument(
+    '--team',
+    help='Filter by team name or abbreviation (e.g. Miami, Texas, OSU)',
+  )
+  live_parser.add_argument(
+    '--event',
+    help='Explicit ESPN event ID (works for live, scheduled, or past games)',
+  )
+  live_parser.add_argument(
+    '--conference',
+    help='Filter by conference name (e.g. SEC, Big Ten, ACC, Big 12)',
+  )
+  live_parser.add_argument(
+    '--date',
+    help='ESPN scoreboard date YYYYMMDD or range YYYYMMDD-YYYYMMDD',
+  )
+  live_parser.add_argument(
+    '--cfp',
+    action='store_true',
+    help='Show College Football Playoff games only',
+  )
+  live_parser.add_argument(
+    '--ranked',
+    action='store_true',
+    help='Show games featuring a Top-25 ranked team only',
+  )
+  live_parser.add_argument(
+    '--multi',
+    action='store_true',
+    help='Side-by-side multi-game card grid (up to --max-games)',
+  )
+  live_parser.add_argument(
+    '--max-games',
+    type=int,
+    default=live_module.MULTI_MAX_GAMES,
+    help='Maximum simultaneous games in --multi mode (default: %(default)s)',
+  )
+  live_parser.add_argument(
+    '--cycle',
+    type=int,
+    default=0,
+    help='Auto-rotate featured live games every N seconds (0 = off)',
+  )
+  live_parser.add_argument(
+    '--interval',
+    type=int,
+    default=live_module.DEFAULT_INTERVAL_SEC,
+    help='Polling interval in seconds (default: %(default)s, min: 3)',
+  )
+  live_parser.add_argument(
+    '--no-ticker',
+    action='store_true',
+    help='Hide the bottom multi-game scoreboard ticker',
+  )
+  live_parser.add_argument(
+    '--once',
+    action='store_true',
+    help='Render a single snapshot to stdout and exit',
+  )
+  live_parser.add_argument(
+    '--list',
+    dest='list_games',
+    action='store_true',
+    help='List matching games with ESPN event IDs and budget gaps, then exit',
+  )
+  live_parser.set_defaults(handler=command_live)
   return parser
 
 
@@ -1058,10 +1272,13 @@ def _normalize_cli_args(argv: list[str]) -> list[str]:
   subcommands = {
     'fetch',
     'money',
+    'draft',
+    'news',
     'analyze',
     'report',
     'panel',
     'refresh',
+    'live',
     'all',
   }
   for i, arg in enumerate(argv):
@@ -1090,7 +1307,13 @@ def main(argv: list[str] | None = None) -> int:
   _configure_logging(args.verbose)
   try:
     return args.handler(args)
-  except (FileNotFoundError, ValueError, espn.EspnError, eada.EadaError) as exc:
+  except (
+    FileNotFoundError,
+    ValueError,
+    espn.EspnError,
+    eada.EadaError,
+    draft_source.DraftError,
+  ) as exc:
     logger.error('%s', exc)
     return 1
 

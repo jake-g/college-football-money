@@ -40,18 +40,19 @@ different granularities:
 
 > [!IMPORTANT]
 > The one number that is *not* public is the big one: 2026 revenue-share
-> and NIL payments to players. The House settlement cap (~$20.5M in
-> 2025-26, ~$21.3M in 2026-27) is known; each school's football
+> and NIL payments to players. The College Sports Commission 2026-27 cap
+> (`$21.58M`, up from `~$20.5M` in 2025-26) is known; each school's football
 > allocation is not. That gap is documented rather than guessed at.
 
 ## Data sources
 
 | What | Where | Notes |
 | --- | --- | --- |
-| Schedules, scores, W/L, team stats, attendance, CFP polls, bowls | ESPN public JSON API | Live, all 138 FBS teams, historical bowls/CFP, and opponents |
-| Football revenue & expenses, department finances, coach salaries, recruiting spend | US Dept. of Education [EADA filings](https://ope.ed.gov/athletics/) | Mandatory federal disclosure, ~135 FBS schools per year, published on a ~1 year lag |
-| Head coach pay and coaching carousel | USA TODAY Dec 2026 database & FOIA disclosures, cited per row | 101 verified public salaries (private schools blank/`unverified`) + 19 Fall 2026 coaching moves |
-| Revenue-share cap, portal window, 247 team talent | House settlement / NCAA Cabinet / 247Sports | Cap and Jan 4–13, 2027 portal window are public; per-school allocations are not |
+| Schedules, scores, W/L, team stats, attendance, CFP polls, bowls, news | ESPN public JSON API | Live, all 138 FBS teams, historical bowls/CFP, and automated news intel archive |
+| Football revenue & expenses, enrollment, sector, department finances, coach salaries, recruiting | US Dept. of Education [EADA filings](https://ope.ed.gov/athletics/) | Mandatory federal disclosure, ~135 FBS schools per year, published on a ~1 year lag |
+| NFL Draft picks by college program | [`nflverse` draft_picks.csv](https://github.com/nflverse/nflverse-data/releases/tag/draft_picks) | Open-source Pro-Football-Reference history (2018-2026, 134 FBS programs matched, no API key) |
+| Head coach pay, coaching carousel and postseason drama | USA TODAY Dec 2026 database & FOIA disclosures, cited per row | 101 verified public salaries (private schools blank/`unverified`), 22 Fall/Dec 2026 coaching moves, curated Dec drama log |
+| Revenue-share cap, portal window, federal legislation, 247 team talent | House settlement / CSC / NCAA Cabinet / Congress / 247Sports | `$21.58M` 2026-27 CSC cap, Jan 4–13, 2027 portal window, Protect College Sports Act passed Congress (Senate 71-27 Dec 20, House 218-205 Dec 15); school splits undisclosed |
 
 Service academies (Air Force, Army, Navy) have no EADA record at all —
 they do not participate in Title IV federal student aid, so the
@@ -74,12 +75,21 @@ make report    # charts + reports/money_vs_wins_2026.md
 | Target | What it does |
 | --- | --- |
 | `make setup` | Creates `.venv`, installs deps, installs pre-commit hooks |
-| `make data` | `make money` + `make fetch` |
+| `make money` | Downloads federal EADA filings and `nflverse` NFL Draft picks |
+| `make draft` | Downloads/aggregates `nflverse` NFL Draft picks by FBS school |
+| `make news` | Fetches live ESPN CFB news into `data/processed/news_intel_<season>.csv` |
+| `make fetch` | Pulls this season's ESPN results, bowls/CFP, polls and live news |
 | `make history` | Pulls 2023-2025 so the trend charts have completed seasons |
 | `make analyze` | Correlations and regression to stdout |
 | `make report` | Rebuilds every figure and the markdown report |
 | `make panel` | Pools seasons and trends the correlation |
 | `make refresh` | Weekly in-season update: new results, new report |
+| `make live` | Near-realtime Rich terminal broadcast console (5s updates; supports `TEAM=`, `CONF=`, `EVENT=`, `DATE=`, `CYCLE=`) |
+| `make live-multi` | Side-by-side multi-game live console (up to 4 simultaneous games) |
+| `make live-cfp` | Stream College Football Playoff games live |
+| `make live-ranked` | Stream Top-25 ranked games (pair with `CYCLE=30` on Saturdays) |
+| `make live-list` | List today's/date's FBS games with ESPN event IDs and budget gaps |
+| `make live-once` | Render one snapshot of the live console and exit |
 | `make check` | Lint + tests, i.e. what CI would run |
 | `make clean` | Drops the ESPN cache and Python caches, keeps all outputs |
 
@@ -92,11 +102,42 @@ python -m cfbmoney --season 2026 --workers 8 fetch
 python -m cfbmoney --season 2026 --predictor football_expenses report
 python -m cfbmoney --season 2026 --workers 8 --predictor football_expenses refresh
 python -m cfbmoney --seasons 2023 2024 2025 2026 panel
+python -m cfbmoney live --team Miami --interval 5
 ```
 
 Useful flags: `--season`, `--seasons`, `--scope power|fbs`, `--predictor`,
 `--outcome`, `--no-conference-effects`, `--workers`, `--fresh`
 (`--no-cache`), `--delay`.
+
+### Live game broadcast console
+
+`cfbmoney live` turns any terminal into a near-realtime (5-second default)
+college football broadcast console backed by live ESPN summaries and overlaid
+with this repo's Money-vs-Wins data (budget rank, mismatch flag, recruiting,
+coach pay, 3-year NFL Draft picks, campus scale, and postseason drama):
+
+- **100-yard ASCII field** with yard ruler, drive-start marker, gained yards,
+  ball spot, first-down line and red-zone highlight.
+- **2D Unicode Braille plots** for live Win Probability (with Vegas pregame
+  moneyline delta) and dual-line Cumulative Yards.
+- **Live WPA engine** showing per-play `ΔWP`, Top 4 Momentum Swings, and a
+  `★ NEW PLAY` flash on each update.
+- **Box score tug-of-war**, Yards/Play, explosive plays, NCAA passer efficiency
+  ratings, defensive leaders, Drive Timeline, and a 2-column scoreboard ticker.
+
+Common ways to run it:
+
+```bash
+make live                                  # auto-follow the featured live game
+make live TEAM="Ohio State"                # lock onto a specific team
+make live CONF=SEC CYCLE=30                # rotate live SEC games every 30s
+make live-multi                            # up to 4 live games side by side
+make live-cfp                              # College Football Playoff games only
+make live-ranked CYCLE=45                  # rotate live Top-25 Saturday games
+make live-list DATE=20261219               # list games, ESPN event IDs & gaps
+make live EVENT=401874298                  # replay or stream any ESPN event ID
+make live-once TEAM=Miami                  # single snapshot to stdout
+```
 
 ## What comes out
 
@@ -123,7 +164,11 @@ data/processed/
   postseason_2026.csv         scheduled/completed FBS bowl and CFP games (2023-26)
   bowl_mismatches_2026.csv    biggest scheduled non-playoff bowl budget gaps
   championship_games_2026.csv conference title-game results and budget gaps
-  coaching_carousel_2026.csv  Fall 2026 coaching moves, buyouts and budget misses
+  coaching_carousel_2026.csv  Fall/Dec 2026 coaching moves, buyouts and budget misses
+  nfl_draft_pipeline_2026.csv 3-year NFL Draft picks, capital and budget efficiency per school
+  institutional_profile_2026.csv Public/private sector, enrollment and football surplus summary
+  variance_decomposition_2026.csv Seven-dimension R² and standardized-beta horse-race
+  news_intel_2026.csv         automated ESPN CFB news archive tagged by school and topic
   scorecard.csv               headline tests replayed across released weeks
   panel.csv                   all seasons stacked
 reports/
@@ -180,7 +225,7 @@ runs it on every commit.
 ### Versioning
 
 Releases use `X.Y.Z` tags where `X = 0` for the 2026–27 season, `Y` is
-the official season week (`0` for preseason, `2`–`14` for Weeks 2–14;
+the official season week (`0` for preseason, `2`–`15` for Weeks 2–15;
 weeks without a release are skipped), and `Z` is used for small fixes
 (`0` otherwise). See [CHANGELOG.md](CHANGELOG.md) for the release
 history.
@@ -206,15 +251,19 @@ src/cfbmoney/
   insights.py     conference vs non-conference split, within-league spend, tiers
   drivers.py      momentum, repeat over-performance, box-score markers
   trends.py       same-point replays: clock alignment, scorecard, upsets, forecast, contenders, eligibility, stages
-  postseason.py   CFP bracket & budget wall, championship weekend, bowls vs playoffs, bowl audit, coaching carousel
+  postseason.py   CFP bracket & budget wall, live postseason tracker, championship weekend, bowls vs playoffs, coaching carousel & drama
+  dimensions.py   NFL Draft pipeline & reload, university scale/sector, multivariate variance decomposition
   gameday.py      Pythagorean luck & persistence, close games, home field, attendance
   realignment.py  conference moves, before/after, Pac-12 breakup
   travel.py       time-zone shifts, within-team penalty, road-gap t-test
   plots.py        matplotlib figures
   report.py       markdown report renderer
+  live.py         near-realtime Rich terminal broadcast console (single/multi-game)
   cli.py          command line interface
   sources/
-    eada.py       downloads + parses the federal EADA archives
+    eada.py       downloads + parses the federal EADA archives (finances, sector, enrollment)
+    draft.py      downloads + aggregates open-source nflverse NFL Draft picks
+    news.py       fetches + classifies live ESPN CFB news into a season intel archive
 ```
 
 ## Metrics, derived stats and considerations
@@ -257,9 +306,10 @@ src/cfbmoney/
 
 ### What has been explored
 
-Numbers below are from the current report (2026 through championship week,
-week 14 of a 13-week regular season; completed seasons 2023-2025, matched by
-stage). They move week to week; the report is the source of truth.
+Numbers below are from the current report (2026 through CFP First Round and
+early bowls, week 15 of a 13-week regular season; 9 of 44 postseason games
+final; completed seasons 2023-2025, matched by stage). They move week to
+week; the report is the source of truth.
 
 | Question | Result |
 | --- | --- |
@@ -269,7 +319,7 @@ stage). They move week to week; the report is the source of truth.
 | Does money buy bowl eligibility? | Strongly at the top: in completed seasons 50% of the poorest fifth qualify against 81% of the richest. In 2026, 88 of 138 FBS teams qualified for 84 locked postseason spots (12 CFP + 72 in 36 bowls); Ohio State (8-4, `$92.4M`) and Michigan (6-6, `$61.7M`) opted out, while South Florida (7-5) and UAB (6-6) missed out |
 | Where is the money edge won? | Across leagues. The bigger budget wins ~75% of non-conference FBS games and ~61% of conference games |
 | Does the budget edge grow in November? | No. In 2023-25 the richer side won 60.7% of conference games from week 9 on against 61.7% before it (Fisher exact `p = 0.71`); in 2026 it moved from 53.1% early to 61.8% late (`p = 0.04`, suggestive) |
-| Do bowls or playoffs favor money? | Non-playoff bowls are coin flips: the bigger budget won `52.4%` of 103 bowls in 2023-25 (binomial `p = 0.69`), and even `2x+` bowl mismatches collapsed to `48.0%` (12 of 25) vs `83.5%` (348 of 417) in the regular season (`p < 0.01`, clear). By contrast, CFP First-Round campus games went `87.5%` (7 of 8; `3-0` in 2x+ CFP mismatches) and `64.0%` across all CFP rounds as median budget gaps narrowed from `1.61x` in Round 1 to `1.05x` in title games. Conference title games went `6-4` in 2026 (`64.9%`, 24 of 37 across 2023-26). In 2026, non-playoff bowls sit near conference-play parity (`1.33x` median gap, only 5 of 34 crossing 2x vs `1.71x` in the CFP First Round and `2.06x` in non-conference FBS) |
+| Do bowls or playoffs favor money? | Non-playoff bowls are coin flips: the bigger budget won `54.6%` of 108 completed bowls in 2023-26 (binomial `p = 0.39`), and `2x+` bowl mismatches sit at `50.0%` (13 of 26) vs `83.5%` (348 of 417) in the regular season (`p < 0.01`, clear), even after a `5-0` opening wave in 2026. In the 2026 CFP First Round (`2-2` richer), both `2x+` mismatches went to the richer program (`#5 Texas 44-18 #12 Boise State` `2.73x`, `#7 Miami 35-33 2OT #10 Texas Tech` `2.22x` — keeping `2x+` CFP mismatches `5-0` all-time), while both peer games went to the slightly cheaper team (`#8 BYU 31-21 #9 Indiana` `1.13x`, `#11 Iowa 25-24 #6 Tennessee` `1.20x`), putting CFP First Round at `75.0%` (`9 of 12`) and all CFP games at `62.1%` (`18 of 29`). Locked Quarterfinals (Dec 30–Jan 1) carry a `1.81x` median gap with 2 lower-seeded winners outspending their bye opponents (`#7 Miami` vs `#2 Utah` `2.13x`, `#5 Texas` vs `#4 Wake Forest` `1.79x`) |
 | Is 2026 clearly different from 2023-25? | Not clearly. One of two active headline tests is suggestive: upsets in 2x-budget mismatches `9.1%` vs `16.5%` (`p = 0.04`, steady). Conference games to the richer side sit at `57.8%` vs `61.1%` (`p = 0.18`, within noise). Week 14's lone 2x and CFP-ranked upset was `#7 Wake Forest` (`$39.4M`) over `#6 Miami` (`$88.1M`, `2.24x`) in the ACC Championship |
 | Is the playoff field bought? | At the league level, yes (clear): among `<=3`-loss teams in 2023-26, CFP-ranked programs spend `$56.5M` median vs `$14.8M` unranked (`p < 0.01`, OLS `t = +11.4`), yet inside Power 4 + Notre Dame budget adds no signal (`p = 0.86`). Automatic bids broke the wall in 2026: despite zero G6 teams in the Final Top 25 (five `11-2` G6 teams unranked), Pac-12 champ Boise State (`$25.8M`) took `#12` over `#12 USC` (`$74.0M`), dropping the actual 12-team CFP bracket to `$50.6M` median (6 of 12 richest fifth — cheapest of 2024-26), with Top-4 byes (`$56.3M`) cheaper than `#5-#8` campus hosts (`$65.8M`) |
 | Does money still matter *within* a conference? | Yes, spend relative to the league median tracks margin about as well as absolute dollars (`r = +0.41` vs `+0.43`) |
@@ -279,7 +329,10 @@ stage). They move week to week; the report is the source of truth.
 | Is attendance just the budget? | Nearly: log crowd vs log spending `r = +0.89`. Last season's crowd predicts margin as well as the budget (`+0.44` vs `+0.45`); jointly the budget keeps the edge |
 | Are crowds growing? | Slightly shrinking: same-point crowds are down `-1.3%` on 2025 at the median school |
 | Does head coach pay drive results by itself? | Tracks margin at `r = +0.45` (`p < 0.01`, n = 99 public contracts across P4 and G6), but is `r = 0.95` collinear with total budget and adds no independent signal (`t = +1.9`) |
-| Who got fired in the 2026 coaching carousel? | 15 coaches were fired or resigned (8 P4 totaling `~$148.6M` in buyouts after Michigan fired Kyle Whittingham on Dec 6 for `~$24.75M`, plus 7 G6 departures and 4 poached coaches including Zach Kittley from FAU to UTSA). Dismissed coaches ran `-8.1 pts/g` behind forecast (retained `+0.0`, `p < 0.01`), with 14 of 15 below their budget line |
+| Who got fired or moved in the 2026 coaching carousel? | 22 FBS head-coaching moves through Dec 19: 8 P4 firings totaling `~$148.6M` in buyouts, 7 G6 dismissals (all filled — including Brent Vigen at CSU and Bobby Petrino at UTEP), and 7 poached head coaches led by Michigan hiring `#4` CFP seed Wake Forest's Jake Dickert (`6-yr ~$64M`, barred from CFP after unauthorized Zoom -> Justin Kramer interim -> Wake Forest hired Fresno State's Matt Entz on Dec 19), Western Michigan hiring Brian Kelly, and FAU hiring Shannon Dawson. Dismissed coaches ran `-8.1 pts/g` behind forecast (`p < 0.01`), with 14 of 15 below their budget line |
+| Does money buy NFL Draft talent — and the reload? | Yes. Spending correlates `r = +0.77` with 3-year NFL Draft capital (`p < 0.01`). Same-roster next-April draft output tracks margin at `r = +0.56` (`t = +8.8`, `p < 0.01`) and explains the repeatable budget residual (`r = +0.39`, `p < 0.01`). After losing 5+ April draft picks (`n = 53`), top-fifth budgets shifted `-0.8 pts/g` next season vs `-9.8 pts/g` for the rest of FBS (suggestive, `p = 0.07`) |
+| Does campus size or public/private status drive wins? | Only through the budget. Enrollment tracks spending (`r = +0.50`) and margin (`r = +0.20`), but adds no signal once budget is controlled (`t = -1.6`, `p = 0.11`). 18 private schools spend `$41.7M` median on 8,876 undergrads (half the public median of 19,972), led by Notre Dame (`8.8k`, `$93.3M`), Miami (`12.6k`, `$88.1M`) and Wake Forest (`5.4k`, `$39.4M`). Power 4 public flagships generate a `+$28.9M` median football surplus (`18.5%` balanced books) vs `+$4.8M` for P4 privates (`42.9%`) and `$0.0M` for G6 (`76%`) |
+| Putting it all together: what explains winning? | On one complete-case `2024–25` sample (`n = 260`), preseason inputs explain `36.7%` of point-margin variance — with only football budget (`β = +0.56`, `p < 0.01`) and prior-season margin (`β = +0.41`, `p < 0.01`) carrying independent signal while past draft history and campus scale add `<0.5 pp`. Adding in-season QB passer rating (`β = +0.51`) and schedule strength (`β = -0.35`) doubles variance explained to `74.2%`, leaving `25.8%` to defense, turnovers, injuries and game-day luck |
 | Which spending line matters? | None individually. Coaching, recruiting and operations all correlate `>= 0.84` with the total and none adds signal on top |
 | Does getting richer help quickly? | Not yet visible: 2023-25 budget changes are unrelated to margin changes (`r = -0.05`, `p = 0.59`) |
 | Who gained from the Pac-12 breakup? | Leavers `+8.3%` median football revenue; Oregon State and Washington State `-31.6%` |

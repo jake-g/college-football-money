@@ -106,7 +106,7 @@ season,game_id,date,week,team_id,school,conference,opponent_id,opponent,home_awa
 2026,401862823,2026-11-08 00:30:00+00:00,10,349,Army,American,2005,Air Force,home,False,False,True,STATUS_FINAL,21.0,24.0,False,33575,Michie Stadium,nonconf_fbs
 2026,401862831,2026-11-21 17:00:00+00:00,12,349,Army,American,151,East Carolina,home,False,True,True,STATUS_FINAL,6.0,10.0,False,26425,Michie Stadium,conference
 2026,401862841,2026-11-28 19:00:00+00:00,13,349,Army,American,242,Rice,away,False,True,True,STATUS_FINAL,35.0,17.0,True,19437,First Community Stadium,conference
-2026,401862844,2026-12-12 20:00:00+00:00,15,349,Army,American,2426,Navy,home,True,True,False,STATUS_SCHEDULED,,,,0,MetLife Stadium,conference
+2026,401862844,2026-12-12 20:00:00+00:00,15,349,Army,American,2426,Navy,home,True,True,True,STATUS_FINAL,27.0,24.0,True,82312,MetLife Stadium,conference
 2026,401856636,2026-09-05 19:30:00+00:00,1,2,Auburn,SEC,239,Baylor,home,True,False,True,STATUS_FINAL,17.0,16.0,True,55068,Mercedes-Benz Stadium,nonconf_fbs
 2026,401856671,2026-09-13 00:50:00+00:00,2,2,Auburn,SEC,2572,Southern Miss,home,False,False,True,STATUS_FINAL,43.0,8.0,True,88043,Jordan-Hare Stadium,nonconf_fbs
 2026,401856687,2026-09-19 23:00:00+00:00,3,2,Auburn,SEC,57,Florida,home,False,True,True,STATUS_FINAL,39.0,44.0,False,88043,Jordan-Hare Stadium,conference
@@ -859,7 +859,7 @@ season,game_id,date,week,team_id,school,conference,opponent_id,opponent,home_awa
 2026,401862820,2026-11-07 20:30:00+00:00,10,2426,Navy,American,218,Temple,home,False,True,True,STATUS_FINAL,42.0,35.0,True,31132,Navy-Marine Corps Memorial Stadium,conference
 2026,401862834,2026-11-21 17:00:00+00:00,12,2426,Navy,American,235,Memphis,home,False,True,True,STATUS_FINAL,38.0,34.0,True,29080,Navy-Marine Corps Memorial Stadium,conference
 2026,401862842,2026-11-28 17:00:00+00:00,13,2426,Navy,American,2429,Charlotte,away,False,True,True,STATUS_FINAL,28.0,26.0,True,8262,Jerry Richardson Stadium,conference
-2026,401862844,2026-12-12 20:00:00+00:00,15,2426,Navy,American,349,Army,away,True,True,False,STATUS_SCHEDULED,,,,0,MetLife Stadium,conference
+2026,401862844,2026-12-12 20:00:00+00:00,15,2426,Navy,American,349,Army,away,True,True,True,STATUS_FINAL,24.0,27.0,False,82312,MetLife Stadium,conference
 2026,401858430,2026-09-05 16:00:00+00:00,1,158,Nebraska,Big Ten,195,Ohio,home,False,False,True,STATUS_FINAL,49.0,21.0,True,85577,"Memorial Stadium (Lincoln, NE)",nonconf_fbs
 2026,401858441,2026-09-12 23:00:00+00:00,2,158,Nebraska,Big Ten,189,Bowling Green,home,False,False,True,STATUS_FINAL,56.0,7.0,True,86193,"Memorial Stadium (Lincoln, NE)",nonconf_fbs
 2026,401858452,2026-09-19 23:15:00+00:00,3,158,Nebraska,Big Ten,155,North Dakota,home,False,False,True,STATUS_FINAL,34.0,7.0,True,86217,"Memorial Stadium (Lincoln, NE)",nonconf_fcs

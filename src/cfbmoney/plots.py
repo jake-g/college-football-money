@@ -111,18 +111,29 @@ _BRACKET_TIGHT_GAP_M = 18.0
 #: Layout and label caps for forecast-surprises and round/parity charts.
 _FORECAST_FIGSIZE = (10.8, 7.6)
 _PARITY_FIGSIZE = (13.8, 5.6)
+_DIM_FIGSIZE = (14.2, 5.8)
+_SYNTHESIS_FIGSIZE = (14.6, 6.2)
 _FORECAST_MAX_LABELS = 16
+_DRAFT_MAX_LABELS = 11
+_INST_MAX_LABELS = 14
 _PARITY_STRIP_JITTER = 0.14
+_DIM_STRIP_JITTER = 0.15
 _PARITY_RATIO_TICKS = (1.0, 1.5, 2.0, 3.0, 5.0, 8.0)
+_ENROLL_XTICKS = (5_000, 10_000, 20_000, 40_000, 60_000)
+_SPEND_YTICKS = (10, 20, 40, 60, 100)
 _PARITY_EDGE_PROXIMITY = 0.14
 _PARITY_TALL_BAR_PCT = 30.0
 _PARITY_YLIM_BOTTOM = -0.82
 _PARITY_YLIM_TOP_PAD = 0.45
 _PARITY_X_HEADROOM = 2.7
 _MIN_FORECAST_SCATTER_N = 10
+_MIN_DIM_SCATTER_N = 10
 _LEADER_MIN_DY = 12
 _LEADER_HIT_PT = 7.5
 _LEADER_CROSS_PENALTY = 45.0
+_SMALL_CAMPUS_LINE = 15_000
+_PUBLIC_COLOR = '#2b5c8f'
+_PRIVATE_COLOR = '#d9822b'
 
 #: Minimum public coaches required to draw the coaching carousel scatter.
 _MIN_COACH_SCATTER_N = 5
@@ -2221,7 +2232,7 @@ def postseason_money_edge_chart(
       max(98.0, max_pct + _CONTEXT_LABEL_PAD),
     )
     ax.xaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(decimals=0))
-    ax.set_xlabel('Games won by the bigger budget (completed seasons)')
+    ax.set_xlabel('Games won by the bigger budget (completed games)')
     ax.set_title('Where money wins: September to December')
     ax.grid(axis='x', alpha=0.2, zorder=0)
 
@@ -2554,20 +2565,38 @@ def cfp_bracket_chart(
         zorder=4,
       )
       mid = (hs + ls) / 2.0
-      tag = f'{row.budget_ratio:.2f}x'
-      if is_mis:
-        tag += ' (2x+ mismatch)'
-      elif ls > hs:
-        tag += ' (visitor richer)'
+      done_game = bool(getattr(row, 'completed', False))
+      winner = str(getattr(row, 'winner', '') or '')
+      score = str(getattr(row, 'score', '') or '')
+      richer_won = getattr(row, 'richer_won', np.nan)
+      if done_game and winner and score:
+        side_note = (
+          'richer' if pd.notna(richer_won) and bool(richer_won) else 'cheaper'
+        )
+        tag = f'{row.budget_ratio:.2f}x | {winner} {score} ({side_note})'
+        tag_color = (
+          _GOOD_QUADRANT
+          if pd.notna(richer_won) and not bool(richer_won)
+          else _IN_PROGRESS
+          if is_mis
+          else '#263238'
+        )
+      else:
+        tag = f'{row.budget_ratio:.2f}x'
+        if is_mis:
+          tag += ' (2x+ mismatch)'
+        elif ls > hs:
+          tag += ' (visitor richer)'
+        tag_color = _IN_PROGRESS if is_mis else '#37474f'
       ax2.text(
         mid,
         pos + 0.24,
         tag,
         ha='center',
         va='bottom',
-        fontsize=8.2,
-        fontweight='bold' if is_mis else 'normal',
-        color=_IN_PROGRESS if is_mis else '#37474f',
+        fontsize=8.0,
+        fontweight='bold' if (is_mis or done_game) else 'normal',
+        color=tag_color,
         bbox=_LABEL_BOX,
         zorder=5,
       )
@@ -2616,8 +2645,16 @@ def cfp_bracket_chart(
     ax2.xaxis.set_major_formatter(
       matplotlib.ticker.StrMethodFormatter('${x:,.0f}M')
     )
+    any_done = (
+      'completed' in r1.columns
+      and r1['completed'].fillna(False).astype(bool).any()
+    )
     ax2.set_xlabel('Football spending ($ millions)')
-    ax2.set_title('First-Round campus matchups (Dec 19-20)')
+    ax2.set_title(
+      'First-Round campus results (Dec 18-19)'
+      if any_done
+      else 'First-Round campus matchups (Dec 19-20)'
+    )
     ax2.grid(axis='x', alpha=0.2, zorder=0)
     m_handles = [
       plt.Line2D(
@@ -3031,7 +3068,9 @@ def cfp_rounds_and_bowl_parity_chart(
     ax.set_ylim(0, 112)
     ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(decimals=0))
     ax.set_ylabel('Games won by the bigger budget (%)')
-    ax.set_title('CFP money edge narrows as peers meet (2023-25)')
+    ax.set_title(
+      f'CFP money edge narrows as peers meet (2023-{str(season)[-2:]})'
+    )
     ax.grid(axis='y', alpha=0.2, zorder=0)
 
     ax_r = ax.twinx()
@@ -3180,3 +3219,612 @@ def cfp_rounds_and_bowl_parity_chart(
   )
   figure.tight_layout()
   return _save(figure, filename or 'cfp_rounds_and_bowl_parity.png')
+
+
+def nfl_draft_vs_money_chart(
+  team_table: pd.DataFrame | None,
+  reload_frame: pd.DataFrame | None,
+  summary: dict[str, float] | None,
+  season: int,
+  filename: str | None = None,
+) -> str | None:
+  """Plots spending vs 3-year NFL Draft picks beside the post-draft reload test.
+
+  Left panel shows how tightly football spending tracks trailing 3-year NFL
+  Draft production across FBS.  Right panel compares next-season point-margin
+  changes after losing 5+ players to the April draft for top-fifth budgets vs
+  the rest of FBS.
+
+  Args:
+    team_table (pd.DataFrame | None): Per-school draft pipeline table for
+      ``season`` from :func:`cfbmoney.dimensions.nfl_draft_pipeline`.
+    reload_frame (pd.DataFrame | None): Heavy-exodus reload observations.
+    summary (dict[str, float] | None): Summary statistics dict.
+    season (int): Season year for titles.
+    filename (str | None): Output filename override.
+
+  Returns:
+    str | None: Path written, or ``None`` without sufficient data.
+  """
+  needed = {'school', 'football_expenses', 'picks_3yr'}
+  if team_table is None or not needed <= set(team_table.columns):
+    return None
+  data = team_table.dropna(subset=['football_expenses', 'picks_3yr']).copy()
+  data = data[data['football_expenses'] > 0]
+  if len(data) < _MIN_DIM_SCATTER_N:
+    return None
+
+  has_reload = (
+    reload_frame is not None
+    and not reload_frame.empty
+    and {'is_top_fifth', 'margin_delta'} <= set(reload_frame.columns)
+    and reload_frame['is_top_fifth'].nunique() >= 2
+  )
+  cols = 2 if has_reload else 1
+  figsize = _DIM_FIGSIZE if cols == 2 else (8.8, 5.8)
+  figure, axes_arr = plt.subplots(1, cols, figsize=figsize)
+  axes_list = list(axes_arr) if cols == 2 else [axes_arr]
+
+  # Left panel: football spending vs 3-year NFL Draft picks.
+  ax = axes_list[0]
+  spend_m = data['football_expenses'] / 1e6
+  margin = (
+    data['point_margin_per_game']
+    if 'point_margin_per_game' in data.columns
+    else pd.Series(0.0, index=data.index)
+  )
+  winning = margin >= 0
+  ax.scatter(
+    spend_m[~winning],
+    data.loc[~winning, 'picks_3yr'],
+    s=44,
+    color=_RETAINED_COLOR,
+    alpha=0.55,
+    edgecolors='white',
+    linewidths=0.6,
+    label=f'Negative {season} margin ({int((~winning).sum())})',
+    zorder=2,
+  )
+  ax.scatter(
+    spend_m[winning],
+    data.loc[winning, 'picks_3yr'],
+    s=62,
+    color=_CFP_TOP12_COLOR,
+    alpha=0.85,
+    edgecolors='white',
+    linewidths=0.7,
+    label=f'Positive {season} margin ({int(winning.sum())})',
+    zorder=3,
+  )
+  ax.set_xscale('log')
+  ax.set_xticks(list(_SPEND_YTICKS))
+  ax.xaxis.set_major_formatter(matplotlib.ticker.StrMethodFormatter('${x:g}M'))
+  ax.minorticks_off()
+  ax.margins(x=0.10, y=0.12)
+  ax.set_ylim(-1.2, max(float(data['picks_3yr'].max()) * 1.12, 8.0))
+
+  top_picks = data.nlargest(5, 'picks_3yr')['school'].tolist()
+  bargains = (
+    data[data['picks_3yr'] >= 3].nlargest(3, 'draft_resid')['school'].tolist()
+    if 'draft_resid' in data.columns
+    else []
+  )
+  under = (
+    data[data['football_expenses'] >= data['football_expenses'].median()]
+    .nsmallest(3, 'draft_resid')['school']
+    .tolist()
+    if 'draft_resid' in data.columns
+    else []
+  )
+  pick = list(dict.fromkeys(top_picks + bargains + under))
+  _annotate_points(
+    ax,
+    data,
+    'football_expenses',
+    'picks_3yr',
+    scale_x=1e6,
+    annotate=pick,
+    max_labels=_DRAFT_MAX_LABELS,
+    max_optional=0,
+    fontsize=8,
+  )
+  r_val = (summary or {}).get('r_spend_draft_3yr')
+  r_txt = f' (r = {r_val:+.2f} with draft capital)' if pd.notna(r_val) else ''
+  ax.set_xlabel('Football spending ($ millions, log scale)')
+  ax.set_ylabel(f'NFL Draft picks ({season - 2}-{season}, 3-year total)')
+  ax.set_title(f'Money buys NFL Draft talent{r_txt}')
+  ax.grid(alpha=0.2, zorder=0)
+  ax.legend(fontsize=8.2, loc='upper left', framealpha=0.92)
+
+  # Right panel: post-draft reload after losing >= 5 picks in April.
+  if has_reload:
+    ax2 = axes_list[1]
+    rng = np.random.default_rng(7)
+    groups = [
+      ('Top-fifth\nbudgets', True, _CFP_TOP12_COLOR),
+      ('Rest of\nFBS', False, _IN_PROGRESS),
+    ]
+    x_pos = np.arange(len(groups))
+    ax2.axhline(0, color='black', linestyle='--', linewidth=1.0, zorder=1)
+    all_deltas = []
+    for pos, (_, flag, color) in zip(x_pos, groups, strict=True):
+      sub = reload_frame[reload_frame['is_top_fifth'] == flag]
+      vals = sub['margin_delta'].dropna().to_numpy(dtype=float)
+      all_deltas.extend(vals.tolist())
+      jitter = rng.uniform(-_DIM_STRIP_JITTER, _DIM_STRIP_JITTER, len(vals))
+      ax2.scatter(
+        pos + jitter,
+        vals,
+        s=52,
+        color=color,
+        alpha=0.72,
+        edgecolors='white',
+        linewidths=0.7,
+        zorder=3,
+      )
+      med = float(np.median(vals))
+      q25, q75 = float(np.percentile(vals, 25)), float(np.percentile(vals, 75))
+      ax2.plot([pos, pos], [q25, q75], color='black', linewidth=3.2, zorder=4)
+      ax2.plot(
+        [pos - 0.16, pos + 0.16],
+        [med, med],
+        color='black',
+        linewidth=3.0,
+        zorder=5,
+      )
+      ax2.annotate(
+        f'median {med:+.1f} pts/g\n(n = {len(vals)})',
+        (pos, med),
+        textcoords='offset points',
+        xytext=(24 if pos == 0 else -26, 14 if pos == 0 else 28),
+        ha='left' if pos == 0 else 'right',
+        fontsize=8.4,
+        fontweight='bold',
+        color=color,
+        bbox=_LABEL_BOX,
+        zorder=6,
+      )
+    ax2.set_xticks(x_pos)
+    ax2.set_xticklabels([g[0] for g in groups], fontsize=9.5)
+    ax2.set_xlim(-0.55, 1.55)
+    if all_deltas:
+      lo_y = min(min(all_deltas) - 4.0, -16.0)
+      hi_y = max(max(all_deltas) + 4.0, 10.0)
+      ax2.set_ylim(lo_y, hi_y)
+    ax2.set_ylabel('Next-season point margin change (pts/g)')
+    rel_p = (summary or {}).get('reload_p')
+    p_txt = (
+      f' (p = {rel_p:.2f})'
+      if pd.notna(rel_p) and rel_p >= 0.01
+      else (' (p < 0.01)' if pd.notna(rel_p) else '')
+    )
+    ax2.set_title(f'Reloading after losing 5+ April draft picks{p_txt}')
+    ax2.grid(axis='y', alpha=0.2, zorder=0)
+
+  figure.suptitle(
+    f'The NFL Draft pipeline: money buys pros and cushions the reload ({season})',
+    fontsize=12.5,
+  )
+  figure.tight_layout()
+  return _save(figure, filename or 'nfl_draft_vs_money.png')
+
+
+def university_dimensions_chart(
+  panel: pd.DataFrame | None,
+  sector_table: pd.DataFrame | None,
+  cfp_teams: set[str] | None,
+  season: int,
+  filename: str | None = None,
+) -> str | None:
+  """Plots campus scale vs football budget and Public vs Private surpluses.
+
+  Left panel scatters undergraduate enrollment against football spending
+  colored by Public vs Private sector, highlighting small-campus private
+  giants.  Right panel compares football net surplus (revenue minus expenses)
+  across Power 4 Public, Power 4 Private and Group of Six programs.
+
+  Args:
+    panel (pd.DataFrame | None): Multi-season panel with EADA institutional
+      fields.
+    sector_table (pd.DataFrame | None): Four-group summary from
+      :func:`cfbmoney.dimensions.institutional_profile`.
+    cfp_teams (set[str] | None): Schools in the CFP bracket.
+    season (int): Season year to chart.
+    filename (str | None): Output filename override.
+
+  Returns:
+    str | None: Path written, or ``None`` without enrollment data.
+  """
+  needed = {'season', 'school', 'football_expenses', 'undergrad_enrollment'}
+  if panel is None or not needed <= set(panel.columns):
+    return None
+  cur = panel[panel['season'] == season].dropna(
+    subset=['football_expenses', 'undergrad_enrollment']
+  )
+  cur = cur[
+    (cur['football_expenses'] > 0) & (cur['undergrad_enrollment'] > 0)
+  ].copy()
+  if len(cur) < _MIN_DIM_SCATTER_N:
+    return None
+
+  is_priv = (
+    cur['sector'].astype(str).str.contains('Private', case=False, na=False)
+    if 'sector' in cur.columns
+    else pd.Series(False, index=cur.index)
+  )
+  is_power = cur['conference'].isin(config.POWER_CONFERENCES) | (
+    cur['school'] == 'Notre Dame'
+  )
+  cfp_set = set(cfp_teams or ())
+  has_net = 'football_net' in cur.columns and cur['football_net'].notna().any()
+
+  cols = 2 if has_net else 1
+  figsize = _DIM_FIGSIZE if cols == 2 else (8.8, 5.8)
+  figure, axes_arr = plt.subplots(1, cols, figsize=figsize)
+  axes_list = list(axes_arr) if cols == 2 else [axes_arr]
+
+  # Left panel: Undergrad enrollment vs Football spending (log-log).
+  ax = axes_list[0]
+  ax.axvline(
+    _SMALL_CAMPUS_LINE,
+    color='#888888',
+    linestyle=':',
+    linewidth=1.1,
+    zorder=1,
+  )
+  pub = cur[~is_priv]
+  priv = cur[is_priv]
+  ax.scatter(
+    pub['undergrad_enrollment'],
+    pub['football_expenses'] / 1e6,
+    s=46,
+    color=_PUBLIC_COLOR,
+    alpha=0.62,
+    edgecolors='white',
+    linewidths=0.6,
+    label=f'Public ({len(pub)})',
+    zorder=2,
+  )
+  ax.scatter(
+    priv['undergrad_enrollment'],
+    priv['football_expenses'] / 1e6,
+    s=84,
+    marker='D',
+    color=_PRIVATE_COLOR,
+    alpha=0.92,
+    edgecolors='white',
+    linewidths=0.8,
+    label=f'Private ({len(priv)})',
+    zorder=4,
+  )
+  if cfp_set:
+    cfp_rows = cur[cur['school'].isin(cfp_set)]
+    if not cfp_rows.empty:
+      ax.scatter(
+        cfp_rows['undergrad_enrollment'],
+        cfp_rows['football_expenses'] / 1e6,
+        s=145,
+        facecolors='none',
+        edgecolors='#111111',
+        linewidths=1.5,
+        label=f'CFP field ({len(cfp_rows)})',
+        zorder=5,
+      )
+
+  ax.set_xscale('log')
+  ax.set_yscale('log')
+  ax.set_xticks(list(_ENROLL_XTICKS))
+  ax.xaxis.set_major_formatter(
+    matplotlib.ticker.FuncFormatter(lambda x, _: f'{int(x // 1000)}k')
+  )
+  ax.set_yticks(list(_SPEND_YTICKS))
+  ax.yaxis.set_major_formatter(matplotlib.ticker.StrMethodFormatter('${x:g}M'))
+  ax.minorticks_off()
+  ax.margins(x=0.12, y=0.12)
+
+  plot_df = cur.assign(spend_m=cur['football_expenses'] / 1e6)
+  cfp_small = (
+    plot_df[
+      plot_df['school'].isin(cfp_set)
+      & (plot_df['undergrad_enrollment'] < _SMALL_CAMPUS_LINE)
+    ]
+    .sort_values('football_expenses', ascending=False)['school']
+    .tolist()
+  )
+  small_giants = (
+    plot_df[plot_df['undergrad_enrollment'] < _SMALL_CAMPUS_LINE]
+    .nlargest(6, 'football_expenses')['school']
+    .tolist()
+  )
+  big_flagships = plot_df.nlargest(3, 'football_expenses')['school'].tolist()
+  largest_campus = plot_df.nlargest(2, 'undergrad_enrollment')[
+    'school'
+  ].tolist()
+  pick = list(
+    dict.fromkeys(cfp_small + small_giants + big_flagships + largest_campus)
+  )
+  _annotate_points(
+    ax,
+    plot_df,
+    'undergrad_enrollment',
+    'spend_m',
+    annotate=pick,
+    max_labels=_INST_MAX_LABELS,
+    max_optional=0,
+    fontsize=7.8,
+  )
+  ax.text(
+    _SMALL_CAMPUS_LINE * 0.92,
+    float(plot_df['spend_m'].min()) * 1.02,
+    '<15k undergrads',
+    ha='right',
+    va='bottom',
+    fontsize=7.8,
+    color='#666666',
+  )
+  ax.set_xlabel('Full-time undergraduate enrollment (log scale)')
+  ax.set_ylabel('Football spending ($ millions, log scale)')
+  ax.set_title(f'Private schools defy campus scale ({season})')
+  ax.grid(alpha=0.2, zorder=0)
+  ax.legend(fontsize=8.2, loc='lower right', framealpha=0.92)
+
+  # Right panel: Football financial net surplus by tier and sector.
+  if has_net:
+    ax2 = axes_list[1]
+    rng = np.random.default_rng(13)
+    groups = [
+      ('Power 4 + ND\nPublic', cur[is_power & (~is_priv)], _PUBLIC_COLOR),
+      ('Power 4 + ND\nPrivate', cur[is_power & is_priv], _PRIVATE_COLOR),
+      ('Group of Six\n(All)', cur[~is_power], _RETAINED_COLOR),
+    ]
+    groups = [g for g in groups if not g[1].empty]
+    y_pos = np.arange(len(groups))
+    ax2.axvline(0, color='black', linestyle='--', linewidth=1.0, zorder=1)
+    max_net = float((cur['football_net'].dropna() / 1e6).max())
+    min_net = float((cur['football_net'].dropna() / 1e6).min())
+    for pos, (_, grp, color) in zip(y_pos, groups, strict=True):
+      net_m = (grp['football_net'].dropna() / 1e6).to_numpy(dtype=float)
+      jitter = rng.uniform(-_DIM_STRIP_JITTER, _DIM_STRIP_JITTER, len(net_m))
+      ax2.scatter(
+        net_m,
+        pos + jitter,
+        s=34,
+        color=color,
+        alpha=0.72,
+        edgecolors='white',
+        linewidths=0.6,
+        zorder=3,
+      )
+      med = float(np.median(net_m))
+      q25, q75 = (
+        float(np.percentile(net_m, 25)),
+        float(np.percentile(net_m, 75)),
+      )
+      ax2.plot([q25, q75], [pos, pos], color='black', linewidth=3.0, zorder=4)
+      ax2.scatter(
+        [med],
+        [pos],
+        s=76,
+        marker='|',
+        color='black',
+        linewidths=2.6,
+        zorder=5,
+      )
+      bal = (
+        grp['football_net'].abs() / grp['football_expenses'] < 0.01
+      ).mean() * 100
+      med_str = (
+        '$0.0M'
+        if abs(med) < 0.05
+        else f'{med:+.1f}M'.replace('+', '+$').replace('-', '-$')
+      )
+      ax2.text(
+        max_net + 5.0,
+        pos,
+        f'med {med_str}\n{bal:.0f}% balanced (n={len(net_m)})',
+        va='center',
+        ha='left',
+        fontsize=7.8,
+        fontweight='bold' if pos == 0 else 'normal',
+        color='#263238',
+      )
+    ax2.set_yticks(y_pos)
+    ax2.set_yticklabels([g[0] for g in groups], fontsize=8.8)
+    ax2.invert_yaxis()
+    ax2.set_xlim(min(min_net - 8.0, -18.0), max_net + 58.0)
+    ax2.xaxis.set_major_formatter(
+      matplotlib.ticker.FuncFormatter(
+        lambda x, _: (
+          '$0M'
+          if x == 0
+          else f'${x:+,.0f}M'.replace('$+', '+$').replace('$-', '-$')
+        )
+      )
+    )
+    ax2.set_xlabel('Football revenue minus spending ($ millions)')
+    ax2.set_title('Football net surplus and balanced-book accounting')
+    ax2.grid(axis='x', alpha=0.2, zorder=0)
+
+  figure.suptitle(
+    f'University scale and sector: who spends and who books a football surplus ({season})',
+    fontsize=12.3,
+  )
+  figure.tight_layout()
+  return _save(figure, filename or 'university_dimensions.png')
+
+
+def what_explains_winning_chart(
+  factors: pd.DataFrame | None,
+  betas: pd.DataFrame | None,
+  summary: dict[str, float] | None,
+  season: int,
+  filename: str | None = None,
+) -> str | None:
+  """Plots the grand synthesis: variance explained and standardized betas.
+
+  Left panel shows standalone ``R^2`` vs incremental ``Delta R^2`` added over
+  Budget + Conference tier across seven dimensions.  Right panel draws a
+  forest plot of standardized multivariate betas (+/- 95% CI) for the
+  Preseason-only and Full-season joint models.
+
+  Args:
+    factors (pd.DataFrame | None): Factor ``R^2`` table from
+      :func:`cfbmoney.dimensions.variance_decomposition`.
+    betas (pd.DataFrame | None): Standardized beta table from
+      :func:`cfbmoney.dimensions.variance_decomposition`.
+    summary (dict[str, float] | None): Summary dict with joint ``R^2`` values.
+    season (int): Report season year (completed prior seasons are modelled).
+    filename (str | None): Output filename override.
+
+  Returns:
+    str | None: Path written, or ``None`` without model results.
+  """
+  if factors is None or factors.empty or betas is None or betas.empty:
+    return None
+  stats_sum = summary or {}
+  figure, (ax1, ax2) = plt.subplots(1, 2, figsize=_SYNTHESIS_FIGSIZE)
+
+  # Left panel: Standalone R^2 vs Delta R^2 over Budget + Power tier.
+  f_ord = factors.sort_values('solo_r2', ascending=True).reset_index(drop=True)
+  y = np.arange(len(f_ord))
+  h = 0.36
+  solo_colors = [
+    _IN_PROGRESS if st == 'in_season' else _CFP_TOP12_COLOR
+    for st in f_ord['stage']
+  ]
+  ax1.barh(
+    y + h / 2,
+    f_ord['solo_r2'] * 100,
+    height=h,
+    color=solo_colors,
+    zorder=3,
+    label='Standalone R² (%)',
+  )
+  ax1.barh(
+    y - h / 2,
+    f_ord['delta_over_budget_tier'] * 100,
+    height=h,
+    color='#b0bec5',
+    zorder=3,
+    label='Added over Budget + Tier (ΔR²)',
+  )
+  for pos, row in zip(y, f_ord.itertuples(), strict=True):
+    solo_p = row.solo_r2 * 100
+    delta_p = row.delta_over_budget_tier * 100
+    ax1.text(
+      solo_p + 0.9,
+      pos + h / 2,
+      f'{solo_p:.1f}%',
+      va='center',
+      ha='left',
+      fontsize=7.8,
+      fontweight='bold',
+      color='#263238',
+    )
+    if delta_p >= 0.1:
+      ax1.text(
+        delta_p + 0.9,
+        pos - h / 2,
+        f'+{delta_p:.1f} pp',
+        va='center',
+        ha='left',
+        fontsize=7.4,
+        color='#455a64',
+      )
+  ax1.set_yticks(y)
+  ax1.set_yticklabels(f_ord['dimension'], fontsize=8.4)
+  ax1.set_xlim(0, max(float(f_ord['solo_r2'].max()) * 100 + 14.0, 68.0))
+  ax1.xaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(decimals=0))
+  ax1.set_xlabel('Share of point-margin variance explained (R²)')
+  yr_span = (
+    f'{int(stats_sum["first_season"])}-{str(int(stats_sum["last_season"]))[-2:]}'
+    if 'first_season' in stats_sum and 'last_season' in stats_sum
+    else 'completed'
+  )
+  n_txt = f'n = {int(stats_sum["n"])}' if 'n' in stats_sum else ''
+  ax1.set_title(f'Variance explained by dimension ({yr_span}, {n_txt})')
+  ax1.grid(axis='x', alpha=0.2, zorder=0)
+  h_left = [
+    plt.Line2D([], [], color=_CFP_TOP12_COLOR, lw=7, label='Preseason solo R²'),
+    plt.Line2D([], [], color=_IN_PROGRESS, lw=7, label='In-season solo R²'),
+    plt.Line2D([], [], color='#b0bec5', lw=7, label='Added over Budget + Tier'),
+  ]
+  ax1.legend(handles=h_left, fontsize=7.8, loc='lower right', framealpha=0.92)
+
+  # Right panel: Standardized beta forest plot (Preseason vs Full-season).
+  full_b = betas[betas['model'] == 'full_season'].copy()
+  pre_b = betas[betas['model'] == 'preseason'].set_index('feature')
+  feat_order = list(reversed(full_b['feature'].tolist()))
+  labels = [
+    str(full_b.loc[full_b['feature'] == f, 'label'].iloc[0]) for f in feat_order
+  ]
+  yp = np.arange(len(feat_order))
+  ax2.axvline(0, color='black', linestyle='--', linewidth=1.0, zorder=1)
+
+  for pos, feat in zip(yp, feat_order, strict=True):
+    row_f = full_b[full_b['feature'] == feat].iloc[0]
+    ax2.errorbar(
+      float(row_f['beta']),
+      pos - 0.14,
+      xerr=float(row_f['ci95']),
+      fmt='D',
+      markersize=6.2,
+      color=_IN_PROGRESS,
+      ecolor=_IN_PROGRESS,
+      elinewidth=1.6,
+      capsize=3,
+      zorder=4,
+    )
+    if feat in pre_b.index:
+      row_p = pre_b.loc[feat]
+      ax2.errorbar(
+        float(row_p['beta']),
+        pos + 0.14,
+        xerr=float(row_p['ci95']),
+        fmt='o',
+        markersize=6.2,
+        color=_CFP_TOP12_COLOR,
+        ecolor=_CFP_TOP12_COLOR,
+        elinewidth=1.6,
+        capsize=3,
+        zorder=4,
+      )
+  ax2.set_yticks(yp)
+  ax2.set_yticklabels(labels, fontsize=8.4)
+  ax2.set_xlabel('Standardized effect on point margin (β ± 95% CI)')
+  pre_r2 = stats_sum.get('preseason_r2', 0.0) * 100
+  full_r2 = stats_sum.get('full_r2', 0.0) * 100
+  ax2.set_title(
+    f'Joint model effects (Preseason {pre_r2:.0f}% vs Full {full_r2:.0f}%)'
+  )
+  ax2.grid(axis='x', alpha=0.2, zorder=0)
+  h_right = [
+    plt.Line2D(
+      [],
+      [],
+      color=_CFP_TOP12_COLOR,
+      marker='o',
+      markersize=6.5,
+      lw=1.6,
+      label=f'Preseason model (R² = {pre_r2:.1f}%)',
+    ),
+    plt.Line2D(
+      [],
+      [],
+      color=_IN_PROGRESS,
+      marker='D',
+      markersize=6.5,
+      lw=1.6,
+      label=f'Full-season model (R² = {full_r2:.1f}%)',
+    ),
+  ]
+  ax2.legend(handles=h_right, fontsize=7.8, loc='lower right', framealpha=0.92)
+
+  unexp = stats_sum.get('unexplained_r2', 0.0) * 100
+  figure.suptitle(
+    f'Putting it all together: what actually explains winning '
+    f'(remaining variance: {unexp:.0f}%)',
+    fontsize=12.4,
+  )
+  figure.tight_layout()
+  return _save(figure, filename or 'what_explains_winning.png')

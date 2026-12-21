@@ -2,8 +2,105 @@
 
 All notable changes to this project are documented here. Versions use
 `X.Y.Z` where `X = 0` for the 2026–27 season, `Y` is the official CFB
-season week (`0` for preseason, `2`–`14` for Weeks 2–14), and `Z` is used
+season week (`0` for preseason, `2`–`15` for Weeks 2–15), and `Z` is used
 for small point fixes (`0` otherwise). Weeks with no release are skipped.
+
+## [0.15.0] - 2026-12-20
+
+### Added
+- **Live terminal broadcast console (`src/cfbmoney/live.py`, `cfbmoney live`,
+  `make live*`)**: general-purpose near-realtime (5s polling) Rich TUI for any
+  regular-season, bowl, or CFP game, featuring a responsive 100-yard ASCII
+  field, 2D Unicode Braille Win Probability and Cumulative Yards plots,
+  per-play `ΔWP` / Top 4 Momentum Swings, Box Score tug-of-war bars, NCAA
+  passer ratings, color-coded Drive Timeline, Money-vs-Wins overlay, and
+  multi-game (`--multi`, `--cycle`, `--team`, `--conference`, `--cfp`,
+  `--ranked`, `--date`, `--event`, `--list`, `--once`) modes.
+- **Reusable NFL Draft fetcher (`src/cfbmoney/sources/draft.py`, `cfbmoney draft`,
+  `make draft`)**: downloads and aggregates open-source `nflverse` NFL Draft
+  picks (2018–2026, zero API key) with verified PFR-to-ESPN college crosswalk
+  matching 134 FBS programs into `data/finance/nfl_draft_picks.csv`.
+- **Reusable ESPN live news intel tracker (`espn.get_news`,
+  `src/cfbmoney/sources/news.py`, `cfbmoney news`, `make news`)**: fetches
+  live ESPN CFB news, tags matched FBS schools and classifies articles into
+  coaching, portal/QB, playoff/bowl, NIL/governance, and NFL Draft topics,
+  accumulating a deduplicated archive in `data/processed/news_intel_2026.csv`.
+- **Multi-dimensional analysis module (`src/cfbmoney/dimensions.py`)** plus
+  three signature figures and processed CSVs:
+  - **NFL Draft pipeline and post-draft reload**
+    (`nfl_draft_pipeline_2026.csv`, `reports/figures/nfl_draft_vs_money.png`):
+    spending correlates `r = +0.77` with 3-year NFL Draft capital; same-roster
+    next-April draft output tracks margin at `r = +0.56` (`t = +8.8`,
+    `p < 0.01`), explains the repeatable budget residual (`r = +0.39`,
+    `p < 0.01`), and after losing 5+ April draft picks top-fifth budgets move
+    `-0.8 pts/g` vs `-9.8 pts/g` for the rest of FBS (suggestive, `p = 0.07`).
+  - **University scale and public vs private economics**
+    (`institutional_profile_2026.csv`,
+    `reports/figures/university_dimensions.png`): extracts federal EADA
+    undergraduate enrollment (`EFTotalCount`), student aid, and athlete counts;
+    shows enrollment works through budget (`r = +0.50` with spending,
+    `t = -1.6`, `p = 0.11` once budget is controlled), 18 private schools
+    spend `$41.7M` median on 8,876 undergrads (led by `#3` Notre Dame, `#7`
+    Miami and `#4` Wake Forest at 5,413 undergrads), and Power 4 public
+    flagships book a `+$28.9M` median football surplus (`18.5%` balanced) vs
+    `+$4.8M` for Power 4 privates (`42.9%` balanced) and `$0.0M` for G6.
+  - **Grand multivariate variance accounting**
+    (`variance_decomposition_2026.csv`,
+    `reports/figures/what_explains_winning.png`): tests 7 dimensions on one
+    complete-case `2024–25` sample (`n = 260`), separating Preseason inputs
+    (`36.7% R²`, where only budget and prior-season margin hold independent
+    signal) from Full-season play (`74.2% R²` after adding QB passer rating
+    `β = +0.51` and schedule strength `β = -0.35`, leaving `25.8%` to defense,
+    turnovers, injuries and game-day noise).
+- **Live 2026 postseason tracker and off-field drama dataset**
+  (`postseason.live_postseason_tracker`, `data/finance/postseason_drama_2026.csv`):
+  logs all four completed 2026 CFP First-Round results (`#5 Texas 44-18
+  #12 Boise State` `2.73x`, `#7 Miami 35-33 2OT #10 Texas Tech` `2.22x`,
+  `#8 BYU 31-21 #9 Indiana` `1.13x`, `#11 Iowa 25-24 #6 Tennessee` `1.20x` —
+  `2-2` richer overall, `5-0` all-time in `2x+` CFP mismatches), all four
+  locked CFP Quarterfinals (`Dec 30 – Jan 1` Eastern dates, `1.81x` median
+  gap, with two lower-seeded winners outspending bye teams: Fiesta Bowl
+  `#2 Utah` vs `#7 Miami` `2.13x` and Rose Bowl `#4 Wake Forest` under interim
+  HC vs `#5 Texas` `1.79x`, plus Peach Bowl `#1 Georgia` vs `#8 BYU` `1.60x`
+  and Cotton Bowl `#3 Notre Dame` vs `#11 Iowa` `1.83x`), 5 completed
+  opening-wave bowls (`5-0` richer so far) plus live status tracking in the
+  biggest bowl-mismatch watchlist, and curated Dec 2026 QB/portal/legal/
+  governance developments (Wake Forest–Michigan Dickert Zoom fallout & Matt
+  Entz hire, Texas Tech QB Thomas Castellanos TRO after CFP forfeit threat,
+  Ohio State & Michigan bowl declines since 1967, major bowl QB opt-outs/
+  portal exits, CSC `$21.58M` 2026–27 rev-share cap, and Congressional passage
+  of the Protect College Sports Act — Senate `71-27` Dec 20, House `218-205`
+  Dec 15 — capping coach buyouts at one year of salary and codifying a 5-year /
+  1-transfer framework).
+
+### Changed
+- **Coaching carousel expanded to 22 Fall/December 2026 moves**
+  (`data/finance/coaching_changes_2026.csv`): added Michigan hiring Jake
+  Dickert (`6-yr ~$64M`), Wake Forest losing Dickert mid-CFP and hiring Matt
+  Entz (Dec 19), Fresno State losing Entz, Louisiana Tech losing Sonny Cumbie
+  to New Mexico and promoting Luke Olson, Western Michigan hiring Brian Kelly,
+  FAU hiring Shannon Dawson, plus all 7 G6 hires (Brent Vigen, Bobby Petrino,
+  Donté Williams, Matt Powledge, Colby Carthel, Philip Vigil, Tim Tyrrell).
+- **Updated `nil_revshare_2026.csv`** to the official CSC `$21.58M` 2026–27
+  revenue-sharing cap and added Congressional passage of the Protect College
+  Sports Act (Senate `71-27` Dec 20, House `218-205` Dec 15) to Part 6.
+- **Upgraded `cfp_bracket_2026.png`, `postseason_money_edge.png`, and
+  `cfp_rounds_and_bowl_parity.png`** with all four completed First-Round
+  results and `2023–26` completed postseason counts (`108` bowls, `12` CFP
+  First Round, `29` total CFP).
+- **Fixed US Eastern calendar dates for prime-time bowls/CFP** (eliminating UTC
+  midnight day shifts on Fiesta Bowl `Dec 30` and Rose Bowl `Jan 1`), removed
+  duplicate `week 15 (week 15)` alignment wording, added Wake Forest (`5,413`
+  undergrads) to the small-campus spenders table, and made `cfbmoney live`
+  height-aware with a top countdown bar.
+- **`cfbmoney money` defaults to keeping all NCAA divisions** (added optional
+  `--fbs-only`) so newly promoted FBS schools (Delaware, Missouri State, North
+  Dakota State, Sacramento State, James Madison, Kennesaw State) always retain
+  their federal EADA match on refresh (`135 of 138` matched).
+- Week 15 regular/Army-Navy (`1,677 of 1,677` completed), live postseason
+  (9 of 44 final, all 4 CFP First-Round games final), EADA institutional
+  fields, NFL Draft CSV, news intel (72 articles), 18 figures, report, and
+  README regenerated (`165 passed`).
 
 ## [0.14.1] - 2026-12-07
 
@@ -416,6 +513,7 @@ Initial release (Week 2 of the 2026 season).
 - CLI, automated figure pruning and markdown report generator.
 - README, metric glossary and research notes.
 
+[0.15.0]: https://github.com/jake-g/college-football-money/compare/v0.14.1...v0.15.0
 [0.14.1]: https://github.com/jake-g/college-football-money/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/jake-g/college-football-money/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/jake-g/college-football-money/compare/v0.12.0...v0.13.0

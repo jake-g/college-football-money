@@ -1338,3 +1338,174 @@ def test_fmt_signed_normalizes_negative_zero_and_post_regular_luck_wording():
   assert 'unlikely to repeat next season' in post_text
   assert 'Luckiest and unluckiest records in 2026' in post_text
   assert 'should drift back toward the scoring' in mid_text
+
+
+def test_build_report_renders_dimensions_and_live_postseason_drama():
+  merged = pd.DataFrame(
+    [
+      {
+        'school': 'Alpha',
+        'conference': 'SEC',
+        'football_expenses': 70e6,
+        'football_revenue': 110e6,
+        'dept_total_revenue': 200e6,
+        'wins': 11,
+        'losses': 1,
+        'win_pct': 11 / 12,
+        'point_margin_per_game': 20.0,
+        'games_played': 12,
+        'money_report_year': 2025,
+      }
+    ]
+  )
+  dims = {
+    'draft_summary': {
+      'completed_n': 390.0,
+      'first_season': 2023.0,
+      'last_season': 2025.0,
+      'r_spend_draft_3yr': 0.76,
+      'p_spend_draft_3yr': 0.0001,
+      'r_spend_next_draft': 0.67,
+      'r_next_draft_margin': 0.56,
+      'r_draft_resid_margin_resid': 0.39,
+      'p_draft_resid_margin_resid': 0.0001,
+      'ols_draft_t': 8.8,
+      'ols_draft_p': 0.0001,
+      'ols_spend_t': 4.7,
+      'ols_spend_p': 0.0001,
+      'reload_min_picks': 5.0,
+      'reload_n': 53.0,
+      'reload_rich_n': 45.0,
+      'reload_rich_med_picks': 7.0,
+      'reload_rich_med_delta': -0.8,
+      'reload_rest_n': 8.0,
+      'reload_rest_med_picks': 6.0,
+      'reload_rest_med_delta': -9.8,
+      'reload_p': 0.072,
+    },
+    'sector_table': pd.DataFrame(
+      [
+        {
+          'group': 'Power 4 + ND (Public)',
+          'teams': 54,
+          'median_enrollment': 25000.0,
+          'median_spend': 48.7e6,
+          'median_net': 28.9e6,
+          'balanced_pct': 0.185,
+          'median_fb_share': 0.30,
+          'mean_margin': 6.0,
+        }
+      ]
+    ),
+    'inst_summary': {
+      'r_enroll_spend': 0.51,
+      'r_enroll_margin': 0.20,
+      'ols_enroll_t': -1.6,
+      'ols_enroll_p': 0.11,
+      'ols_spend_t': 8.5,
+      'public_n': 117.0,
+      'private_n': 18.0,
+      'public_med_enroll': 19972.0,
+      'private_med_enroll': 8876.0,
+      'private_med_spend': 41.7e6,
+      'p4_public_med_net': 28.9e6,
+      'p4_public_balanced': 0.185,
+      'p4_private_med_net': 4.8e6,
+      'p4_private_balanced': 0.429,
+    },
+    'variance_factors': pd.DataFrame(
+      [
+        {
+          'dimension': 'Football budget (log $)',
+          'stage': 'preseason',
+          'solo_r2': 0.206,
+          'delta_over_budget_tier': 0.0,
+        },
+        {
+          'dimension': 'QB passer rating (in-season)',
+          'stage': 'in_season',
+          'solo_r2': 0.558,
+          'delta_over_budget_tier': 0.356,
+        },
+      ]
+    ),
+    'variance_betas': pd.DataFrame(
+      [
+        {
+          'model': 'preseason',
+          'feature': 'log_spend',
+          'label': 'Football budget (log $)',
+          'beta': 0.56,
+          'p': 0.0001,
+        },
+        {
+          'model': 'full_season',
+          'feature': 'log_spend',
+          'label': 'Football budget (log $)',
+          'beta': 0.23,
+          'p': 0.014,
+        },
+        {
+          'model': 'full_season',
+          'feature': 'passer_rating',
+          'label': 'QB passer rating',
+          'beta': 0.51,
+          'p': 0.0001,
+        },
+      ]
+    ),
+    'variance_summary': {
+      'n': 260.0,
+      'first_season': 2024.0,
+      'last_season': 2025.0,
+      'base_r2': 0.245,
+      'preseason_r2': 0.367,
+      'full_r2': 0.742,
+      'unexplained_r2': 0.258,
+    },
+  }
+  post = {
+    'live_postseason_summary': {
+      'total_played': 8,
+      'total_games': 44,
+      'cfp_played': 3,
+      'cfp_priced_played': 3,
+      'cfp_richer_wins': 1,
+      'cfp_mismatch_played': 1,
+      'cfp_mismatch_wins': 1,
+      'bowls_played': 5,
+      'bowls_priced_played': 5,
+      'bowls_richer_wins': 5,
+    },
+    'postseason_drama': pd.DataFrame(
+      [
+        {
+          'date': '2026-12-11',
+          'school': 'Wake Forest',
+          'category': 'coaching_cfp',
+          'headline': 'Dickert poached by Michigan',
+          'postseason_game': 'Rose Bowl',
+        }
+      ]
+    ),
+    'news_intel': pd.DataFrame([{'topic': 'coaching', 'headline': 'H1'}]),
+  }
+  text = report.build_report(
+    merged,
+    pd.DataFrame(),
+    None,
+    pd.DataFrame(),
+    season=2026,
+    week=15,
+    trends={'week': 15, 'regular_weeks': 13},
+    postseason=post,
+    dimensions=dims,
+  )
+  assert 'through CFP First Round and early bowls' in text
+  assert '8 of 44 postseason games (including 3 CFP) are final' in text
+  assert 'The NFL Draft pipeline: buying pros and buying the reload' in text
+  assert 'University scale and public versus private economics' in text
+  assert 'Putting it all together: what actually explains winning?' in text
+  assert 'Dickert poached by Michigan' in text
+  assert 'Protect College Sports Act' in text
+  assert 'nflverse draft_picks.csv' in text

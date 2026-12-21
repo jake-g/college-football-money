@@ -1,20 +1,23 @@
 school,espn_school,outgoing_coach,departure_type,departure_date,buyout_usd,incoming_coach,previous_role,source_url,retrieved_date
 Florida State,Florida State,Mike Norvell,fired,2026-11-01,51000000,Glenn Schumann,Georgia DC,https://www.si.com/college-football/2026-coaching-buyouts,2026-12-03
-Michigan,Michigan,Kyle Whittingham,fired,2026-12-06,24750000,TBD,Ron Bellamy interim,https://frontofficesports.com/michigan-fires-kyle-whittingham/,2026-12-07
+Michigan,Michigan,Kyle Whittingham,fired,2026-12-06,24750000,Jake Dickert,Wake Forest HC (6-yr ~$64M),https://www.si.com/college-football/michigan-hires-jake-dickert,2026-12-19
 TCU,TCU,Sonny Dykes,fired,2026-11-22,20000000,Jason Eck,New Mexico HC,https://www.si.com/college-football/2026-coaching-buyouts,2026-12-03
 California,California,Tosh Lupoi,fired,2026-11-29,14800000,Ron Rivera,California GM,https://www.si.com/college-football/2026-coaching-buyouts,2026-12-03
 Baylor,Baylor,Dave Aranda,fired,2026-10-25,12000000,Jeff Traylor,UTSA HC,https://www.si.com/college-football/2026-coaching-buyouts,2026-12-03
 NC State,NC State,Dave Doeren,fired,2026-10-24,10300000,Philip Rivers,St. Michael Catholic HS HC,https://www.si.com/college-football/2026-coaching-buyouts,2026-12-03
 Maryland,Maryland,Mike Locksley,fired,2026-10-21,9940000,Lance Taylor,Western Michigan HC,https://www.si.com/college-football/2026-coaching-buyouts,2026-12-03
 Cincinnati,Cincinnati,Scott Satterfield,fired,2026-11-29,5800000,Jay Hill,Michigan DC,https://www.si.com/college-football/2026-coaching-buyouts,2026-12-03
-Colorado State,Colorado State,Jim Mora Jr.,fired,2026-12-01,0,,For cause,https://www.cbsnews.com/colorado/news/colorado-state-jim-mora-fired/,2026-12-03
-Eastern Michigan,Eastern Michigan,Chris Creighton,fired,2026-11-25,,,,https://sports.betmgm.com/en/blog/college-football/coaching-changes-tracker/,2026-12-03
-New Mexico State,New Mexico State,Tony Sanchez,fired,2026-11-29,,,,https://sports.betmgm.com/en/blog/college-football/coaching-changes-tracker/,2026-12-03
+Colorado State,Colorado State,Jim Mora Jr.,fired,2026-12-01,0,Brent Vigen,For cause; hired Montana State HC (5-yr $11M),https://csurams.com/news/2026/12/13/brent-vigen-named-head-football-coach,2026-12-19
+Eastern Michigan,Eastern Michigan,Chris Creighton,fired,2026-11-25,,Donté Williams,Georgia DB coach,https://emueagles.com/news/2026/12/8/football-donte-williams-named-head-coach,2026-12-19
+New Mexico State,New Mexico State,Tony Sanchez,fired,2026-11-29,,Philip Vigil,CSU Pueblo HC (5-yr $800K/yr),https://nmstatesports.com/news/2026/12/2/philip-vigil-named-head-coach,2026-12-19
 Akron,Akron,Joe Moorhead,resigned,2026-11-27,,Tim Tyrrell,Archbishop Hoban HS HC,https://sports.betmgm.com/en/blog/college-football/coaching-changes-tracker/,2026-12-03
-Arkansas State,Arkansas State,Butch Jones,fired,2026-11-17,,,,https://sports.betmgm.com/en/blog/college-football/coaching-changes-tracker/,2026-12-03
-UTEP,UTEP,Scotty Walden,fired,2026-11-16,,,,https://sports.betmgm.com/en/blog/college-football/coaching-changes-tracker/,2026-12-03
-Sam Houston,Sam Houston,Phil Longo,fired,2026-10-28,,,,https://sports.betmgm.com/en/blog/college-football/coaching-changes-tracker/,2026-12-03
-New Mexico,New Mexico,Jason Eck,poached,2026-12-01,,,Hired by TCU,https://www.foxsports.com/stories/college-football/2026-coaching-carousel-tracker,2026-12-03
-UTSA,UTSA,Jeff Traylor,poached,2026-11-29,,Zach Kittley,Hired by Baylor,https://www.foxsports.com/stories/college-football/2026-coaching-carousel-tracker,2026-12-07
-Florida Atlantic,Florida Atlantic,Zach Kittley,poached,2026-12-06,,,Hired by UTSA,https://goutsa.com/news/2026/12/6/football-utsa-names-zach-kittley-head-coach,2026-12-07
-Western Michigan,Western Michigan,Lance Taylor,poached,2026-12-02,,,Hired by Maryland,https://www.foxsports.com/stories/college-football/2026-coaching-carousel-tracker,2026-12-03
+Arkansas State,Arkansas State,Butch Jones,fired,2026-11-17,,Colby Carthel,Stephen F. Austin HC,https://astateredwolves.com/news/2026/12/3/colby-carthel-named-head-coach,2026-12-19
+UTEP,UTEP,Scotty Walden,fired,2026-11-16,,Bobby Petrino,North Carolina OC,https://utepminers.com/news/2026/12/bobby-petrino-named-head-coach,2026-12-19
+Sam Houston,Sam Houston,Phil Longo,fired,2026-10-28,,Matt Powledge,North Texas DC,https://www.footballscoop.com/news/sam-houston-matt-powledge,2026-12-19
+Wake Forest,Wake Forest,Jake Dickert,poached,2026-12-11,,Matt Entz,Hired by Michigan; barred from CFP (Justin Kramer interim),https://www.nbcsports.com/college-football/wake-forest-matt-entz-jake-dickert,2026-12-19
+Fresno State,Fresno State,Matt Entz,poached,2026-12-19,,TBD,Hired by Wake Forest (Nick Benedetto interim),https://www.foxsports.com/stories/college-football/matt-entz-wake-forest-fresno-state,2026-12-19
+Louisiana Tech,Louisiana Tech,Sonny Cumbie,poached,2026-12-09,,Luke Olson,Hired by New Mexico; DC promoted,https://latechsports.com/news/2026/12/luke-olson-named-head-coach,2026-12-19
+New Mexico,New Mexico,Jason Eck,poached,2026-12-01,,Sonny Cumbie,Hired by TCU (5-yr $1.5M/yr hire),https://www.on3.com/college/new-mexico-lobos/news/sonny-cumbie-hired/,2026-12-19
+UTSA,UTSA,Jeff Traylor,poached,2026-11-29,,Zach Kittley,Hired by Baylor,https://goutsa.com/news/2026/12/6/football-utsa-names-zach-kittley-head-coach,2026-12-07
+Florida Atlantic,Florida Atlantic,Zach Kittley,poached,2026-12-06,,Shannon Dawson,Hired by UTSA; hired Miami OC,https://www.si.com/college-football/fau-hires-shannon-dawson,2026-12-19
+Western Michigan,Western Michigan,Lance Taylor,poached,2026-12-02,,Brian Kelly,Hired by Maryland; hired former LSU/ND HC (5-yr),https://www.thebiglead.com/western-michigan-hires-brian-kelly,2026-12-19

@@ -104,7 +104,7 @@ season,game_id,date,week,team_id,school,conference,opponent_id,opponent,home_awa
 2026,401862814,2026-11-01 00:00:00+00:00,9,349,Army,American,235,Memphis,away,False,True,True,STATUS_FINAL,22.0,49.0,False,32502,Simmons Bank Liberty Stadium,conference
 2026,401862831,2026-11-21 17:00:00+00:00,12,349,Army,American,151,East Carolina,home,False,True,True,STATUS_FINAL,6.0,10.0,False,26425,Michie Stadium,conference
 2026,401862841,2026-11-28 19:00:00+00:00,13,349,Army,American,242,Rice,away,False,True,True,STATUS_FINAL,35.0,17.0,True,19437,First Community Stadium,conference
-2026,401862844,2026-12-12 20:00:00+00:00,15,349,Army,American,2426,Navy,home,True,True,False,STATUS_SCHEDULED,,,,0,MetLife Stadium,conference
+2026,401862844,2026-12-12 20:00:00+00:00,15,349,Army,American,2426,Navy,home,True,True,True,STATUS_FINAL,27.0,24.0,True,82312,MetLife Stadium,conference
 2026,401856636,2026-09-05 19:30:00+00:00,1,2,Auburn,SEC,239,Baylor,home,True,False,True,STATUS_FINAL,17.0,16.0,True,55068,Mercedes-Benz Stadium,nonconf_fbs
 2026,401856671,2026-09-13 00:50:00+00:00,2,2,Auburn,SEC,2572,Southern Miss,home,False,False,True,STATUS_FINAL,43.0,8.0,True,88043,Jordan-Hare Stadium,nonconf_fbs
 2026,401856687,2026-09-19 23:00:00+00:00,3,2,Auburn,SEC,57,Florida,home,False,True,True,STATUS_FINAL,39.0,44.0,False,88043,Jordan-Hare Stadium,conference

@@ -237,6 +237,28 @@ def _span(seasons: Iterable[int]) -> str:
   return f'{years[0]}-{str(years[-1])[-2:]}'
 
 
+def _short_date(iso_date: str) -> str:
+  """Formats ``YYYY-MM-DD`` as ``Dec 30`` (or returns input when unparsed)."""
+  text = str(iso_date or '').strip()[:10]
+  if not text:
+    return ''
+  try:
+    dt = datetime.date.fromisoformat(text)
+    return f'{dt.strftime("%b")} {dt.day}'
+  except ValueError:
+    return text
+
+
+def _short_date_span(iso_dates: list[str]) -> str:
+  """Formats sorted ``YYYY-MM-DD`` strings as ``Dec 30 - Jan 1``."""
+  clean = [d for d in iso_dates if d]
+  if not clean:
+    return ''
+  first = _short_date(clean[0])
+  last = _short_date(clean[-1])
+  return first if first == last else f'{first} - {last}'
+
+
 def _season_label(year: int, season: int) -> str:
   """Marks the in-progress season in the first column of a table."""
   suffix = ' (in progress)' if int(year) == season else ''
@@ -965,11 +987,15 @@ def _alignment_note(
     for match, years in sorted(by_week.items())
   )
   if regular_weeks and week > regular_weeks:
-    stage = 'Championship week' if week == regular_weeks + 1 else f'Week {week}'
+    stage_text = (
+      f'championship week (week {week})'
+      if week == regular_weeks + 1
+      else f'week {week}'
+    )
     return [
       '> [!NOTE]',
       '> Once the regular season finishes, seasons line up by stage past '
-      f'its end: {stage.lower()} (week {week}) of {season} is read against '
+      f'its end: {stage_text} of {season} is read against '
       f'{matched}.',
       '',
     ]
@@ -1879,6 +1905,8 @@ def _cfp_section(
       postseason.get('postseason_summary') or {},
       season,
       cfp_bracket_fig,
+      quarterfinals=postseason.get('cfp_quarterfinals'),
+      live_summary=postseason.get('live_postseason_summary') or {},
     )
   else:
     poll_title = 'final' if is_final else 'penultimate'
@@ -1917,9 +1945,12 @@ def _cfp_bracket_lines(
   post_summary: dict[str, float],
   season: int,
   cfp_bracket_fig: list[str] | None = None,
+  quarterfinals: pd.DataFrame | None = None,
+  live_summary: dict[str, int] | None = None,
 ) -> list[str]:
-  """Renders the 12-team CFP bracket table and First-Round matchups."""
+  """Renders the 12-team CFP bracket, First-Round results and Quarterfinals."""
   del bracket_hist
+  live = live_summary or {}
   lines: list[str] = []
 
   lines += [
@@ -1949,8 +1980,13 @@ def _cfp_bracket_lines(
   if isinstance(first_round, pd.DataFrame) and not first_round.empty:
     any_done = bool(first_round['completed'].any())
     last_col = 'Result' if any_done else 'Budget edge'
+    r1_heading = (
+      f'**{season} CFP First-Round campus results**'
+      if any_done
+      else f'**{season} CFP First-Round campus matchups**'
+    )
     lines += [
-      f'**{season} CFP First-Round campus matchups**',
+      r1_heading,
       '',
       f'| Host (higher seed) | Budget | Visitor (lower seed) | Budget | '
       f'Gap | {last_col} |',
@@ -1959,7 +1995,14 @@ def _cfp_bracket_lines(
     for row in first_round.itertuples():
       gap = '-' if pd.isna(row.budget_ratio) else f'{row.budget_ratio:.2f}x'
       if any_done and bool(row.completed) and row.score:
-        tail = f'{row.winner} {row.score}'
+        side = (
+          'richer won'
+          if pd.notna(row.richer_won) and bool(row.richer_won)
+          else 'smaller budget won'
+        )
+        tail = f'**{row.winner} {row.score}** ({side})'
+      elif any_done:
+        tail = f'In progress / scheduled ({row.richer_team} richer)'
       elif (
         pd.notna(row.budget_ratio)
         and row.budget_ratio >= postseason_module.MISMATCH_RATIO
@@ -1982,21 +2025,103 @@ def _cfp_bracket_lines(
     r1_w = int(post_summary.get('cfp_first_round_wins', 0))
     if r1_g:
       hist_bits.append(
-        f'the richer side went {r1_w} of {r1_g} ({_pct(r1_w / r1_g)}) in '
-        'prior CFP First-Round campus games'
+        f'prior CFP First-Round campus games went {r1_w} of {r1_g} '
+        f'({_pct(r1_w / r1_g)}) to the bigger budget'
       )
     cfp_mis_g = int(post_summary.get('cfp_mismatch_games', 0))
     cfp_mis_w = int(post_summary.get('cfp_mismatch_wins', 0))
-    if cfp_mis_g:
-      hist_bits.append(
-        f'{cfp_mis_w}-{cfp_mis_g - cfp_mis_w} in 2x+ CFP mismatches'
+    if any_done and live.get('cfp_priced_played'):
+      lp = int(live['cfp_priced_played'])
+      lw = int(live['cfp_richer_wins'])
+      lm_p = int(live.get('cfp_mismatch_played', 0))
+      lm_w = int(live.get('cfp_mismatch_wins', 0))
+      # post_summary already pools completed current-season CFP games.
+      mis_tot_g = cfp_mis_g if cfp_mis_g >= lm_p else lm_p
+      mis_tot_w = cfp_mis_w if cfp_mis_g >= lm_p else lm_w
+      mis_note = (
+        f'; 2x+ CFP mismatches are now {mis_tot_w}-{mis_tot_g - mis_tot_w} '
+        'all-time while peer games (<2x) split to the cheaper side'
+        if lm_p and (lp - lm_p) > 0 and (lw - lm_w) == 0
+        else (
+          f'; 2x+ CFP mismatches stand at {mis_tot_w}-{mis_tot_g - mis_tot_w}'
+          if mis_tot_g
+          else ''
+        )
       )
-    hist_tail = f'; {" and ".join(hist_bits)}' if hist_bits else ''
-    lines += [
-      f'- **First-Round setup:** {mis_n} of {len(first_round)} campus '
-      f'matchups cross the 2x budget-mismatch bar{hist_tail}.',
-      '',
+      all_r1_done = bool(first_round['completed'].all())
+      r1_label = (
+        'First-Round results' if all_r1_done else 'First-Round results so far'
+      )
+      lines += [
+        f'- **{r1_label}:** bigger budgets are '
+        f'{lw}-{lp - lw} across {lp} completed {season} games{mis_note}.',
+        '',
+      ]
+    else:
+      if cfp_mis_g:
+        hist_bits.append(
+          f'{cfp_mis_w}-{cfp_mis_g - cfp_mis_w} in 2x+ CFP mismatches'
+        )
+      hist_tail = f'; {" and ".join(hist_bits)}' if hist_bits else ''
+      lines += [
+        f'- **First-Round setup:** {mis_n} of {len(first_round)} campus '
+        f'matchups cross the 2x budget-mismatch bar{hist_tail}.',
+        '',
+      ]
+
+  if isinstance(quarterfinals, pd.DataFrame) and not quarterfinals.empty:
+    known_qf = quarterfinals[
+      (quarterfinals['team_a'] != 'TBD') | (quarterfinals['team_b'] != 'TBD')
     ]
+    if not known_qf.empty and (known_qf['team_b'] != 'TBD').any():
+      qf_dates = sorted(d for d in known_qf['date'].dropna().astype(str) if d)
+      date_span = _short_date_span(qf_dates)
+      span_suffix = f' ({date_span})' if date_span else ''
+      lines += [
+        f'**{season} CFP Quarterfinals{span_suffix}**',
+        '',
+        '| Bowl | Date | Bye team | Budget | Opponent | Budget | Gap | Notes |',
+        '| --- | :---: | --- | ---: | --- | ---: | ---: | --- |',
+      ]
+      for row in known_qf.itertuples():
+        gap = '-' if pd.isna(row.budget_ratio) else f'{row.budget_ratio:.2f}x'
+        opp = str(row.team_b)
+        opp_b = '-' if pd.isna(row.spend_b) else _usd_millions(row.spend_b)
+        note = str(row.note) if row.note else '-'
+        lines.append(
+          f'| {row.bowl_name} | {row.date} | {row.team_a} | '
+          f'{_usd_millions(row.spend_a)} | {opp} | {opp_b} | {gap} | {note} |'
+        )
+      lines.append('')
+      priced_qf = known_qf.dropna(subset=['spend_a', 'spend_b', 'budget_ratio'])
+      if not priced_qf.empty:
+        med_gap = float(priced_qf['budget_ratio'].median())
+        mis_qf = int(
+          (priced_qf['budget_ratio'] >= postseason_module.MISMATCH_RATIO).sum()
+        )
+        lower_richer = priced_qf[priced_qf['spend_b'] > priced_qf['spend_a']]
+        inv_note = ''
+        if not lower_richer.empty:
+          pairs = _join(
+            f'{r.team_b} over bye {r.team_a} at {r.budget_ratio:.2f}x'
+            for r in lower_richer.itertuples()
+          )
+          inv_note = (
+            f'; in {len(lower_richer)} of {len(priced_qf)} matchups the '
+            f'lower-seeded First-Round winner outspends the bye team ({pairs})'
+          )
+        mis_verb = 'crosses' if mis_qf == 1 else 'cross'
+        mis_txt = (
+          f' ({mis_qf} {mis_verb} the 2x mismatch bar)'
+          if mis_qf
+          else ' (none crosses 2x)'
+        )
+        lines += [
+          f'- **Quarterfinal economics:** median gap is {med_gap:.2f}x'
+          f'{mis_txt}{inv_note}.',
+          '',
+        ]
+
   lines += cfp_bracket_fig or []
   return lines
 
@@ -2276,6 +2401,42 @@ def _postseason_edge_lines(
       )
     lines.append('')
 
+  live_bowls = postseason.get('live_bowls')
+  live_sum = postseason.get('live_postseason_summary') or {}
+  if isinstance(live_bowls, pd.DataFrame) and not live_bowls.empty:
+    bp = int(live_sum.get('bowls_priced_played', 0))
+    bw = int(live_sum.get('bowls_richer_wins', 0))
+    lines += [
+      f'**{season} non-playoff bowl results so far ({len(live_bowls)} final)**',
+      '',
+      '| Bowl | Winner | Budget | Defeated | Budget | Score | Gap | '
+      'Richer won? | Notes |',
+      '| --- | --- | ---: | --- | ---: | :---: | ---: | :---: | --- |',
+    ]
+    for row in live_bowls.itertuples():
+      gap = '-' if pd.isna(row.budget_ratio) else f'{row.budget_ratio:.2f}x'
+      rw = (
+        '-'
+        if pd.isna(row.richer_won)
+        else ('Yes' if bool(row.richer_won) else 'No')
+      )
+      note = str(row.note) if row.note else '-'
+      lines.append(
+        f'| {row.bowl_name} | {row.winner} | '
+        f'{_usd_millions(row.winner_spend)} | {row.loser} | '
+        f'{_usd_millions(row.loser_spend)} | {row.score} | {gap} | {rw} | '
+        f'{note} |'
+      )
+    lines.append('')
+    if bp:
+      lines += [
+        f'- **Opening-wave {season} bowls:** bigger budgets are '
+        f'{bw}-{bp - bw} ({_pct(bw / bp)}) across the first {bp} priced '
+        'bowls; ~30 bowls remain to test whether the historical coin flip '
+        'reasserts itself.',
+        '',
+      ]
+
   bowl_mis = postseason.get('bowl_mismatches')
   slate = postseason.get('bowl_slate_summary') or {}
   if isinstance(bowl_mis, pd.DataFrame) and not bowl_mis.empty and slate:
@@ -2290,15 +2451,25 @@ def _postseason_edge_lines(
       f'({_pct(slate.get("mismatch_share"))}) cross 2x — a live test of '
       'the historical coin flip in December bowl mismatches:',
       '',
-      '| Bowl | Richer team | Budget | Opponent | Budget | Gap |',
-      '| --- | --- | ---: | --- | ---: | ---: |',
+      '| Bowl | Richer team | Budget | Opponent | Budget | Gap | Status |',
+      '| --- | --- | ---: | --- | ---: | ---: | --- |',
     ]
     for row in bowl_mis.itertuples():
+      if bool(getattr(row, 'completed', False)) and getattr(row, 'score', ''):
+        side = (
+          'richer'
+          if pd.notna(getattr(row, 'richer_won', None)) and bool(row.richer_won)
+          else 'smaller'
+        )
+        status = f'**{row.winner} {row.score}** ({side})'
+      else:
+        status = _short_date(str(getattr(row, 'date', '') or '')) or 'Scheduled'
       lines.append(
         f'| {row.bowl_name} | {row.richer_team} ({row.richer_record}) | '
         f'{_usd_millions(row.richer_spend)} | '
         f'{row.poorer_team} ({row.poorer_record}) | '
-        f'{_usd_millions(row.poorer_spend)} | {row.budget_ratio:.2f}x |'
+        f'{_usd_millions(row.poorer_spend)} | {row.budget_ratio:.2f}x | '
+        f'{status} |'
       )
     lines.append('')
   return lines
@@ -3112,8 +3283,26 @@ def _since_lines(
         f'**{len(fresh)} new upset{"s" if len(fresh) != 1 else ""} in a '
         f'budget mismatch:** {names}.'
       )
+  live_post = post.get('live_postseason_summary') or {}
+  if live_post.get('cfp_priced_played'):
+    cp = int(live_post['cfp_priced_played'])
+    cw = int(live_post['cfp_richer_wins'])
+    cm_p = int(live_post.get('cfp_mismatch_played', 0))
+    cm_w = int(live_post.get('cfp_mismatch_wins', 0))
+    extra_cfp = f' ({cm_w}-{cm_p - cm_w} in 2x+ mismatches)' if cm_p else ''
+    bullets.append(
+      f'**CFP First Round ({cp} final):** bigger budgets are {cw}-{cp - cw}'
+      f'{extra_cfp}.'
+    )
+  if live_post.get('bowls_priced_played'):
+    bp = int(live_post['bowls_priced_played'])
+    bw = int(live_post['bowls_richer_wins'])
+    bullets.append(
+      f'**Opening-wave bowls ({bp} final):** bigger budgets are '
+      f'{bw}-{bp - bw} ({_pct(bw / bp)}).'
+    )
   ccg_hist = post.get('championship_history') or {}
-  if ccg_hist.get('current_games'):
+  if ccg_hist.get('current_games') and not live_post.get('total_played'):
     cw = int(ccg_hist['current_wins'])
     cg = int(ccg_hist['current_games'])
     p4w = int(ccg_hist.get('current_p4_wins', 0))
@@ -3418,6 +3607,7 @@ def _key_findings(
   tiers: pd.DataFrame | None = None,
   gameday: dict[str, object] | None = None,
   postseason: dict[str, object] | None = None,
+  dimensions: dict[str, object] | None = None,
 ) -> list[str]:
   """Summarises the report's strongest results, computed from the data.
 
@@ -3445,6 +3635,9 @@ def _key_findings(
       :mod:`cfbmoney.gameday`, keyed as in :func:`build_report`.
     postseason (dict[str, object] | None): Outputs of
       :mod:`cfbmoney.postseason`, keyed as in :func:`build_report`.
+    dimensions (dict[str, object] | None): Outputs of
+      :mod:`cfbmoney.dimensions` covering NFL Draft, institutional scale
+      and multivariate variance accounting.
 
   Returns:
     list[str]: Markdown lines.
@@ -3453,6 +3646,7 @@ def _key_findings(
   gameday = gameday or {}
   trends = trends or {}
   post = postseason or {}
+  dims = dimensions or {}
   money: list[str] = []
   team: list[str] = []
   league: list[str] = []
@@ -3777,6 +3971,54 @@ def _key_findings(
       'with margin changes.'
     )
 
+  draft_sum = dims.get('draft_summary') or {}
+  if draft_sum.get('r_spend_draft_3yr') is not None:
+    rel_note = ''
+    if draft_sum.get('reload_n'):
+      rel_grade = _evidence(draft_sum.get('reload_p'))
+      rel_note = (
+        f' After losing {int(draft_sum["reload_min_picks"])}+ April picks, '
+        f'top-fifth budgets moved '
+        f'{_fmt_signed(draft_sum["reload_rich_med_delta"])} pts/g vs '
+        f'{_fmt_signed(draft_sum["reload_rest_med_delta"])} for the rest of '
+        f'FBS ({_EVIDENCE_WORDS[rel_grade]}, '
+        f'{_p_text(draft_sum.get("reload_p"))}).'
+      )
+    team.append(
+      f'**Money buys NFL Draft talent (r = {draft_sum["r_spend_draft_3yr"]:+.2f}) '
+      f'and cushions the reload.** Same-roster NFL draft output tracks margin '
+      f'at r = {draft_sum["r_next_draft_margin"]:+.2f} and explains the '
+      f'budget residual (r = {draft_sum.get("r_draft_resid_margin_resid", 0.0):+.2f}).'
+      f'{rel_note}'
+    )
+
+  inst_sum = dims.get('inst_summary') or {}
+  if inst_sum.get('r_enroll_spend') is not None:
+    en_grade = _evidence(inst_sum.get('ols_enroll_p'))
+    en_head = (
+      'Campus size works through the budget, not on its own.'
+      if en_grade == 'noise'
+      else 'Campus size tracks winning even beyond the budget.'
+    )
+    team.append(
+      f'**{en_head}** Enrollment tracks spending at '
+      f'r = {inst_sum["r_enroll_spend"]:+.2f}, yet {int(inst_sum["private_n"])} '
+      f'private schools spend a median '
+      f'{_usd_millions(inst_sum["private_med_spend"])} on '
+      f'{int(round(inst_sum["private_med_enroll"])):,} undergrads (half the '
+      f'public median of {int(round(inst_sum["public_med_enroll"])):,}).'
+    )
+
+  var_sum = dims.get('variance_summary') or {}
+  if var_sum.get('full_r2') is not None:
+    team.append(
+      f'**All dimensions combined explain {var_sum["preseason_r2"]:.0%} '
+      f'preseason and {var_sum["full_r2"]:.0%} in-season.** Before kickoff '
+      'only budget and prior-season margin hold independent signal; adding '
+      'QB passer rating and schedule strength doubles explanatory power, '
+      f'leaving {var_sum["unexplained_r2"]:.0%} to game-day execution and noise.'
+    )
+
   if diaspora is not None and not diaspora.empty:
     stayed = diaspora[diaspora['role'] == 'stayed']
     left = diaspora[diaspora['role'] == 'left']
@@ -4008,8 +4250,9 @@ def _nil_revshare_section(
     '## Roster economics: NIL, revenue sharing and the House settlement',
     '',
     'Under the *House v. NCAA* settlement, schools may share up to '
-    '~$20.5M in athletics revenue with athletes in 2025-26 (~$21.32M in '
-    '2026-27).',
+    '~$20.5M in athletics revenue with athletes in 2025-26; the College '
+    'Sports Commission set the 2026-27 direct revenue-sharing cap at '
+    '**$21.58M** per school.',
     '',
     '> [!IMPORTANT]',
     '> Caps and 247Sports talent composites are public; **per-school '
@@ -4019,17 +4262,21 @@ def _nil_revshare_section(
     '',
     '| Data point | Reported figure | Scope | Confidence | Source |',
     '| :--- | :--- | :--- | :--- | :--- |',
-    '| Revenue-share cap | ~$20.5M (25-26), ~$21.32M (26-27) | Every school | High | [ESPN](https://www.espn.com/college-sports/story/_/id/40206364/ncaa-power-conferences-agree-settle-house-vs-ncaa-lawsuit) |',
-    '| Football share of cap | ~75% | League-wide rule of thumb | Low per school | [Yahoo Sports](https://sports.yahoo.com/college-sports-revenue-sharing-model/) |',
+    '| Revenue-share cap | ~$20.5M (25-26), $21.58M (26-27 CSC cap) | Every school | High | [Front Office Sports](https://www.frontofficesports.com/csc-revenue-share-cap-2026-27/) |',
+    '| Football share of cap | ~75% (~$16M) | League-wide rule of thumb | Low per school | [Yahoo Sports](https://sports.yahoo.com/college-sports-revenue-sharing-model/) |',
     '| Collective budgets | $15M-$20M+ | Elite tier only | Medium | [On3](https://www.on3.com/nil/news/college-football-nil-collective-budgets/) |',
     '| Roster valuations | $12M-$15M+ | Top 5 rosters | Medium | [On3](https://www.on3.com/nil/rankings/player/college/football/) |',
     '| 2026 recruiting spend | $3M-$5M | Top 15 classes | Medium | [247Sports](https://247sports.com/college-football/recruiting/) |',
     '| Winter transfer portal | 10 days (Jan 4-13, 2027) | All FBS/FCS | High | [NCAA](https://www.ncaa.org/) |',
+    '| Federal legislation | Protect College Sports Act passed Congress (Senate 71-27 Dec 20, House 218-205 Dec 15) | 1-yr coach buyout cap, 5-yr eligibility, 1 transfer, national NIL preemption | High | [ESPN](https://www.espn.com/college-sports/story/_/id/50835734/senate-passes-protect-college-sports-act-ncaa-calls-huge-win) |',
     '| Per-school football allocation | not disclosed | — | — | — |',
     '',
-    '- **Portal and tampering overhaul:** the NCAA removed the December '
-    'transfer window in favor of a single 10-day January window (Jan 4-13, '
-    '2027) and barred staffs from in-person advance scouting.',
+    '- **Portal, retention and federal law:** the NCAA consolidated the '
+    'portal into a single 10-day winter window (Jan 4-13, 2027), schools '
+    'began deploying rev-share retention deals, and Congress passed the '
+    'Protect College Sports Act (Senate 71-27 on Dec 20, headed to the '
+    'President) capping coach buyouts at one year of salary, codifying a '
+    'five-year / one-transfer rule, and preempting state NIL laws.',
     '',
     '### Talent composite and the equal-cap paradox',
     '',
@@ -4244,17 +4491,33 @@ def _carousel_lines(postseason: dict[str, object], season: int) -> list[str]:
     table['departure_type'].isin(postseason_module.DISMISSAL_TYPES)
     & (~table['is_power'].fillna(False))
   ]
-  notes = []
   if not poached_rows.empty:
-    p_list = _join(
-      f'{r.outgoing_coach} ({r.school} to {str(r.previous_role).replace("Hired by ", "")})'
-      for r in poached_rows.itertuples()
-    )
-    notes.append(
-      f'**Poached by another program ({len(poached_rows)}):** {p_list}.'
-    )
+    lines += [
+      f'**Poached head coaches and domino hires ({len(poached_rows)})**',
+      '',
+      '| School | Outgoing coach | Left for / notes | Hired |',
+      '| --- | --- | --- | --- |',
+    ]
+    for row in poached_rows.itertuples():
+      dest = str(row.previous_role or '').replace('Hired by ', '')
+      hired = (
+        str(row.incoming_coach)
+        if not pd.isna(row.incoming_coach) and str(row.incoming_coach).strip()
+        else 'TBD'
+      )
+      lines.append(
+        f'| {row.school} | {row.outgoing_coach} | {dest} | {hired} |'
+      )
+    lines.append('')
   if not g6_rows.empty:
-    g_list = _join(g6_rows['school'].tolist())
+    g_entries = []
+    for row in g6_rows.itertuples():
+      hired = (
+        str(row.incoming_coach)
+        if not pd.isna(row.incoming_coach) and str(row.incoming_coach).strip()
+        else 'TBD'
+      )
+      g_entries.append(f'{row.school} ({hired})')
     for_cause = g6_rows[
       g6_rows['previous_role']
       .fillna('')
@@ -4269,13 +4532,333 @@ def _carousel_lines(postseason: dict[str, object], season: int) -> list[str]:
         for r in for_cause.itertuples()
       )
       fc_note = f' ({fc_names})'
-    notes.append(
-      f'**Group of Six openings ({len(g6_rows)}):** {g_list}{fc_note}.'
+    lines += [
+      f'- **Group of Six dismissals and hires ({len(g6_rows)}):** '
+      f'{_join(g_entries)}{fc_note}.',
+      '',
+    ]
+  return lines
+
+
+def _postseason_drama_lines(
+  postseason: dict[str, object],
+  season: int,
+) -> list[str]:
+  """Renders curated postseason disruptions, QB/portal drama and ESPN intel."""
+  drama = postseason.get('postseason_drama')
+  news_intel = postseason.get('news_intel')
+  if not isinstance(drama, pd.DataFrame) or drama.empty:
+    return []
+
+  cat_names = {
+    'coaching_cfp': 'CFP coaching',
+    'coaching_bowl': 'Bowl coaching',
+    'legal_qb': 'QB legal / TRO',
+    'bowl_opt_out': 'Opt-out',
+    'portal_qb': 'Portal / QB',
+    'policy_governance': 'Governance / Cap',
+  }
+  lines = [
+    f'Key {season} December off-field disruptions affecting playoff teams, '
+    'bowl rosters and program budgets (tracked alongside the live ESPN news '
+    f'archive in `data/processed/news_intel_{season}.csv`):',
+    '',
+    '| Date | Program | Category | Development | Postseason impact |',
+    '| :---: | --- | --- | --- | --- |',
+  ]
+  for row in drama.itertuples():
+    cat = cat_names.get(str(row.category), str(row.category))
+    lines.append(
+      f'| {row.date} | {row.school} | {cat} | {row.headline} | '
+      f'{row.postseason_game} |'
     )
-  for note in notes:
-    lines.append(f'- {note}')
-  if notes:
+  lines.append('')
+  if isinstance(news_intel, pd.DataFrame) and not news_intel.empty:
+    counts = news_intel['topic'].value_counts().to_dict()
+    parts = [
+      f'{int(counts[k])} {lbl}'
+      for k, lbl in (
+        ('playoffs_bowls', 'playoff/bowl'),
+        ('coaching', 'coaching'),
+        ('portal_qb', 'portal/QB'),
+        ('nil_governance', 'NIL/governance'),
+      )
+      if counts.get(k)
+    ]
+    if parts:
+      lines += [
+        f'- **Automated ESPN news tracker (`cfbmoney news`):** archived '
+        f'{len(news_intel)} articles ({", ".join(parts)}) for cross-checking '
+        'late-breaking roster and staff changes.',
+        '',
+      ]
+  return lines
+
+
+def _nfl_draft_lines(
+  dimensions: dict[str, object],
+  season: int,
+) -> list[str]:
+  """Renders the NFL Draft pipeline and post-draft reload section."""
+  summary = dimensions.get('draft_summary') or {}
+  over_dev = dimensions.get('draft_over')
+  under_dev = dimensions.get('draft_under')
+  if not summary:
+    return []
+
+  span = _span((summary['first_season'], summary['last_season']))
+  lines = [
+    f'Open-source `nflverse` NFL Draft picks (2018-{season}) joined to every '
+    'FBS program test two questions: does money buy NFL talent, and who '
+    'reloads after losing players to the draft? Full per-school table: '
+    f'`data/processed/nfl_draft_pipeline_{season}.csv`.',
+    '',
+  ]
+  lines.append(
+    f'- **Money buys NFL Draft talent far more tightly than wins ({span}, '
+    f'n = {int(summary["completed_n"])}):** log spending correlates '
+    f'**r = {summary["r_spend_draft_3yr"]:+.2f}** with 3-year draft capital '
+    f'({_p_text(summary["p_spend_draft_3yr"])}) and '
+    f'r = {summary["r_spend_next_draft"]:+.2f} with next-April picks.'
+  )
+  ols_d_grade = _evidence(summary.get('ols_draft_p'))
+  ols_s_grade = _evidence(summary.get('ols_spend_p'))
+  lines.append(
+    f'- **Same-roster NFL talent explains the budget residual '
+    f'({_EVIDENCE_WORDS[ols_d_grade]}):** next-April draft capital tracks '
+    f'margin at **r = {summary["r_next_draft_margin"]:+.2f}** (above spending '
+    'alone) and survives controlling for budget and tier '
+    f'(draft t = {summary["ols_draft_t"]:+.1f}, '
+    f'{_p_text(summary["ols_draft_p"])}; budget t = {summary["ols_spend_t"]:+.1f}, '
+    f'{_EVIDENCE_WORDS[ols_s_grade]}). Programs that beat their budget on the '
+    'field also beat their budget in draft picks '
+    f'(residual r = {summary.get("r_draft_resid_margin_resid", 0.0):+.2f}, '
+    f'{_p_text(summary.get("p_draft_resid_margin_resid"))}).'
+  )
+  if summary.get('reload_n'):
+    rel_grade = _evidence(summary.get('reload_p'))
+    rel_head = (
+      'Money cushions the post-draft reload'
+      if summary['reload_rich_med_delta'] > summary['reload_rest_med_delta']
+      else 'Top budgets do not cushion the post-draft reload'
+    )
+    lines.append(
+      f'- **{rel_head} ({_EVIDENCE_WORDS[rel_grade]}):** across '
+      f'{int(summary["reload_n"])} team-seasons losing '
+      f'{int(summary["reload_min_picks"])}+ players to the April draft, '
+      f'top-fifth budgets (n = {int(summary["reload_rich_n"])}, median '
+      f'{summary["reload_rich_med_picks"]:.0f} picks lost) shifted '
+      f'**{_fmt_signed(summary["reload_rich_med_delta"])} pts/g** next season, '
+      f'against **{_fmt_signed(summary["reload_rest_med_delta"])} pts/g** for '
+      f'the rest of FBS (n = {int(summary["reload_rest_n"])}, Mann-Whitney '
+      f'{_p_text(summary["reload_p"])}).'
+    )
+  lines.append('')
+
+  if (
+    isinstance(over_dev, pd.DataFrame)
+    and isinstance(under_dev, pd.DataFrame)
+    and not over_dev.empty
+    and not under_dev.empty
+  ):
+    lines += [
+      f'**NFL Draft efficiency vs budget ({season - 2}-{season} picks)**',
+      '',
+      '| Group | Program | Conf | Football exp | 3-yr picks | 1st rd | '
+      'Draft capital | 2026 margin/g |',
+      '| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |',
+    ]
+    for grp, frame in (
+      ('Over-developer', over_dev),
+      ('Under-developer', under_dev),
+    ):
+      for row in frame.itertuples():
+        lines.append(
+          f'| {grp} | {row.school} | {row.conference} | '
+          f'{_usd_millions(row.football_expenses)} | {int(row.picks_3yr)} | '
+          f'{int(row.first_round_3yr)} | {row.draft_value_3yr:.1f} | '
+          f'{_fmt_signed(row.point_margin_per_game)} |'
+        )
     lines.append('')
+  return lines
+
+
+def _signed_usd_millions(value: float | None) -> str:
+  """Formats signed dollar millions (``+$28.9M``, ``-$3.2M``, ``$0.0M``)."""
+  if value is None or pd.isna(value):
+    return '-'
+  millions = round(float(value) / 1e6, 1)
+  if millions == 0:
+    return '$0.0M'
+  sign = '+' if millions > 0 else '-'
+  return f'{sign}${abs(millions):.1f}M'
+
+
+def _institutional_lines(
+  dimensions: dict[str, object],
+  season: int,
+) -> list[str]:
+  """Renders the campus scale, Public vs Private and department economics section."""
+  sector = dimensions.get('sector_table')
+  small = dimensions.get('small_campus')
+  summary = dimensions.get('inst_summary') or {}
+  if not isinstance(sector, pd.DataFrame) or sector.empty or not summary:
+    return []
+
+  lines = [
+    'Federal EADA filings also report full-time undergraduate enrollment, '
+    'public/private status and football net surpluses, separating campus '
+    'scale from raw spending:',
+    '',
+    '| Tier and sector | Teams | Median undergrads | Median football exp | '
+    'Median net surplus | Balanced books | Football % of dept | Mean margin |',
+    '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
+  ]
+  for row in sector.itertuples():
+    net_txt = _signed_usd_millions(row.median_net)
+    sh_txt = '-' if pd.isna(row.median_fb_share) else _pct(row.median_fb_share)
+    lines.append(
+      f'| {row.group} | {int(row.teams)} | '
+      f'{int(round(row.median_enrollment)):,} | '
+      f'{_usd_millions(row.median_spend)} | {net_txt} | '
+      f'{_pct(row.balanced_pct)} | {sh_txt} | '
+      f'{_fmt_signed(row.mean_margin)} |'
+    )
+  lines.append('')
+
+  if 'r_enroll_spend' in summary:
+    en_grade = _evidence(summary.get('ols_enroll_p'))
+    en_word = (
+      'adds no independent signal'
+      if en_grade == 'noise'
+      else f'retains signal ({_EVIDENCE_WORDS[en_grade]})'
+    )
+    lines.append(
+      f'- **Enrollment buys budget, not wins directly:** campus size tracks '
+      f'spending at r = {summary["r_enroll_spend"]:+.2f} and margin at '
+      f'r = {summary["r_enroll_margin"]:+.2f}, yet controlling for budget '
+      f'enrollment {en_word} (t = {summary["ols_enroll_t"]:+.1f}, '
+      f'{_p_text(summary["ols_enroll_p"])}; budget '
+      f't = {summary["ols_spend_t"]:+.1f}).'
+    )
+  if 'p4_public_med_net' in summary and 'p4_private_med_net' in summary:
+    lines.append(
+      f'- **Power 4 public flagships run football as a cash engine:** median '
+      f'football surplus is **{_signed_usd_millions(summary["p4_public_med_net"])}** '
+      f'(only {_pct(summary["p4_public_balanced"])} book balanced ledgers), '
+      f'against **{_signed_usd_millions(summary["p4_private_med_net"])}** for Power 4 '
+      f'privates ({_pct(summary["p4_private_balanced"])} balanced) and ~$0M '
+      'for Group of Six programs (75%+ balanced via institutional subsidies).'
+    )
+  lines.append('')
+
+  if isinstance(small, pd.DataFrame) and not small.empty:
+    cutoff = int(summary.get('small_campus_cutoff', 15000))
+    lines += [
+      f'**Small-campus spenders (<{cutoff:,} undergrads, {season})**',
+      '',
+      '| Program | Conf | Sector | Undergrads | Football exp | Record | '
+      'Margin/g |',
+      '| --- | --- | --- | ---: | ---: | :---: | ---: |',
+    ]
+    for row in small.itertuples():
+      sec = (
+        'Private'
+        if 'private' in str(getattr(row, 'sector', '')).lower()
+        else 'Public'
+      )
+      rec = (
+        f'{int(row.wins)}-{int(row.losses)}'
+        if pd.notna(row.wins) and pd.notna(row.losses)
+        else '-'
+      )
+      lines.append(
+        f'| {row.school} | {row.conference} | {sec} | '
+        f'{int(round(row.undergrad_enrollment)):,} | '
+        f'{_usd_millions(row.football_expenses)} | {rec} | '
+        f'{_fmt_signed(row.point_margin_per_game)} |'
+      )
+    lines.append('')
+  return lines
+
+
+def _variance_synthesis_lines(
+  dimensions: dict[str, object],
+  season: int,
+) -> list[str]:
+  """Renders the grand multivariate variance-accounting synthesis."""
+  factors = dimensions.get('variance_factors')
+  betas = dimensions.get('variance_betas')
+  summary = dimensions.get('variance_summary') or {}
+  if (
+    not isinstance(factors, pd.DataFrame)
+    or factors.empty
+    or not isinstance(betas, pd.DataFrame)
+    or betas.empty
+    or not summary
+  ):
+    return []
+
+  span = _span((summary['first_season'], summary['last_season']))
+  lines = [
+    f'Every dimension in this report tested on one complete-case sample '
+    f'({span} completed seasons, n = {int(summary["n"])} team-seasons) — '
+    'separating preseason inputs known before kickoff from in-season play '
+    f'(table: `data/processed/variance_decomposition_{season}.csv`):',
+    '',
+    '| Dimension | Timing | Standalone R² | Added over Budget + Tier | '
+    'Full-model β | Full-model p |',
+    '| --- | --- | ---: | ---: | ---: | ---: |',
+  ]
+  full_b = betas[betas['model'] == 'full_season'].set_index('feature')
+  feat_map = {
+    'Football budget (log $)': 'log_spend',
+    'Power 4 + ND tier': 'is_power',
+    'NFL Draft pipeline (3-yr)': 'log_draft_3yr',
+    'Campus scale and sector': 'log_enroll',
+    'Prior-season margin': 'prior_margin',
+    'QB passer rating (in-season)': 'passer_rating',
+    'Schedule strength (opp win%)': 'opponent_win_pct',
+  }
+  for row in factors.itertuples():
+    feat = feat_map.get(str(row.dimension))
+    beta_str = '-'
+    p_str = '-'
+    if feat and feat in full_b.index:
+      b_row = full_b.loc[feat]
+      beta_str = f'{float(b_row["beta"]):+.2f}'
+      p_str = _fmt_p(float(b_row['p']))
+    delta_str = (
+      'baseline'
+      if row.dimension in ('Football budget (log $)', 'Power 4 + ND tier')
+      else f'+{row.delta_over_budget_tier * 100:.1f} pp'
+    )
+    stage = 'Preseason' if row.stage == 'preseason' else 'In-season'
+    lines.append(
+      f'| {row.dimension} | {stage} | {row.solo_r2 * 100:.1f}% | '
+      f'{delta_str} | {beta_str} | {p_str} |'
+    )
+  lines.append('')
+
+  pre_b = betas[betas['model'] == 'preseason']
+  pre_sig = pre_b[pre_b['p'] < config.P_CLEAR]['label'].tolist()
+  pre_txt = (
+    f'only {_join(pre_sig)} clear the p < 0.01 bar'
+    if pre_sig
+    else 'no single preseason input clears p < 0.01 alone'
+  )
+  lines += [
+    f'- **Preseason ceiling ({summary["preseason_r2"]:.1%} R²):** '
+    f'Budget + Power tier explain {summary["base_r2"]:.1%}, and adding '
+    f'prior-season margin lifts that to {summary["preseason_r2"]:.1%}; in '
+    f'the joint preseason model {pre_txt} while trailing draft history and '
+    'campus scale add under 0.5 pp.',
+    f'- **In-season reality ({summary["full_r2"]:.1%} R²):** adding QB '
+    'passer rating and schedule strength doubles variance explained; '
+    f'the remaining **{summary["unexplained_r2"]:.1%}** lives in defense, '
+    'turnovers, injuries, coaching adjustments and close-game luck.',
+    '',
+  ]
   return lines
 
 
@@ -4385,6 +4968,7 @@ def _header_caution(
   week: int | None,
   regular_weeks: int | None,
   past: str | None = None,
+  live_postseason: dict[str, int] | None = None,
 ) -> str:
   """Words the sample-size caution for the stage of the season.
 
@@ -4394,12 +4978,25 @@ def _header_caution(
     regular_weeks (int | None): Length of the regular season, when known.
     past (str | None): The completed seasons on file, as :func:`_span`
       formats them.
+    live_postseason (dict[str, int] | None): Completed current-season bowl
+      and CFP counts from :func:`cfbmoney.postseason.live_postseason_tracker`.
 
   Returns:
     str: One sentence on how settled the in-progress numbers are.
   """
   named = f' ({past})' if past else ''
   weight = f'completed seasons{named} still carry the weight.'
+  live = live_postseason or {}
+  played_post = int(live.get('total_played', 0))
+  total_post = int(live.get('total_games', 0))
+  cfp_played = int(live.get('cfp_played', 0))
+  if played_post > 0 and total_post > 0:
+    cfp_txt = f' (including {cfp_played} CFP)' if cfp_played else ''
+    return (
+      f'Regular season and conference championships are complete and '
+      f'{played_post} of {total_post} postseason games{cfp_txt} are final, '
+      f'so the {season} numbers are nearly final, but {weight}'
+    )
   left = regular_weeks - week if regular_weeks and week else None
   if left is not None and left < 0:
     return (
@@ -4454,6 +5051,7 @@ def build_report(
   tiers: pd.DataFrame | None = None,
   gameday: dict[str, object] | None = None,
   postseason: dict[str, object] | None = None,
+  dimensions: dict[str, object] | None = None,
 ) -> str:
   """Renders the full markdown report.
 
@@ -4501,6 +5099,8 @@ def build_report(
     postseason: Outputs of :mod:`cfbmoney.postseason` covering CFP rankings,
       championship weekend, bowls vs playoffs, bowl extremes, rivalry-week
       ranked upsets and coaching carousel analysis.
+    dimensions: Outputs of :mod:`cfbmoney.dimensions` covering NFL Draft
+      pipeline, university scale/sector and variance accounting.
 
   Returns:
     The report as a markdown string.
@@ -4518,7 +5118,9 @@ def build_report(
   gameday = gameday or {}
   trend_data = trends or {}
   post_data = postseason or {}
+  dim_data = dimensions or {}
   regular = trend_data.get('regular_weeks')
+  live_post = post_data.get('live_postseason_summary') or {}
   span = f'{played.min():.0f}-{played.max():.0f}'
   past = None
   games_now = None
@@ -4536,7 +5138,20 @@ def build_report(
     else f'> In-progress season: teams have played {span} games, not enough '
     'to fully separate skill from luck. '
   )
-  if regular and week and week > regular:
+  if live_post.get('cfp_played'):
+    week_text = (
+      f'through CFP First Round and early bowls '
+      f'(week {week}; {regular}-week regular season)'
+      if regular
+      else 'through CFP First Round and early bowls'
+    )
+  elif live_post.get('total_played'):
+    week_text = (
+      f'through early bowls (week {week}; {regular}-week regular season)'
+      if regular
+      else 'through early bowls'
+    )
+  elif regular and week and week > regular:
     stage = (
       'championship week' if week == regular + 1 else 'post-championship week'
     )
@@ -4552,7 +5167,7 @@ def build_report(
     f'_Generated {now}. Season {season}, {week_text}._',
     '',
     '> [!WARNING]',
-    f'{lead}{_header_caution(season, week, regular, past)}',
+    f'{lead}{_header_caution(season, week, regular, past, live_post)}',
     '',
   ]
 
@@ -4571,6 +5186,7 @@ def build_report(
     tiers,
     gameday,
     post_data,
+    dim_data,
   )
 
   # Each part is built separately so the contents list only names parts
@@ -4689,7 +5305,8 @@ def build_report(
   )
   coach_lines = _coach_pay_section(merged, correlations)
   carousel_lines = _carousel_lines(post_data, season)
-  if decomposition_lines or coach_lines or carousel_lines:
+  drama_lines = _postseason_drama_lines(post_data, season)
+  if decomposition_lines or coach_lines or carousel_lines or drama_lines:
     team += ['## Which spending line matters?', '']
     team += decomposition_lines
     if coach_lines:
@@ -4704,10 +5321,40 @@ def build_report(
       team += _figure(pool, 'coaching_carousel', figure_prefix)
     elif coach_lines:
       team += _figure(pool, 'coaching_carousel', figure_prefix)
+    if drama_lines:
+      team += [
+        f'### Postseason disruptions, QB drama and {season} governance',
+        '',
+      ]
+      team += drama_lines
+  draft_lines = _nfl_draft_lines(dim_data, season)
+  if draft_lines:
+    team += [
+      '## The NFL Draft pipeline: buying pros and buying the reload',
+      '',
+    ]
+    team += draft_lines
+    team += _figure(pool, 'nfl_draft_vs_money', figure_prefix)
+  inst_lines = _institutional_lines(dim_data, season)
+  if inst_lines:
+    team += [
+      '## University scale and public versus private economics',
+      '',
+    ]
+    team += inst_lines
+    team += _figure(pool, 'university_dimensions', figure_prefix)
   change_lines = _budget_change_lines(drivers.get('budget_change'))
   if change_lines:
     team += ['## Does getting richer help?', '']
     team += change_lines
+  synth_lines = _variance_synthesis_lines(dim_data, season)
+  if synth_lines:
+    team += [
+      '## Putting it all together: what actually explains winning?',
+      '',
+    ]
+    team += synth_lines
+    team += _figure(pool, 'what_explains_winning', figure_prefix)
   parts.append(('What separates good teams from bad', team))
 
   day: list[str] = []
@@ -4820,14 +5467,16 @@ def build_report(
     '',
     '| Side | Source | Vintage |',
     '| --- | --- | --- |',
-    f'| Results, scores, stats, CFP polls, bowls | ESPN public API | live, {season} |',
-    f'| Football revenue/expenses, department revenue, average coach '
-    f'salaries | US Dept of Education EADA filings | report year '
+    f'| Results, scores, stats, CFP polls, bowls, news | ESPN public API | live, {season} |',
+    f'| Football revenue/expenses, enrollment, sector, department revenue, '
+    f'average coach salaries | US Dept of Education EADA filings | report year '
     f'{report_year if report_year else "n/a"} |',
-    f'| Head coach pay and coaching carousel | USA TODAY database, public '
-    f'FOIA disclosures, per-row citations | Dec {season} |',
+    f'| NFL Draft picks by college program | nflverse draft_picks.csv '
+    f'(Pro-Football-Reference) | 2018-{season} drafts |',
+    f'| Head coach pay, coaching carousel and postseason drama | USA TODAY '
+    f'database, FOIA disclosures, per-row citations | Dec {season} |',
     '| Revenue-share cap, transfer portal rules, team talent | House '
-    f'settlement, NCAA Cabinet, 247Sports | {season} |',
+    f'settlement / CSC, NCAA Cabinet, Congress, 247Sports | {season} |',
     '',
   ]
   if report_year is not None and report_year < season:

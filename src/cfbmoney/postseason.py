@@ -22,8 +22,10 @@ finishes:
 
 from __future__ import annotations
 
+import datetime
 import logging
 from collections.abc import Mapping
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
@@ -39,6 +41,32 @@ MARGIN = 'point_margin_per_game'
 
 #: Teams in the expanded College Football Playoff field.
 CFP_FIELD_SIZE = 12
+
+#: First-round seed pairs feeding each top-4 CFP Quarterfinal bye seed.
+CFP_QUARTERFINAL_FEEDERS: dict[int, frozenset[int]] = {
+  1: frozenset({8, 9}),
+  2: frozenset({7, 10}),
+  3: frozenset({6, 11}),
+  4: frozenset({5, 12}),
+}
+
+#: US Eastern timezone used for college football game calendar dates.
+_EASTERN_TZ = ZoneInfo('America/New_York')
+
+
+def _eastern_date(raw_date: object) -> str:
+  """Converts an ESPN ISO-8601 UTC timestamp to a US Eastern ``YYYY-MM-DD``."""
+  text = str(raw_date or '').strip()
+  if not text:
+    return ''
+  if 'T' not in text:
+    return text[:10]
+  try:
+    dt = datetime.datetime.fromisoformat(text.replace('Z', '+00:00'))
+    return dt.astimezone(_EASTERN_TZ).strftime('%Y-%m-%d')
+  except ValueError:
+    return text[:10]
+
 
 #: Number of CFP teams receiving a first-round bye.
 CFP_BYE_SEEDS = 4
@@ -1269,7 +1297,7 @@ def bowl_selection_audit(
         richer_won = bool(winner == a)
     bowl_rows.append(
       {
-        'date': str(getattr(row, 'date', ''))[:10],
+        'date': _eastern_date(getattr(row, 'date', '')),
         'bowl_name': str(row.bowl_name),
         'richer_team': a,
         'richer_record': records.get(a, '-'),
@@ -1725,3 +1753,238 @@ def coaching_carousel_analysis(
     na_position='last',
   ).reset_index(drop=True)
   return table, summary
+
+
+def load_postseason_drama(season: int) -> pd.DataFrame:
+  """Loads curated postseason disruption and governance notes for ``season``.
+
+  Args:
+    season (int): Season year.
+
+  Returns:
+    pd.DataFrame: Drama/governance table, or empty when no file exists.
+  """
+  path = config.FINANCE_DIR / f'postseason_drama_{season}.csv'
+  if not path.exists():
+    return pd.DataFrame()
+  return pd.read_csv(path)
+
+
+def _school_disruption_tags(
+  changes: pd.DataFrame | None,
+  drama: pd.DataFrame | None,
+) -> dict[str, str]:
+  """Maps schools to a short postseason disruption label (coaching/QB)."""
+  tags: dict[str, list[str]] = {}
+  if changes is not None and not changes.empty:
+    key = 'espn_school' if 'espn_school' in changes.columns else 'school'
+    for row in changes.itertuples():
+      school = str(getattr(row, key, '') or '')
+      dep = str(getattr(row, 'departure_type', '') or '')
+      if not school:
+        continue
+      if dep == POACHED_TYPE:
+        tags.setdefault(school, []).append('coach poached')
+      elif dep in DISMISSAL_TYPES:
+        tags.setdefault(school, []).append('coach fired')
+  if drama is not None and not drama.empty:
+    key = 'espn_school' if 'espn_school' in drama.columns else 'school'
+    cat_labels = {
+      'coaching_cfp': 'interim CFP coach',
+      'legal_qb': 'QB eligibility TRO',
+      'bowl_opt_out': 'QB/team opt-out',
+      'portal_qb': 'QB/roster portal exit',
+    }
+    for row in drama.itertuples():
+      school = str(getattr(row, key, '') or '')
+      cat = str(getattr(row, 'category', '') or '')
+      label = cat_labels.get(cat)
+      if school and label and label not in tags.get(school, []):
+        tags.setdefault(school, []).append(label)
+  return {k: '; '.join(v) for k, v in tags.items()}
+
+
+def live_postseason_tracker(
+  panel: pd.DataFrame,
+  postseason_frame: pd.DataFrame | None,
+  changes: pd.DataFrame | None,
+  drama: pd.DataFrame | None,
+  season: int,
+) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, int]]:
+  """Tracks completed current-season bowls/CFP and locked CFP Quarterfinals.
+
+  Args:
+    panel (pd.DataFrame): Multi-season analysis panel with spending.
+    postseason_frame (pd.DataFrame | None): Output of
+      :func:`cfbmoney.build.build_postseason_frame` for ``season``.
+    changes (pd.DataFrame | None): Coaching carousel frame for ``season``.
+    drama (pd.DataFrame | None): Curated postseason drama table for ``season``.
+    season (int): Current season year.
+
+  Returns:
+    tuple: ``(completed_bowls, cfp_quarterfinals, live_summary)``.
+  """
+  empty = pd.DataFrame()
+  if postseason_frame is None or postseason_frame.empty:
+    return empty, empty, {}
+
+  spend = trends.season_money(panel, season)
+  tags = _school_disruption_tags(changes, drama)
+  done_mask = postseason_frame['completed'].fillna(False).astype(bool)
+
+  cfp_done = postseason_frame[
+    done_mask & postseason_frame['is_cfp'].astype(bool)
+  ]
+  bowl_done = postseason_frame[
+    done_mask & (~postseason_frame['is_cfp'].astype(bool))
+  ]
+
+  cfp_played = 0
+  cfp_richer = 0
+  cfp_mis_played = 0
+  cfp_mis_richer = 0
+  for row in cfp_done.itertuples():
+    sa, sb = (
+      spend.get(str(row.team_a), np.nan),
+      spend.get(str(row.team_b), np.nan),
+    )
+    if pd.isna(sa) or pd.isna(sb) or min(sa, sb) <= 0 or sa == sb:
+      continue
+    richer = str(row.team_a) if sa > sb else str(row.team_b)
+    ratio = float(max(sa, sb) / min(sa, sb))
+    won = str(row.winner) == richer
+    cfp_played += 1
+    cfp_richer += int(won)
+    if ratio >= MISMATCH_RATIO:
+      cfp_mis_played += 1
+      cfp_mis_richer += int(won)
+
+  bowl_rows = []
+  bowls_played = 0
+  bowls_richer = 0
+  for row in bowl_done.itertuples():
+    winner = str(row.winner)
+    loser = str(row.loser)
+    sw, sl = spend.get(winner, np.nan), spend.get(loser, np.nan)
+    has_money = not pd.isna(sw) and not pd.isna(sl) and min(sw, sl) > 0
+    ratio = float(max(sw, sl) / min(sw, sl)) if has_money else np.nan
+    richer_won: object = bool(sw > sl) if has_money and sw != sl else np.nan
+    if has_money and sw != sl:
+      bowls_played += 1
+      bowls_richer += int(sw > sl)
+    score = (
+      f'{int(max(row.score_a, row.score_b))}-{int(min(row.score_a, row.score_b))}'
+      if not pd.isna(row.score_a) and not pd.isna(row.score_b)
+      else '-'
+    )
+    notes = []
+    if winner in tags:
+      notes.append(f'{winner}: {tags[winner]}')
+    if loser in tags:
+      notes.append(f'{loser}: {tags[loser]}')
+    bowl_rows.append(
+      {
+        'date': _eastern_date(getattr(row, 'date', '')),
+        'bowl_name': str(row.bowl_name),
+        'winner': winner,
+        'winner_spend': sw,
+        'loser': loser,
+        'loser_spend': sl,
+        'score': score,
+        'budget_ratio': ratio,
+        'richer_won': richer_won,
+        'note': '; '.join(notes),
+      }
+    )
+  completed_bowls = (
+    pd.DataFrame(bowl_rows)
+    .sort_values(['date', 'bowl_name'])
+    .reset_index(drop=True)
+    if bowl_rows
+    else empty
+  )
+
+  r1_winners: dict[frozenset[int], str] = {}
+  for row in cfp_done.itertuples():
+    rnd = _cfp_round_name(
+      getattr(row, 'bowl_name', ''), getattr(row, 'cfp_round', None)
+    )
+    sa_seed = getattr(row, 'seed_a', np.nan)
+    sb_seed = getattr(row, 'seed_b', np.nan)
+    winner = str(getattr(row, 'winner', '') or '')
+    if (
+      rnd == 'First Round'
+      and winner
+      and winner != _TBD_TEAM
+      and not pd.isna(sa_seed)
+      and not pd.isna(sb_seed)
+    ):
+      r1_winners[frozenset({int(sa_seed), int(sb_seed)})] = winner
+
+  qf_rows = []
+  for row in postseason_frame[
+    postseason_frame['is_cfp'].astype(bool)
+  ].itertuples():
+    rnd = _cfp_round_name(
+      getattr(row, 'bowl_name', ''), getattr(row, 'cfp_round', None)
+    )
+    if rnd != 'Quarterfinal':
+      continue
+    ta, tb = str(row.team_a), str(row.team_b)
+    seed_a = getattr(row, 'seed_a', np.nan)
+    seed_b = getattr(row, 'seed_b', np.nan)
+    if tb == _TBD_TEAM and not pd.isna(seed_a):
+      feeder = CFP_QUARTERFINAL_FEEDERS.get(int(seed_a))
+      if feeder and feeder in r1_winners:
+        tb = r1_winners[feeder]
+    elif ta == _TBD_TEAM and not pd.isna(seed_b):
+      feeder = CFP_QUARTERFINAL_FEEDERS.get(int(seed_b))
+      if feeder and feeder in r1_winners:
+        ta = r1_winners[feeder]
+    sa = spend.get(ta, np.nan) if ta != _TBD_TEAM else np.nan
+    sb = spend.get(tb, np.nan) if tb != _TBD_TEAM else np.nan
+    ratio = (
+      float(max(sa, sb) / min(sa, sb))
+      if not pd.isna(sa) and not pd.isna(sb) and min(sa, sb) > 0
+      else np.nan
+    )
+    notes = []
+    for t in (ta, tb):
+      if t != _TBD_TEAM and t in tags:
+        notes.append(f'{t}: {tags[t]}')
+    qf_rows.append(
+      {
+        'date': _eastern_date(getattr(row, 'date', '')),
+        'bowl_name': str(row.bowl_name)
+        .replace('College Football Playoff Quarterfinal at the ', '')
+        .replace(' Presented by Prudential', ''),
+        'team_a': ta,
+        'spend_a': sa,
+        'team_b': tb,
+        'spend_b': sb,
+        'budget_ratio': ratio,
+        'completed': bool(getattr(row, 'completed', False)),
+        'note': '; '.join(notes),
+      }
+    )
+  quarterfinals = (
+    pd.DataFrame(qf_rows)
+    .sort_values(['date', 'bowl_name'])
+    .reset_index(drop=True)
+    if qf_rows
+    else empty
+  )
+
+  live_summary = {
+    'total_played': int(done_mask.sum()),
+    'total_games': int(len(postseason_frame)),
+    'cfp_played': int(cfp_done.shape[0]),
+    'cfp_priced_played': cfp_played,
+    'cfp_richer_wins': cfp_richer,
+    'cfp_mismatch_played': cfp_mis_played,
+    'cfp_mismatch_wins': cfp_mis_richer,
+    'bowls_played': int(bowl_done.shape[0]),
+    'bowls_priced_played': bowls_played,
+    'bowls_richer_wins': bowls_richer,
+  }
+  return completed_bowls, quarterfinals, live_summary

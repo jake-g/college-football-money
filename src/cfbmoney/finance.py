@@ -51,6 +51,10 @@ MONEY_COLUMNS = [
   'football_participants',
   'football_head_coaches',
   'football_assistant_coaches',
+  'undergrad_enrollment',
+  'student_aid_men',
+  'student_aid_total',
+  'total_athletes',
   # Sourced outside EADA.
   'head_coach_pay',
   'head_coach_buyout',

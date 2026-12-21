@@ -573,3 +573,140 @@ def test_forecast_surprises_and_bowl_parity_charts_render(_figures_dir):
     plots.cfp_rounds_and_bowl_parity_chart(pd.DataFrame(), pd.DataFrame(), 2026)
     is None
   )
+
+
+def test_dimension_synthesis_charts_render(_figures_dir):
+  """NFL Draft, university scale and variance synthesis charts write PNGs."""
+  team_tbl = pd.DataFrame(
+    {
+      'school': [f'Team {i}' for i in range(14)],
+      'football_expenses': [10e6 + i * 6e6 for i in range(14)],
+      'picks_3yr': [0, 1, 2, 1, 3, 4, 2, 5, 6, 8, 12, 14, 18, 22],
+      'draft_resid': [(-1) ** i * 0.4 for i in range(14)],
+      'point_margin_per_game': [float(i - 6) * 2.5 for i in range(14)],
+    }
+  )
+  reload_df = pd.DataFrame(
+    {
+      'is_top_fifth': [True, True, True, False, False, False],
+      'margin_delta': [-1.0, 2.0, -3.0, -8.0, -11.0, -6.0],
+    }
+  )
+  p1 = plots.nfl_draft_vs_money_chart(
+    team_tbl, reload_df, {'r_spend_draft_3yr': 0.76, 'reload_p': 0.07}, 2026
+  )
+  assert p1 is not None and (_figures_dir / 'nfl_draft_vs_money.png').exists()
+
+  panel = pd.DataFrame(
+    {
+      'season': [2026] * 14,
+      'school': [f'Team {i}' for i in range(14)],
+      'conference': ['SEC'] * 8 + ['MAC'] * 6,
+      'sector': (
+        ['Public, 4-year or above'] * 10
+        + ['Private nonprofit, 4-year or above'] * 4
+      ),
+      'undergrad_enrollment': [
+        35_000,
+        28_000,
+        42_000,
+        22_000,
+        30_000,
+        18_000,
+        24_000,
+        16_000,
+        12_000,
+        20_000,
+        8_500,
+        6_000,
+        9_500,
+        7_200,
+      ],
+      'football_expenses': [12e6 + i * 6e6 for i in range(14)],
+      'football_net': [25e6 if i < 6 else 0.0 for i in range(14)],
+    }
+  )
+  p2 = plots.university_dimensions_chart(
+    panel, pd.DataFrame(), {'Team 10', 'Team 11'}, 2026
+  )
+  assert (
+    p2 is not None and (_figures_dir / 'university_dimensions.png').exists()
+  )
+
+  factors = pd.DataFrame(
+    [
+      {
+        'dimension': 'Football budget (log $)',
+        'stage': 'preseason',
+        'solo_r2': 0.21,
+        'delta_over_budget_tier': 0.0,
+      },
+      {
+        'dimension': 'Prior-season margin',
+        'stage': 'preseason',
+        'solo_r2': 0.30,
+        'delta_over_budget_tier': 0.12,
+      },
+      {
+        'dimension': 'QB passer rating (in-season)',
+        'stage': 'in_season',
+        'solo_r2': 0.56,
+        'delta_over_budget_tier': 0.36,
+      },
+    ]
+  )
+  betas = pd.DataFrame(
+    [
+      {
+        'model': 'preseason',
+        'feature': 'log_spend',
+        'label': 'Football budget',
+        'beta': 0.55,
+        'ci95': 0.25,
+      },
+      {
+        'model': 'preseason',
+        'feature': 'prior_margin',
+        'label': 'Prior margin',
+        'beta': 0.41,
+        'ci95': 0.12,
+      },
+      {
+        'model': 'full_season',
+        'feature': 'log_spend',
+        'label': 'Football budget',
+        'beta': 0.23,
+        'ci95': 0.18,
+      },
+      {
+        'model': 'full_season',
+        'feature': 'prior_margin',
+        'label': 'Prior margin',
+        'beta': 0.26,
+        'ci95': 0.08,
+      },
+      {
+        'model': 'full_season',
+        'feature': 'passer_rating',
+        'label': 'QB passer rating',
+        'beta': 0.51,
+        'ci95': 0.07,
+      },
+    ]
+  )
+  p3 = plots.what_explains_winning_chart(
+    factors,
+    betas,
+    {
+      'n': 260,
+      'first_season': 2024,
+      'last_season': 2025,
+      'preseason_r2': 0.367,
+      'full_r2': 0.742,
+      'unexplained_r2': 0.258,
+    },
+    2026,
+  )
+  assert (
+    p3 is not None and (_figures_dir / 'what_explains_winning.png').exists()
+  )

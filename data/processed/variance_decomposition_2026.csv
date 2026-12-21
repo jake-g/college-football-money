@@ -1,0 +1,8 @@
+dimension,stage,solo_r2,delta_over_budget_tier
+Football budget (log $),preseason,0.2058714123901827,0.0
+Power 4 + ND tier,preseason,0.09733273564125233,0.0
+NFL Draft pipeline (3-yr),preseason,0.11881885614917309,0.0009874092967787629
+Campus scale and sector,preseason,0.0739550605313426,0.004464014386751924
+Prior-season margin,preseason,0.2993089026789969,0.11843233235865958
+QB passer rating (in-season),in_season,0.5580874098192466,0.35623413392609926
+Schedule strength (opp win%),in_season,0.07053729678470577,0.21780677242552426

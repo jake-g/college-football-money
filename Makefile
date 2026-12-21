@@ -12,6 +12,12 @@ PY := .venv/bin/python
 SEASON ?= 2026
 SEASONS ?= 2023 2024 2025 2026
 WORKERS ?= 8
+TEAM ?=
+CONF ?=
+EVENT ?=
+DATE ?=
+INTERVAL ?= 5
+CYCLE ?= 0
 
 .PHONY: help
 help: ## Show this help
@@ -27,8 +33,16 @@ setup: ## Create .venv and install the package with dev tools
 	@echo "Ready. Next: make data"
 
 .PHONY: money
-money: ## Download federal EADA athletics finance filings
+money: ## Download federal EADA filings and NFL Draft picks
 	$(PY) -m cfbmoney money
+
+.PHONY: draft
+draft: ## Download nflverse NFL Draft picks by FBS school
+	$(PY) -m cfbmoney --season $(SEASON) draft
+
+.PHONY: news
+news: ## Fetch live ESPN CFB news intel archive
+	$(PY) -m cfbmoney --season $(SEASON) news
 
 .PHONY: fetch
 fetch: ## Pull this season's results and stats from ESPN
@@ -56,6 +70,32 @@ panel: ## Pool seasons and trend the correlation
 .PHONY: refresh
 refresh: ## Weekly in-season update (fetch fresh results + rebuild report)
 	$(PY) -m cfbmoney --season $(SEASON) --workers $(WORKERS) --predictor football_expenses refresh
+
+LIVE_FLAGS := $(if $(TEAM),--team "$(TEAM)") $(if $(CONF),--conference "$(CONF)") $(if $(EVENT),--event "$(EVENT)") $(if $(DATE),--date "$(DATE)") $(if $(filter-out 0,$(CYCLE)),--cycle $(CYCLE))
+
+.PHONY: live
+live: ## Live CFB console (opts: TEAM=, CONF=, EVENT=, DATE=, INTERVAL=5, CYCLE=0)
+	$(PY) -m cfbmoney --season $(SEASON) live --interval $(INTERVAL) $(LIVE_FLAGS)
+
+.PHONY: live-multi
+live-multi: ## Multi-game side-by-side live console (up to 4 games)
+	$(PY) -m cfbmoney --season $(SEASON) live --multi --interval $(INTERVAL) $(LIVE_FLAGS)
+
+.PHONY: live-cfp
+live-cfp: ## Stream College Football Playoff games live
+	$(PY) -m cfbmoney --season $(SEASON) live --cfp --interval $(INTERVAL) $(LIVE_FLAGS)
+
+.PHONY: live-ranked
+live-ranked: ## Stream Top-25 ranked games (pair with CYCLE=30 on Saturdays)
+	$(PY) -m cfbmoney --season $(SEASON) live --ranked --interval $(INTERVAL) $(LIVE_FLAGS)
+
+.PHONY: live-list
+live-list: ## List current FBS games with ESPN event IDs and budget gaps
+	$(PY) -m cfbmoney --season $(SEASON) live --list $(LIVE_FLAGS)
+
+.PHONY: live-once
+live-once: ## Print one live console snapshot and exit
+	$(PY) -m cfbmoney --season $(SEASON) live --once $(LIVE_FLAGS)
 
 .PHONY: format
 format: ## Auto-format and auto-fix

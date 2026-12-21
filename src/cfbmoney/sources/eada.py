@@ -77,6 +77,11 @@ _INST_COLUMNS: dict[str, str] = {
   'NUM_ASCOACH_MEN': 'num_asst_coaches_men',
   'RECRUITEXP_MEN': 'recruiting_expenses_men',
   'RECRUITEXP_TOTAL': 'recruiting_expenses_total',
+  'EFTotalCount': 'undergrad_enrollment',
+  'STUDENTAID_MEN': 'student_aid_men',
+  'STUDENTAID_TOTAL': 'student_aid_total',
+  'UNDUP_CT_PARTIC_MEN': 'total_athletes_men',
+  'UNDUP_CT_PARTIC_WOMEN': 'total_athletes_women',
 }
 
 
@@ -283,15 +288,19 @@ def _add_spending_metrics(frame: pd.DataFrame) -> pd.DataFrame:
     out['football_nonoperating_spend'] = (
       out['football_expenses'] - out['football_operating_expenses']
     )
+  if {'total_athletes_men', 'total_athletes_women'} <= set(out.columns):
+    out['total_athletes'] = (
+      out['total_athletes_men'].fillna(0)
+      + out['total_athletes_women'].fillna(0)
+    ).where(
+      out['total_athletes_men'].notna() | out['total_athletes_women'].notna()
+    )
   head = out.get('avg_head_coach_salary_men')
   assistant = out.get('avg_asst_coach_salary_men')
   if head is not None and assistant is not None:
     if {'num_head_coaches_men', 'num_asst_coaches_men'} <= set(out.columns):
       out['mens_coaching_payroll'] = (
         head * out['num_head_coaches_men']
-        + assistant * out['num_asst_coach_salary_men']
-        if 'num_asst_coach_salary_men' in out.columns
-        else head * out['num_head_coaches_men']
         + assistant * out['num_asst_coaches_men']
       )
   return out

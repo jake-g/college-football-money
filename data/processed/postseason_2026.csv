@@ -1,13 +1,13 @@
 season,game_id,date,bowl_name,is_cfp,cfp_round,completed,team_a,team_b,seed_a,seed_b,home_team,score_a,score_b,winner,loser,margin,neutral_site
-2026,401874403,2026-12-15T22:30Z,IS4S Salute to Veterans Bowl,False,,False,Tulsa,Kennesaw State,,,Tulsa,,,,,,True
-2026,401874404,2026-12-16T02:00Z,Frisco Football Classic,False,,False,North Texas,Buffalo,,,North Texas,,,,,,True
-2026,401932016,2026-12-17T00:30Z,TransPerfect San Juan Bowl,False,,False,Fresno State,South Alabama,,,Fresno State,,,,,,True
-2026,401874405,2026-12-18T16:00Z,CURE Auto Insurance Boca Raton Bowl,False,,False,Florida Atlantic,UConn,,,Florida Atlantic,,,,,,False
-2026,401874406,2026-12-18T19:30Z,Union Home Mortgage Gasparilla Bowl,False,,False,Alabama,Cincinnati,13.0,,Alabama,,,,,,True
-2026,401874295,2026-12-19T01:00Z,College Football Playoff First Round Game,True,First Round,False,BYU,Indiana,8.0,9.0,BYU,,,,,,False
-2026,401874296,2026-12-19T17:00Z,College Football Playoff First Round Game,True,First Round,False,Tennessee,Iowa,6.0,11.0,Tennessee,,,,,,False
-2026,401874297,2026-12-19T20:30Z,College Football Playoff First Round Game,True,First Round,False,Texas,Boise State,5.0,12.0,Texas,,,,,,False
-2026,401874298,2026-12-20T00:30Z,College Football Playoff First Round Game,True,First Round,False,Miami,Texas Tech,7.0,10.0,Miami,,,,,,False
+2026,401874403,2026-12-15T22:30Z,IS4S Salute to Veterans Bowl,False,,True,Tulsa,Kennesaw State,,,Tulsa,29.0,23.0,Tulsa,Kennesaw State,6.0,True
+2026,401874404,2026-12-16T02:00Z,Frisco Football Classic,False,,True,North Texas,Buffalo,,,North Texas,44.0,35.0,North Texas,Buffalo,9.0,True
+2026,401932016,2026-12-17T00:30Z,TransPerfect San Juan Bowl,False,,True,Fresno State,South Alabama,,,Fresno State,38.0,7.0,Fresno State,South Alabama,31.0,True
+2026,401874295,2026-12-19T01:00Z,College Football Playoff First Round Game,True,First Round,True,BYU,Indiana,8.0,9.0,BYU,31.0,21.0,BYU,Indiana,10.0,False
+2026,401874406,2026-12-18T19:30Z,Union Home Mortgage Gasparilla Bowl,False,,True,Alabama,Cincinnati,13.0,,Alabama,37.0,27.0,Alabama,Cincinnati,10.0,True
+2026,401874405,2026-12-18T16:00Z,CURE Auto Insurance Boca Raton Bowl,False,,True,Florida Atlantic,UConn,,,Florida Atlantic,17.0,42.0,UConn,Florida Atlantic,25.0,False
+2026,401874297,2026-12-19T20:30Z,College Football Playoff First Round Game,True,First Round,True,Texas,Boise State,5.0,12.0,Texas,44.0,18.0,Texas,Boise State,26.0,False
+2026,401874296,2026-12-19T17:00Z,College Football Playoff First Round Game,True,First Round,True,Tennessee,Iowa,6.0,11.0,Tennessee,24.0,25.0,Iowa,Tennessee,1.0,False
+2026,401874298,2026-12-20T00:30Z,College Football Playoff First Round Game,True,First Round,True,Miami,Texas Tech,7.0,10.0,Miami,35.0,33.0,Miami,Texas Tech,2.0,False
 2026,401874407,2026-12-21T16:00Z,Myrtle Beach Bowl,False,,False,Middle Tennessee,App State,,,Middle Tennessee,,,,,,True
 2026,401874408,2026-12-21T19:30Z,Famous Idaho Potato Bowl,False,,False,Texas State,Western Michigan,,,Texas State,,,,,,True
 2026,401874409,2026-12-22T18:30Z,Sanders Grossman Law Puerto Rico Bowl,False,,False,Miami (OH),Delaware,,,Miami (OH),,,,,,True
@@ -31,14 +31,14 @@ season,game_id,date,bowl_name,is_cfp,cfp_round,completed,team_a,team_b,seed_a,se
 2026,401874426,2026-12-30T02:00Z,Valero Alamo Bowl,False,,False,Oregon,Houston,17.0,18.0,Oregon,,,,,,True
 2026,401874427,2026-12-30T16:30Z,TaxSlayer Gator Bowl,False,,False,Auburn,Louisville,23.0,,Auburn,,,,,,True
 2026,401874428,2026-12-30T20:00Z,Liberty Mutual Music City Bowl,False,,False,Kentucky,Penn State,24.0,,Kentucky,,,,,,True
-2026,401874299,2026-12-31T00:30Z,College Football Playoff Quarterfinal at the Vrbo Fiesta Bowl,True,Quarterfinal,False,Utah,TBD,2.0,,Utah,,,,,,True
+2026,401874299,2026-12-31T00:30Z,College Football Playoff Quarterfinal at the Vrbo Fiesta Bowl,True,Quarterfinal,False,Utah,Miami,2.0,7.0,Utah,,,,,,True
 2026,401874429,2026-12-31T17:00Z,ReliaQuest Bowl,False,,False,Nebraska,Florida,,19.0,Nebraska,,,,,,True
 2026,401874396,2026-12-31T19:00Z,Old El Paso Sun Bowl,False,,False,UCLA,SMU,15.0,,UCLA,,,,,,True
 2026,401874430,2026-12-31T20:45Z,Las Vegas Bowl,False,,False,Ole Miss,USC,21.0,12.0,Ole Miss,,,,,,True
 2026,401874431,2027-01-01T00:30Z,Kinder's Texas Bowl,False,,False,Missouri,Baylor,,,Missouri,,,,,,True
-2026,401874320,2027-01-01T17:00Z,College Football Playoff Quarterfinal at the Goodyear Cotton Bowl Classic,True,Quarterfinal,False,Notre Dame,TBD,3.0,,Notre Dame,,,,,,True
-2026,401874342,2027-01-01T21:00Z,College Football Playoff Quarterfinal at the Chick-fil-A Peach Bowl,True,Quarterfinal,False,Georgia,TBD,1.0,,Georgia,,,,,,True
-2026,401874321,2027-01-02T01:00Z,College Football Playoff Quarterfinal at the Rose Bowl Presented by Prudential,True,Quarterfinal,False,Wake Forest,TBD,4.0,,Wake Forest,,,,,,True
+2026,401874320,2027-01-01T17:00Z,College Football Playoff Quarterfinal at the Goodyear Cotton Bowl Classic,True,Quarterfinal,False,Notre Dame,Iowa,3.0,11.0,Notre Dame,,,,,,True
+2026,401874342,2027-01-01T21:00Z,College Football Playoff Quarterfinal at the Chick-fil-A Peach Bowl,True,Quarterfinal,False,Georgia,BYU,1.0,8.0,Georgia,,,,,,True
+2026,401874321,2027-01-02T01:00Z,College Football Playoff Quarterfinal at the Rose Bowl Presented by Prudential,True,Quarterfinal,False,Wake Forest,Texas,4.0,5.0,Wake Forest,,,,,,True
 2026,401874432,2027-01-02T17:00Z,Ethos Citrus Bowl,False,,False,Wisconsin,Oklahoma,25.0,14.0,Wisconsin,,,,,,True
 2026,401874433,2027-01-02T20:30Z,SERVPRO First Responder Bowl,False,,False,Louisiana Tech,Memphis,,,Louisiana Tech,,,,,,True
 2026,401923399,2027-01-02T21:30Z,Snoop Dogg Arizona Bowl,False,,False,North Dakota State,Ohio,,,North Dakota State,,,,,,True

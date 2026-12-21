@@ -1,24 +1,24 @@
 # Money vs winning: the 2026 college football season
 
-_Generated 2026-12-07 19:16. Season 2026, through championship week (week 14; 13-week regular season)._
+_Generated 2026-12-20 19:02. Season 2026, through CFP First Round and early bowls (week 15; 13-week regular season)._
 
 > [!WARNING]
-> In-progress season: teams have played 11-13 games. Conference championships are complete and bowl/playoff games remain, so the 2026 numbers are nearly final, but completed seasons (2023-25) still carry the weight.
+> In-progress season: teams have played 12-13 games. Regular season and conference championships are complete and 9 of 44 postseason games (including 4 CFP) are final, so the 2026 numbers are nearly final, but completed seasons (2023-25) still carry the weight.
 
 ## Summary
 
-**Since week 13**
+**Since week 14**
 
-| 2026 against completed seasons, same point | Week 13 | Week 14 | Verdict |
+| 2026 against completed seasons, same point | Week 14 | Week 15 | Verdict |
 | --- | ---: | ---: | --- |
 | Money correlation, r to date | +0.41 | +0.41 | in line with past seasons, as before |
-| Richer side wins, conference games | 57.8% vs 61.0% (p = 0.19) | 57.8% vs 61.1% (p = 0.18) | within noise both weeks |
-| Upsets in budget mismatches | 8.3% vs 16.6% (p = 0.03) | 9.1% vs 16.5% (p = 0.04) | suggestive, steady |
+| Richer side wins, conference games | 57.8% vs 61.1% (p = 0.18) | 57.8% vs 61.1% (p = 0.18) | within noise both weeks |
+| Upsets in budget mismatches | 9.1% vs 16.5% (p = 0.04) | 9.1% vs 16.5% (p = 0.04) | suggestive, steady |
 
-_p < 0.01 is clear, below 0.1 suggestive, otherwise within noise. Week 13 is replayed with today's method, so it can differ from what was printed then._
+_p < 0.01 is clear, below 0.1 suggestive, otherwise within noise. Week 14 is replayed with today's method, so it can differ from what was printed then._
 
-- **1 new upset in a budget mismatch:** Wake Forest over Miami.
-- **Championship weekend:** richer finalists went 6-4 (60.0%; 2-2 in Power 4; 6 decided by one score).
+- **CFP First Round (4 final):** bigger budgets are 2-2 (2-0 in 2x+ mismatches).
+- **Opening-wave bowls (5 final):** bigger budgets are 5-0 (100.0%).
 
 **What 2026 is showing**
 
@@ -35,7 +35,7 @@ _p < 0.01 is clear, below 0.1 suggestive, otherwise within noise. Week 13 is rep
 - **Out-spending your own conference pays as much as raw dollars** (r = +0.41 within leagues, +0.43 nationally).
 - **The return is concentrated at the top.** The richest fifth of FBS wins 66.7% of its games, the next fifth 56.5%.
 - **No November surge.** The richer side wins conference games at the same rate late in the season as early.
-- **Non-playoff bowls are coin flips for money.** The bigger budget won 52.4% of 103 bowls in 2023-25 (48.0% in 2x+ bowl mismatches vs 83.5% in regular season, p < 0.01), against 87.5% in CFP First Round (64.0% across all CFP games).
+- **Non-playoff bowls are coin flips for money.** The bigger budget won 54.6% of 108 bowls in 2023-26 (50.0% in 2x+ bowl mismatches vs 83.5% in regular season, p < 0.01), against 75.0% in CFP First Round (62.1% across all CFP games).
 
 **What else makes a good team?**
 
@@ -45,6 +45,9 @@ _p < 0.01 is clear, below 0.1 suggestive, otherwise within noise. Week 13 is rep
 - **No single spending line stands out**, head coach pay included: none adds signal once total spending is known.
 - **15 coaches were fired or resigned in 2026**, led by ~$148.6M in Power 4 buyouts; 14 of 15 missed their budget (median -8.1 pts/g vs forecast, p < 0.01).
 - **Getting richer has not paid off quickly.** Budget changes between 2023 and 2025 correlate r = -0.05 with margin changes.
+- **Money buys NFL Draft talent (r = +0.77) and cushions the reload.** Same-roster NFL draft output tracks margin at r = +0.56 and explains the budget residual (r = +0.39). After losing 5+ April picks, top-fifth budgets moved -0.8 pts/g vs -9.8 for the rest of FBS (suggestive, p = 0.07).
+- **Campus size works through the budget, not on its own.** Enrollment tracks spending at r = +0.50, yet 18 private schools spend a median $41.7M on 8,876 undergrads (half the public median of 19,972).
+- **All dimensions combined explain 37% preseason and 74% in-season.** Before kickoff only budget and prior-season margin hold independent signal; adding QB passer rating and schedule strength doubles explanatory power, leaving 26% to game-day execution and noise.
 
 **Luck, close games and crowds**
 
@@ -77,14 +80,14 @@ _p < 0.01 is clear, below 0.1 suggestive, otherwise within noise. Week 13 is rep
 Money always looks strongest in September, when schedules are full of mismatches, so each season is read at the same point, next to where it finished.
 
 > [!NOTE]
-> Once the regular season finishes, seasons line up by stage past its end: championship week (week 14) of 2026 is read against week 14 of 2023 and week 15 of 2024 and 2025.
+> Once the regular season finishes, seasons line up by stage past its end: week 15 of 2026 is read against week 15 of 2023 and week 16 of 2024 and 2025.
 
 | Season | Through week | Games per team | r to date | Final r | Richer team wins, conf games | Final |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 2023 | 14 | 12.2 | +0.42 | +0.42 | 63.9% (525) | 63.9% |
-| 2024 | 15 | 12.1 | +0.48 | +0.48 | 60.6% (515) | 60.6% |
-| 2025 | 15 | 12.1 | +0.43 | +0.43 | 58.8% (534) | 58.8% |
-| 2026 (in progress) | 14 | 12.1 | +0.41 | - | 57.8% (562) | - |
+| 2023 | 15 | 12.2 | +0.42 | +0.42 | 63.9% (525) | 63.9% |
+| 2024 | 16 | 12.1 | +0.48 | +0.48 | 60.6% (515) | 60.6% |
+| 2025 | 16 | 12.1 | +0.43 | +0.43 | 58.8% (534) | 58.8% |
+| 2026 (in progress) | 15 | 12.2 | +0.41 | - | 57.8% (562) | - |
 
 - **r = +0.41**, in line with 2023-25 at the same point (+0.42 to +0.48).
 - **Conference games:** the richer side has won 57.8% against 61.1% in 2023-25. Within noise (Fisher exact p = 0.18).
@@ -181,16 +184,27 @@ Final Selection Sunday CFP rankings and actual playoff brackets paired with each
 | 11 | Iowa | Big Ten | 10-2 | $50.9M | 26 | +16.8 | First-round visitor |
 | 12 | Boise State | Pac-12 | 11-2 | $25.8M | 70 | +12.2 | First-round visitor (auto-bid) |
 
-**2026 CFP First-Round campus matchups**
+**2026 CFP First-Round campus results**
 
-| Host (higher seed) | Budget | Visitor (lower seed) | Budget | Gap | Budget edge |
+| Host (higher seed) | Budget | Visitor (lower seed) | Budget | Gap | Result |
 | --- | ---: | --- | ---: | ---: | --- |
-| #5 Texas (10-3) | $70.4M | #12 Boise State (11-2) | $25.8M | 2.73x | 2x+ mismatch (Texas) |
-| #6 Tennessee (10-2) | $61.2M | #11 Iowa (10-2) | $50.9M | 1.20x | Peer (Tennessee) |
-| #7 Miami (11-2) | $88.1M | #10 Texas Tech (11-2) | $39.7M | 2.22x | 2x+ mismatch (Miami) |
-| #8 BYU (10-2) | $44.6M | #9 Indiana (11-2) | $50.2M | 1.13x | Visitor richer (Indiana) |
+| #5 Texas (10-3) | $70.4M | #12 Boise State (11-2) | $25.8M | 2.73x | **Texas 44-18** (richer won) |
+| #6 Tennessee (10-2) | $61.2M | #11 Iowa (10-2) | $50.9M | 1.20x | **Iowa 25-24** (smaller budget won) |
+| #7 Miami (11-2) | $88.1M | #10 Texas Tech (11-2) | $39.7M | 2.22x | **Miami 35-33** (richer won) |
+| #8 BYU (10-2) | $44.6M | #9 Indiana (11-2) | $50.2M | 1.13x | **BYU 31-21** (smaller budget won) |
 
-- **First-Round setup:** 2 of 4 campus matchups cross the 2x budget-mismatch bar; the richer side went 7 of 8 (87.5%) in prior CFP First-Round campus games and 3-0 in 2x+ CFP mismatches.
+- **First-Round results:** bigger budgets are 2-2 across 4 completed 2026 games; 2x+ CFP mismatches are now 5-0 all-time while peer games (<2x) split to the cheaper side.
+
+**2026 CFP Quarterfinals (Dec 30 - Jan 1)**
+
+| Bowl | Date | Bye team | Budget | Opponent | Budget | Gap | Notes |
+| --- | :---: | --- | ---: | --- | ---: | ---: | --- |
+| Vrbo Fiesta Bowl | 2026-12-30 | Utah | $41.4M | Miami | $88.1M | 2.13x | Utah: QB/roster portal exit |
+| Chick-fil-A Peach Bowl | 2027-01-01 | Georgia | $71.1M | BYU | $44.6M | 1.60x | - |
+| Goodyear Cotton Bowl Classic | 2027-01-01 | Notre Dame | $93.3M | Iowa | $50.9M | 1.83x | - |
+| Rose Bowl | 2027-01-01 | Wake Forest | $39.4M | Texas | $70.4M | 1.79x | Wake Forest: coach poached; interim CFP coach |
+
+- **Quarterfinal economics:** median gap is 1.81x (1 crosses the 2x mismatch bar); in 2 of 4 matchups the lower-seeded First-Round winner outspends the bye team (Miami over bye Utah at 2.13x and Texas over bye Wake Forest at 1.79x).
 
 ![cfp bracket 2026](figures/cfp_bracket_2026.png)
 
@@ -289,7 +303,7 @@ The national correlation blends two contests: **non-conference** games (often Po
 | 2023 | 202 | 71.8% | 541 | 63.9% | +0.15 | +0.35 |
 | 2024 | 212 | 78.2% | 540 | 60.6% | +0.16 | +0.41 |
 | 2025 | 203 | 74.2% | 559 | 58.8% | +0.12 | +0.34 |
-| 2026 (in progress) | 188 | 78.7% | 586 | 57.8% | +0.12 | +0.31 |
+| 2026 (in progress) | 188 | 78.7% | 587 | 57.8% | +0.12 | +0.31 |
 
 - **The bigger budget wins 74.7% of non-conference FBS games and 61.1% of conference games** (completed seasons).
 - **Inside a league, margin tracks spending relative to the league median (r = +0.36) more than raw dollars (r = +0.14).**
@@ -313,39 +327,52 @@ If money buys depth, the richer side should win more conference games late in th
 
 ### Bowls versus playoffs: does money win in December?
 
-Every completed FBS-vs-FBS bowl and playoff game in 2023-25, split into non-playoff bowls and College Football Playoff rounds:
+Every completed FBS-vs-FBS bowl and playoff game in 2023-26, split into non-playoff bowls and College Football Playoff rounds:
 
 | Season | Non-playoff bowls | Richer wins (bowls) | CFP games | Richer wins (CFP) |
 | ---: | ---: | ---: | ---: | ---: |
 | 2023 | 37 | 54.1% (20) | 3 | 33.3% (1) |
 | 2024 | 33 | 51.5% (17) | 11 | 81.8% (9) |
 | 2025 | 33 | 51.5% (17) | 11 | 54.5% (6) |
+| 2026 | 5 | 100.0% (5) | 4 | 50.0% (2) |
 
-- **Non-playoff bowls are a coin flip for money:** 52.4% across 103 games (binomial p = 0.69; lower than conference play, suggestive at Fisher exact p = 0.096).
-- **Even 2x+ budget mismatches collapse in non-playoff bowls (clear):** the richer side won 48.0% (12 of 25, binomial p = 1.00) against 83.5% (348 of 417) in regular-season mismatches (Fisher exact p < 0.01). Opt-outs, portal exits and coaching turnover wipe out the regular-season mismatch edge.
-- **CFP games lean richer (64.0%, 16 of 25, within noise).** First-Round campus games went 87.5% (7 of 8); 2x+ CFP mismatches are 3-0.
+- **Non-playoff bowls are a coin flip for money:** 54.6% across 108 games (binomial p = 0.39; lower than conference play, within noise at Fisher exact p = 0.19).
+- **Even 2x+ budget mismatches collapse in non-playoff bowls (clear):** the richer side won 50.0% (13 of 26, binomial p = 1.00) against 83.5% (348 of 417) in regular-season mismatches (Fisher exact p < 0.01). Opt-outs, portal exits and coaching turnover wipe out the regular-season mismatch edge.
+- **CFP games lean richer (62.1%, 18 of 29, within noise).** First-Round campus games went 75.0% (9 of 12); 2x+ CFP mismatches are 5-0.
 
-**CFP money edge by playoff round (2023-25)**
+**CFP money edge by playoff round (2023-26)**
 
 | CFP round | Games | Richer wins | Richer win% | Median budget gap | Mean margin |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| First Round | 8 | 7 | 87.5% | 1.61x | 17.8 |
+| First Round | 12 | 9 | 75.0% | 1.61x | 15.1 |
 | Quarterfinal | 8 | 5 | 62.5% | 1.46x | 16.4 |
 | Semifinal | 6 | 4 | 66.7% | 1.27x | 11.3 |
 | National Championship | 3 | 0 | 0.0% | 1.05x | 12.7 |
+
+**2026 non-playoff bowl results so far (5 final)**
+
+| Bowl | Winner | Budget | Defeated | Budget | Score | Gap | Richer won? | Notes |
+| --- | --- | ---: | --- | ---: | :---: | ---: | :---: | --- |
+| Frisco Football Classic | North Texas | $15.4M | Buffalo | $14.1M | 44-35 | 1.09x | Yes | - |
+| IS4S Salute to Veterans Bowl | Tulsa | $20.7M | Kennesaw State | $11.5M | 29-23 | 1.80x | Yes | - |
+| TransPerfect San Juan Bowl | Fresno State | $17.7M | South Alabama | $13.9M | 38-7 | 1.27x | Yes | Fresno State: coach poached |
+| CURE Auto Insurance Boca Raton Bowl | UConn | $20.5M | Florida Atlantic | $19.3M | 42-17 | 1.06x | Yes | Florida Atlantic: coach poached |
+| Union Home Mortgage Gasparilla Bowl | Alabama | $81.5M | Cincinnati | $30.4M | 37-27 | 2.68x | Yes | Alabama: QB/roster portal exit; Cincinnati: coach fired |
+
+- **Opening-wave 2026 bowls:** bigger budgets are 5-0 (100.0%) across the first 5 priced bowls; ~30 bowls remain to test whether the historical coin flip reasserts itself.
 
 **2026 non-playoff bowl slate: biggest budget gaps**
 
 Across 34 priced 2026 bowls, the median budget gap is **1.33x** and only **5 of 34** (14.7%) cross 2x — a live test of the historical coin flip in December bowl mismatches:
 
-| Bowl | Richer team | Budget | Opponent | Budget | Gap |
-| --- | --- | ---: | --- | ---: | ---: |
-| JLab Birmingham Bowl | South Carolina (6-6) | $55.9M | East Carolina (7-5) | $16.5M | 3.39x |
-| Wasabi Fenway Bowl | Pittsburgh (6-6) | $47.1M | James Madison (9-3) | $16.9M | 2.80x |
-| Union Home Mortgage Gasparilla Bowl | Alabama (9-3) | $81.5M | Cincinnati (6-6) | $30.4M | 2.68x |
-| Valero Alamo Bowl | Oregon (8-4) | $60.8M | Houston (9-3) | $23.3M | 2.61x |
-| Pop-Tarts Bowl | Clemson (8-4) | $81.1M | Oklahoma State (8-4) | $32.8M | 2.47x |
-| SERVPRO First Responder Bowl | Memphis (8-4) | $22.0M | Louisiana Tech (9-4) | $11.1M | 1.98x |
+| Bowl | Richer team | Budget | Opponent | Budget | Gap | Status |
+| --- | --- | ---: | --- | ---: | ---: | --- |
+| JLab Birmingham Bowl | South Carolina (6-6) | $55.9M | East Carolina (7-5) | $16.5M | 3.39x | Dec 29 |
+| Wasabi Fenway Bowl | Pittsburgh (6-6) | $47.1M | James Madison (9-3) | $16.9M | 2.80x | Dec 26 |
+| Union Home Mortgage Gasparilla Bowl | Alabama (9-3) | $81.5M | Cincinnati (6-6) | $30.4M | 2.68x | **Alabama 37-27** (richer) |
+| Valero Alamo Bowl | Oregon (8-4) | $60.8M | Houston (9-3) | $23.3M | 2.61x | Dec 29 |
+| Pop-Tarts Bowl | Clemson (8-4) | $81.1M | Oklahoma State (8-4) | $32.8M | 2.47x | Dec 29 |
+| SERVPRO First Responder Bowl | Memphis (8-4) | $22.0M | Louisiana Tech (9-4) | $11.1M | 1.98x | Jan 2 |
 
 ![postseason money edge](figures/postseason_money_edge.png)
 
@@ -506,15 +533,15 @@ Verified total pay is on file for **99 of 138 teams**: public universities under
 
 #### The 2026 coaching carousel: buyouts and budget misses
 
-- **Schools fired coaches who missed their budget (clear):** the 15 fired or resigned coaches ran a median -8.1 pts/g against preseason forecast (retained: +0.0, Mann-Whitney p < 0.01) and -7.2 pts/g against budget (retained: +0.3, clear, p < 0.01); 14 of 15 finished below their budget line.
-- **Power Four buyout bill: ~$148.6M across 8 firings** (plus 7 Group of Six departures and 4 coaches poached by other programs).
+- **Schools fired coaches who missed their budget (clear):** the 15 fired or resigned coaches ran a median -8.1 pts/g against preseason forecast (retained: -0.1, Mann-Whitney p < 0.01) and -7.2 pts/g against budget (retained: +0.1, clear, p < 0.01); 14 of 15 finished below their budget line.
+- **Power Four buyout bill: ~$148.6M across 8 firings** (plus 7 Group of Six departures and 7 coaches poached by other programs).
 
 **2026 Power Four coaching changes and buyouts**
 
 | School | Outgoing | Buyout | Record | vs forecast | Hired |
 | --- | --- | ---: | :---: | ---: | --- |
 | Florida State | Mike Norvell | $51.0M | 5-7 | -11.2 | Glenn Schumann |
-| Michigan | Kyle Whittingham | $24.8M | 6-6 | -9.1 | TBD |
+| Michigan | Kyle Whittingham | $24.8M | 6-6 | -9.1 | Jake Dickert |
 | TCU | Sonny Dykes | $20.0M | 5-7 | -5.7 | Jason Eck |
 | California | Tosh Lupoi | $14.8M | 4-8 | -13.6 | Ron Rivera |
 | Baylor | Dave Aranda | $12.0M | 6-6 | +5.8 | Jeff Traylor |
@@ -522,15 +549,126 @@ Verified total pay is on file for **99 of 138 teams**: public universities under
 | Maryland | Mike Locksley | $9.9M | 4-8 | -8.1 | Lance Taylor |
 | Cincinnati | Scott Satterfield | $5.8M | 6-6 | -9.2 | Jay Hill |
 
-- **Poached by another program (4):** Zach Kittley (Florida Atlantic to UTSA), Jeff Traylor (UTSA to Baylor), Jason Eck (New Mexico to TCU) and Lance Taylor (Western Michigan to Maryland).
-- **Group of Six openings (7):** Colorado State, New Mexico State, Arkansas State, Eastern Michigan, UTEP, Sam Houston and Akron (Colorado State dismissed Jim Mora Jr. for cause).
+**Poached head coaches and domino hires (7)**
+
+| School | Outgoing coach | Left for / notes | Hired |
+| --- | --- | --- | --- |
+| Wake Forest | Jake Dickert | Michigan; barred from CFP (Justin Kramer interim) | Matt Entz |
+| Florida Atlantic | Zach Kittley | UTSA; hired Miami OC | Shannon Dawson |
+| UTSA | Jeff Traylor | Baylor | Zach Kittley |
+| Fresno State | Matt Entz | Wake Forest (Nick Benedetto interim) | TBD |
+| New Mexico | Jason Eck | TCU (5-yr $1.5M/yr hire) | Sonny Cumbie |
+| Western Michigan | Lance Taylor | Maryland; hired former LSU/ND HC (5-yr) | Brian Kelly |
+| Louisiana Tech | Sonny Cumbie | New Mexico; DC promoted | Luke Olson |
+
+- **Group of Six dismissals and hires (7):** Colorado State (Brent Vigen), New Mexico State (Philip Vigil), Arkansas State (Colby Carthel), Eastern Michigan (Donté Williams), UTEP (Bobby Petrino), Sam Houston (Matt Powledge) and Akron (Tim Tyrrell) (Colorado State dismissed Jim Mora Jr. for cause).
 
 ![coaching carousel 2026](figures/coaching_carousel_2026.png)
+
+#### Postseason disruptions, QB drama and 2026 governance
+
+Key 2026 December off-field disruptions affecting playoff teams, bowl rosters and program budgets (tracked alongside the live ESPN news archive in `data/processed/news_intel_2026.csv`):
+
+| Date | Program | Category | Development | Postseason impact |
+| :---: | --- | --- | --- | --- |
+| 2026-12-11 | Wake Forest | CFP coaching | Jake Dickert poached by Michigan (6-yr ~$64M) and barred from coaching CFP | Rose Bowl (CFP Quarterfinal vs Texas) |
+| 2026-12-17 | Texas Tech | QB legal / TRO | QB Thomas Castellanos cleared for CFP via Texas court TRO after forfeit threat | CFP First Round at Miami (L 33-35 2OT) |
+| 2026-12-19 | Fresno State | Bowl coaching | Matt Entz hired by Wake Forest right after winning San Juan Bowl (38-7) | TransPerfect San Juan Bowl (W 38-7 vs South Alabama) |
+| 2026-12-20 | NCAA / Congress | Governance / Cap | Congress passes Protect College Sports Act (Senate 71-27 Dec 20; House 218-205 Dec 15) | All FBS |
+| 2026-12-08 | College Sports Commission | Governance / Cap | CSC sets 2026-27 direct revenue-sharing cap at $21.58M per school | All FBS |
+| 2026-12-07 | Ohio State | Opt-out | Ohio State (8-4) and Michigan (6-6) both decline bowl invitations | Declined bowl invitation |
+| 2026-12-15 | Oklahoma State | Opt-out | QB Drew Mestemaker opts out of Pop-Tarts Bowl for 2027 NFL Draft | Pop-Tarts Bowl (vs Clemson) |
+| 2026-12-15 | Missouri | Opt-out | QB Austin Simmons opts out of Texas Bowl for 2027 NFL Draft | Texas Bowl |
+| 2026-12-16 | Minnesota | Portal / QB | QB Drake Lindsey skipping Cactus Bowl to enter Jan 4-13 transfer portal | Cactus Bowl |
+| 2026-12-16 | Memphis | Portal / QB | QB Marcus Stokes skipping First Responder Bowl to enter transfer portal | SERVPRO First Responder Bowl |
+| 2026-12-16 | Alabama | Portal / QB | QB Austin Mack enters transfer portal ahead of Gasparilla Bowl | Gasparilla Bowl (W 37-27 vs Cincinnati) |
+| 2026-12-14 | NC State | Portal / QB | Starting QB CJ Bailey expected to enter transfer portal after coaching change | Not bowl eligible (5-7) |
+| 2026-12-18 | Utah | Portal / QB | No. 2 seed Utah absorbs early portal departures during CFP bye week | Fiesta Bowl (CFP Quarterfinal) |
+| 2026-12-14 | Pittsburgh | Portal / QB | QB Mason Heintschel signs retention deal to stay at Pitt post-ACL | Wasabi Fenway Bowl (vs James Madison) |
+
+- **Automated ESPN news tracker (`cfbmoney news`):** archived 72 articles (38 playoff/bowl, 6 coaching, 5 portal/QB, 4 NIL/governance) for cross-checking late-breaking roster and staff changes.
+
+### The NFL Draft pipeline: buying pros and buying the reload
+
+Open-source `nflverse` NFL Draft picks (2018-2026) joined to every FBS program test two questions: does money buy NFL talent, and who reloads after losing players to the draft? Full per-school table: `data/processed/nfl_draft_pipeline_2026.csv`.
+
+- **Money buys NFL Draft talent far more tightly than wins (2023-25, n = 394):** log spending correlates **r = +0.77** with 3-year draft capital (p < 0.01) and r = +0.67 with next-April picks.
+- **Same-roster NFL talent explains the budget residual (clear):** next-April draft capital tracks margin at **r = +0.56** (above spending alone) and survives controlling for budget and tier (draft t = +8.8, p < 0.01; budget t = +4.7, clear). Programs that beat their budget on the field also beat their budget in draft picks (residual r = +0.39, p < 0.01).
+- **Money cushions the post-draft reload (suggestive):** across 53 team-seasons losing 5+ players to the April draft, top-fifth budgets (n = 45, median 7 picks lost) shifted **-0.8 pts/g** next season, against **-9.8 pts/g** for the rest of FBS (n = 8, Mann-Whitney p = 0.07).
+
+**NFL Draft efficiency vs budget (2024-2026 picks)**
+
+| Group | Program | Conf | Football exp | 3-yr picks | 1st rd | Draft capital | 2026 margin/g |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Over-developer | North Dakota State | Mountain West | $8.4M | 4 | 1 | 70.5 | +12.6 |
+| Over-developer | Toledo | MAC | $12.6M | 4 | 1 | 103.7 | +11.2 |
+| Over-developer | Western Kentucky | Conference USA | $11.0M | 2 | 0 | 28.6 | -9.4 |
+| Over-developer | Western Michigan | MAC | $11.4M | 2 | 0 | 26.5 | +7.8 |
+| Over-developer | Bowling Green | MAC | $11.0M | 1 | 0 | 19.2 | -9.8 |
+| Over-developer | Marshall | Sun Belt | $13.6M | 3 | 0 | 25.8 | -6.6 |
+| Under-developer | South Florida | American | $33.4M | 0 | 0 | 0.0 | +6.2 |
+| Under-developer | Michigan State | Big Ten | $48.2M | 4 | 0 | 2.2 | -6.6 |
+| Under-developer | Nebraska | Big Ten | $70.6M | 3 | 0 | 8.7 | +11.1 |
+| Under-developer | Baylor | Big 12 | $41.1M | 2 | 0 | 1.9 | +8.3 |
+| Under-developer | Syracuse | ACC | $42.1M | 4 | 0 | 3.2 | -0.8 |
+| Under-developer | SMU | ACC | $45.3M | 3 | 0 | 6.1 | +5.2 |
+
+![nfl draft vs money](figures/nfl_draft_vs_money.png)
+
+### University scale and public versus private economics
+
+Federal EADA filings also report full-time undergraduate enrollment, public/private status and football net surpluses, separating campus scale from raw spending:
+
+| Tier and sector | Teams | Median undergrads | Median football exp | Median net surplus | Balanced books | Football % of dept | Mean margin |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Power 4 + ND (Public) | 54 | 29,130 | $48.7M | +$28.9M | 18.5% | 30.0% | +5.2 |
+| Power 4 + ND (Private) | 14 | 9,380 | $44.3M | +$4.8M | 42.9% | 30.9% | +7.6 |
+| Group of Six (Public) | 63 | 14,825 | $13.2M | $0.0M | 76.2% | 29.4% | -0.6 |
+| Group of Six (Private) | 4 | 6,016 | $21.7M | $0.0M | 75.0% | 34.5% | +2.9 |
+
+- **Enrollment buys budget, not wins directly:** campus size tracks spending at r = +0.50 and margin at r = +0.20, yet controlling for budget enrollment adds no independent signal (t = -1.6, p = 0.11; budget t = +8.4).
+- **Power 4 public flagships run football as a cash engine:** median football surplus is **+$28.9M** (only 18.5% book balanced ledgers), against **+$4.8M** for Power 4 privates (42.9% balanced) and ~$0M for Group of Six programs (75%+ balanced via institutional subsidies).
+
+**Small-campus spenders (<15,000 undergrads, 2026)**
+
+| Program | Conf | Sector | Undergrads | Football exp | Record | Margin/g |
+| --- | --- | --- | ---: | ---: | :---: | ---: |
+| Notre Dame | FBS Independents | Private | 8,805 | $93.3M | 11-1 | +26.1 |
+| Miami | ACC | Private | 12,566 | $88.1M | 11-2 | +21.7 |
+| TCU | Big 12 | Private | 10,846 | $59.6M | 5-7 | +3.3 |
+| Duke | ACC | Private | 6,418 | $47.4M | 7-5 | +11.2 |
+| SMU | ACC | Private | 7,145 | $45.3M | 7-5 | +5.2 |
+| Vanderbilt | SEC | Private | 7,166 | $44.1M | 4-8 | -7.8 |
+| Syracuse | ACC | Private | 14,961 | $42.1M | 5-7 | -0.8 |
+| Boston College | ACC | Private | 9,812 | $41.2M | 5-7 | -8.5 |
+| Baylor | Big 12 | Private | 14,554 | $41.1M | 6-6 | +8.3 |
+| Wake Forest | ACC | Private | 5,413 | $39.4M | 12-1 | +25.9 |
+
+![university dimensions](figures/university_dimensions.png)
 
 ### Does getting richer help?
 
 - **Budget changes do not track margin changes**: r = -0.05 between each school's 2023-to-2025 budget change (median +7%) and its margin change (p = 0.59, n = 130).
 - Money seems to work through scale built over years (facilities, staff depth, recruiting pipelines). A 2-year window is short: read this as no quick payoff yet.
+
+### Putting it all together: what actually explains winning?
+
+Every dimension in this report tested on one complete-case sample (2024-25 completed seasons, n = 260 team-seasons) — separating preseason inputs known before kickoff from in-season play (table: `data/processed/variance_decomposition_2026.csv`):
+
+| Dimension | Timing | Standalone R² | Added over Budget + Tier | Full-model β | Full-model p |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Football budget (log $) | Preseason | 20.6% | baseline | +0.23 | 0.014 |
+| Power 4 + ND tier | Preseason | 9.7% | baseline | +0.08 | 0.30 |
+| NFL Draft pipeline (3-yr) | Preseason | 11.9% | +0.1 pp | +0.03 | 0.63 |
+| Campus scale and sector | Preseason | 7.4% | +0.4 pp | -0.03 | 0.58 |
+| Prior-season margin | Preseason | 29.9% | +11.8 pp | +0.26 | <0.01 |
+| QB passer rating (in-season) | In-season | 55.8% | +35.6 pp | +0.51 | <0.01 |
+| Schedule strength (opp win%) | In-season | 7.1% | +21.8 pp | -0.35 | <0.01 |
+
+- **Preseason ceiling (36.7% R²):** Budget + Power tier explain 24.5%, and adding prior-season margin lifts that to 36.7%; in the joint preseason model only Football budget (log $) and Prior-season margin clear the p < 0.01 bar while trailing draft history and campus scale add under 0.5 pp.
+- **In-season reality (74.2% R²):** adding QB passer rating and schedule strength doubles variance explained; the remaining **25.8%** lives in defense, turnovers, injuries, coaching adjustments and close-game luck.
+
+![what explains winning](figures/what_explains_winning.png)
 
 ## 4. Luck, close games and crowds
 
@@ -685,7 +823,7 @@ Several leavers show modest gains because they joined on reduced media shares wh
 
 | School | Move | Effective | Revenue change | Point margin change |
 | --- | --- | ---: | ---: | ---: |
-| Army | FBS Independents to American | 2024 | not yet filed | +8.0 |
+| Army | FBS Independents to American | 2024 | not yet filed | +7.9 |
 | Oklahoma | Big 12 to SEC | 2024 | +1.1% | -14.2 |
 | SMU | American to ACC | 2024 | +41.8% | -11.5 |
 | Texas | Big 12 to SEC | 2024 | -14.4% | -4.2 |
@@ -721,22 +859,23 @@ Mean time zones crossed per away game, before and after the move. Home margin is
 
 ## 6. Roster economics: NIL, revenue sharing and the portal
 
-Under the *House v. NCAA* settlement, schools may share up to ~$20.5M in athletics revenue with athletes in 2025-26 (~$21.32M in 2026-27).
+Under the *House v. NCAA* settlement, schools may share up to ~$20.5M in athletics revenue with athletes in 2025-26; the College Sports Commission set the 2026-27 direct revenue-sharing cap at **$21.58M** per school.
 
 > [!IMPORTANT]
 > Caps and 247Sports talent composites are public; **per-school football allocations and NIL collective payrolls are not.** Those columns (`football_allocation_est`, `roster_payroll_est`) stay blank rather than estimated.
 
 | Data point | Reported figure | Scope | Confidence | Source |
 | :--- | :--- | :--- | :--- | :--- |
-| Revenue-share cap | ~$20.5M (25-26), ~$21.32M (26-27) | Every school | High | [ESPN](https://www.espn.com/college-sports/story/_/id/40206364/ncaa-power-conferences-agree-settle-house-vs-ncaa-lawsuit) |
-| Football share of cap | ~75% | League-wide rule of thumb | Low per school | [Yahoo Sports](https://sports.yahoo.com/college-sports-revenue-sharing-model/) |
+| Revenue-share cap | ~$20.5M (25-26), $21.58M (26-27 CSC cap) | Every school | High | [Front Office Sports](https://www.frontofficesports.com/csc-revenue-share-cap-2026-27/) |
+| Football share of cap | ~75% (~$16M) | League-wide rule of thumb | Low per school | [Yahoo Sports](https://sports.yahoo.com/college-sports-revenue-sharing-model/) |
 | Collective budgets | $15M-$20M+ | Elite tier only | Medium | [On3](https://www.on3.com/nil/news/college-football-nil-collective-budgets/) |
 | Roster valuations | $12M-$15M+ | Top 5 rosters | Medium | [On3](https://www.on3.com/nil/rankings/player/college/football/) |
 | 2026 recruiting spend | $3M-$5M | Top 15 classes | Medium | [247Sports](https://247sports.com/college-football/recruiting/) |
 | Winter transfer portal | 10 days (Jan 4-13, 2027) | All FBS/FCS | High | [NCAA](https://www.ncaa.org/) |
+| Federal legislation | Protect College Sports Act passed Congress (Senate 71-27 Dec 20, House 218-205 Dec 15) | 1-yr coach buyout cap, 5-yr eligibility, 1 transfer, national NIL preemption | High | [ESPN](https://www.espn.com/college-sports/story/_/id/50835734/senate-passes-protect-college-sports-act-ncaa-calls-huge-win) |
 | Per-school football allocation | not disclosed | — | — | — |
 
-- **Portal and tampering overhaul:** the NCAA removed the December transfer window in favor of a single 10-day January window (Jan 4-13, 2027) and barred staffs from in-person advance scouting.
+- **Portal, retention and federal law:** the NCAA consolidated the portal into a single 10-day winter window (Jan 4-13, 2027), schools began deploying rev-share retention deals, and Congress passed the Protect College Sports Act (Senate 71-27 on Dec 20, headed to the President) capping coach buyouts at one year of salary, codifying a five-year / one-transfer rule, and preempting state NIL laws.
 
 ### Talent composite and the equal-cap paradox
 
@@ -788,10 +927,11 @@ Talent composites are on file for **19 elite programs** only. Among them talent 
 
 | Side | Source | Vintage |
 | --- | --- | --- |
-| Results, scores, stats, CFP polls, bowls | ESPN public API | live, 2026 |
-| Football revenue/expenses, department revenue, average coach salaries | US Dept of Education EADA filings | report year 2025 |
-| Head coach pay and coaching carousel | USA TODAY database, public FOIA disclosures, per-row citations | Dec 2026 |
-| Revenue-share cap, transfer portal rules, team talent | House settlement, NCAA Cabinet, 247Sports | 2026 |
+| Results, scores, stats, CFP polls, bowls, news | ESPN public API | live, 2026 |
+| Football revenue/expenses, enrollment, sector, department revenue, average coach salaries | US Dept of Education EADA filings | report year 2025 |
+| NFL Draft picks by college program | nflverse draft_picks.csv (Pro-Football-Reference) | 2018-2026 drafts |
+| Head coach pay, coaching carousel and postseason drama | USA TODAY database, FOIA disclosures, per-row citations | Dec 2026 |
+| Revenue-share cap, transfer portal rules, team talent | House settlement / CSC, NCAA Cabinet, Congress, 247Sports | 2026 |
 
 > [!NOTE]
 > Federal athletics finances lag, so the 2025 filings (academic year 2024-25) are the newest available. That helps here: past spending is a *leading* indicator of present results, so causation runs the right way.

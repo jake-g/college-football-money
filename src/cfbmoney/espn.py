@@ -301,6 +301,29 @@ class EspnClient:
       logger.debug('No CFP rankings for %d week %s', self.season, week)
       return {}
 
+  def get_news(
+    self,
+    limit: int = 50,
+    team_id: str | None = None,
+  ) -> dict[str, Any]:
+    """Returns college football news headlines from ESPN's site API.
+
+    Args:
+      limit: Maximum number of articles to request.
+      team_id: Optional ESPN team id to filter team-specific articles.
+
+    Returns:
+      The raw ESPN news payload containing an ``articles`` list.
+    """
+    params: dict[str, Any] = {'limit': int(limit)}
+    if team_id:
+      params['team'] = str(team_id)
+    try:
+      return self.get_json(f'{SITE_API}/news', params)
+    except EspnError as exc:
+      logger.warning('Could not fetch ESPN CFB news: %s', exc)
+      return {}
+
   def current_week(self) -> int:
     """Returns the current regular season week number per ESPN."""
     payload = self.get_json(f'{SITE_API}/scoreboard', {'groups': 80})

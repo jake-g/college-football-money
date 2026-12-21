@@ -922,3 +922,79 @@ def test_cfp_bracket_analysis_and_bowl_selection_audit():
   }
   assert len(ratios[ratios['setting'] == 'CFP First Round']) == 4
   assert len(ratios[ratios['setting'] == 'Non-playoff bowls']) == 1
+
+
+def test_live_postseason_tracker_records_cfp_bowls_and_disruptions():
+  panel = _synthetic_panel()
+  post = pd.DataFrame(
+    [
+      {
+        'season': 2026,
+        'date': '2026-12-19',
+        'bowl_name': 'College Football Playoff First Round Game',
+        'is_cfp': True,
+        'cfp_round': 'First Round',
+        'completed': True,
+        'team_a': 'Power A',
+        'team_b': 'Small A',
+        'seed_a': 5.0,
+        'seed_b': 12.0,
+        'score_a': 44.0,
+        'score_b': 18.0,
+        'winner': 'Power A',
+        'loser': 'Small A',
+      },
+      {
+        'season': 2026,
+        'date': '2026-12-18',
+        'bowl_name': 'Test Bowl',
+        'is_cfp': False,
+        'cfp_round': '',
+        'completed': True,
+        'team_a': 'Power B',
+        'team_b': 'Small B',
+        'seed_a': np.nan,
+        'seed_b': np.nan,
+        'score_a': 35.0,
+        'score_b': 20.0,
+        'winner': 'Power B',
+        'loser': 'Small B',
+      },
+      {
+        'season': 2026,
+        'date': '2027-01-01',
+        'bowl_name': 'College Football Playoff Quarterfinal at the Rose Bowl',
+        'is_cfp': True,
+        'cfp_round': 'Quarterfinal',
+        'completed': False,
+        'team_a': 'Power D',
+        'team_b': 'TBD',
+        'seed_a': 4.0,
+        'seed_b': np.nan,
+        'score_a': np.nan,
+        'score_b': np.nan,
+        'winner': '',
+        'loser': '',
+      },
+    ]
+  )
+  changes = pd.DataFrame(
+    [{'espn_school': 'Power D', 'departure_type': 'poached'}]
+  )
+  drama = pd.DataFrame([{'espn_school': 'Power D', 'category': 'coaching_cfp'}])
+  bowls, qf, summary = postseason.live_postseason_tracker(
+    panel, post, changes, drama, 2026
+  )
+  assert len(bowls) == 1
+  assert len(qf) == 1
+  assert qf.iloc[0]['team_b'] == 'Power A'
+  assert 'interim CFP coach' in qf.iloc[0]['note']
+  assert summary['cfp_played'] == 1
+  assert summary['cfp_mismatch_wins'] == 1
+  assert summary['bowls_richer_wins'] == 1
+
+
+def test_eastern_date_handles_utc_midnight_rollover():
+  assert postseason._eastern_date('2026-12-31T00:30Z') == '2026-12-30'
+  assert postseason._eastern_date('2027-01-02T01:00Z') == '2027-01-01'
+  assert postseason._eastern_date('2026-12-19') == '2026-12-19'
